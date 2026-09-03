@@ -1,0 +1,13 @@
+/var/
+/.env
+/.env.*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.key
+*.pem
+*.log
+*.zip
+/backups/
+/node_modules/
