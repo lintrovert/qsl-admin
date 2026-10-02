@@ -1,0 +1,239 @@
+.print-sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: safe center;
+  gap: 1rem;
+  width: 100%;
+  overflow-x: auto;
+  padding: 1rem;
+}
+
+.print-label {
+  --paper-width: 90mm;
+  --paper-height: 50mm;
+  --paper-inset: 4mm;
+  --qr-side: 18mm;
+  --bar-height: 10mm;
+  --title-size: 6.4mm;
+  --detail-size: 3.3mm;
+  --kicker-size: 2.8mm;
+  box-sizing: border-box;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--qr-side);
+  grid-template-rows: minmax(0, 1fr) var(--bar-height) auto;
+  gap: 1.1mm 2.2mm;
+  width: var(--paper-width);
+  height: var(--paper-height);
+  padding: var(--paper-inset);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px #b9c6bf, 0 3px 10px #304c3c16;
+  color: #000;
+  background: #fff;
+  color-scheme: light;
+  font: 400 var(--detail-size)/1.28 Arial, "Microsoft YaHei", sans-serif;
+  text-align: left;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.print-label.address-label {
+  --paper-width: 100mm;
+  --paper-height: 70mm;
+  --paper-inset: 5mm;
+  --qr-side: 23mm;
+  --bar-height: 13mm;
+  --title-size: 7.5mm;
+  --detail-size: 3.8mm;
+  --kicker-size: 3.3mm;
+}
+
+.print-label .qsl-label-heading {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.print-label .print-kicker,
+.print-label .print-meta,
+.print-label .print-code,
+.print-label .address-text,
+.print-label h2 {
+  padding: 0;
+  border: 0;
+  color: #000;
+  background: transparent;
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.print-label .print-kicker {
+  font-size: var(--kicker-size);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.print-label h2 {
+  margin: .7mm 0;
+  font-size: var(--title-size);
+  line-height: 1.08;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.print-label .print-meta {
+  font-size: var(--detail-size);
+  line-height: 1.3;
+  white-space: pre-line;
+}
+
+.print-label .codes { display: contents; }
+
+.print-label .qsl-linear {
+  grid-area: 2 / 1 / 3 / 3;
+  justify-self: start;
+  display: block;
+  max-width: 100%;
+  height: var(--bar-height);
+}
+
+.print-label .qsl-matrix {
+  grid-area: 1 / 2;
+  justify-self: end;
+  align-self: start;
+  display: block;
+  width: var(--qr-side);
+  height: var(--qr-side);
+}
+
+.print-label .print-code {
+  grid-area: 3 / 1 / 4 / 3;
+  font: 600 3.2mm/1.1 "Courier New", monospace;
+  overflow-wrap: anywhere;
+}
+
+.print-label.address-label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 1.25mm;
+}
+
+.address-label > * { flex: none; }
+
+.print-label .address-text {
+  font-size: var(--detail-size);
+  line-height: 1.38;
+  white-space: pre-wrap;
+}
+
+.print-label.print-compact {
+  --title-size: 5mm;
+  --detail-size: 3mm;
+  --kicker-size: 2.7mm;
+}
+
+.print-label.print-small {
+  --title-size: 4mm;
+  --detail-size: 2.7mm;
+  --kicker-size: 2.5mm;
+}
+
+.qsl-print-error {
+  max-width: 40rem;
+  margin: 1rem auto;
+  padding: .75rem 1rem;
+  background: #fff1ee;
+  color: #842817;
+}
+
+.print-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1rem; padding: .8rem; }
+.print-toolbar label { display: flex; align-items: center; gap: .5rem; }
+.print-toolbar select { width: auto; }
+.studio-toolbar {
+  display: grid;
+  justify-content: normal;
+  width: min(48rem,calc(100% - 2rem));
+  margin: 1.4rem auto .25rem;
+  padding: clamp(1rem,3vw,1.65rem);
+  border: 1px solid var(--rule);
+  border-top: .25rem solid var(--pine);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--depth);
+}
+.studio-heading, .studio-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+}
+.studio-heading h1 { margin-top: .1rem; font-size: clamp(1.55rem,3.4vw,2.1rem); }
+.studio-kicker { color: var(--pine); font: 700 .8rem var(--mono); letter-spacing: .08em; }
+.studio-controls { justify-content: start; padding-block: .5rem; }
+.studio-controls label { font-weight: 650; color: var(--ink); }
+.studio-count { color: var(--muted); font-size: .9rem; }
+.studio-controls button { margin-inline-start: auto; }
+.studio-reissue { margin: 0; border: 1px solid var(--rule); border-radius: .65rem; background: var(--canvas); }
+.studio-reissue summary { padding: .55rem .8rem; cursor: pointer; font-size: .95rem; font-weight: 650; }
+.studio-reissue > div { display: grid; justify-items: start; gap: .6rem; padding: 0 .8rem .75rem; color: var(--muted); }
+.studio-status { padding: .65rem .8rem; border-radius: .5rem; background: #fff0df; color: #743611; }
+@media (max-width: 30rem) {
+  .studio-toolbar { width: calc(100% - 1rem); margin-top: .5rem; }
+  .studio-controls { align-items: stretch; }
+  .studio-controls button { width: 100%; }
+}
+.print-sheet[data-paper="compact"] .card-label {
+  --paper-width: 60mm; --paper-height: 40mm; --paper-inset: 2mm; --qr-side: 14mm;
+  --bar-height: 8mm; --title-size: 4.8mm; --detail-size: 3mm; --kicker-size: 2.5mm;
+}
+.print-sheet[data-paper="compact"] .print-code { font-size: 2.6mm; }
+.print-sheet[data-paper="wide"] .print-label { --paper-width: 150mm; --paper-height: 100mm; --paper-inset: 5mm; }
+.print-sheet[data-paper="a5"] .print-label { --paper-width: 210mm; --paper-height: 148mm; --paper-inset: 5mm; }
+
+@page { margin: 0; }
+@page qsl-card { size: 90mm 50mm; margin: 0; }
+@page qsl-address { size: 100mm 70mm; margin: 0; }
+@page qsl-compact { size: 60mm 40mm; margin: 0; }
+@page qsl-wide { size: 150mm 100mm; margin: 0; }
+@page qsl-a5 { size: 210mm 148mm; margin: 0; }
+
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    background: white !important;
+  }
+
+  .print-toolbar, .qsl-print-incomplete .print-sheet { display: none !important; }
+
+  .print-sheet {
+    display: block;
+    width: auto;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+
+  .print-label {
+    margin: 0;
+    box-shadow: none;
+    break-inside: avoid;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-label:last-child { break-after: auto; }
+  .card-label { page: qsl-card; }
+  .address-label { page: qsl-address; }
+  .print-sheet[data-paper="compact"] .card-label { page: qsl-compact; }
+  .print-sheet[data-paper="wide"] .print-label { page: qsl-wide; }
+  .print-sheet[data-paper="a5"] .print-label { page: qsl-a5; }
+}
