@@ -1,0 +1,82 @@
+<?php
+declare(strict_types=1);
+date_default_timezone_set('Asia/Shanghai');
+const APP_NAME='QSL管理员控制系统';
+const CARD_STATES=['received'=>'已收卡','draft'=>'待寄','sent'=>'已寄出','delivered'=>'已签收'];
+const REVIEW_STATES=['pending'=>'待审核','approved'=>'已通过','rejected'=>'已退回','cancelled'=>'已撤回'];
+
+require_once __DIR__.'/common.php';
+require_once __DIR__.'/html.php';
+require_once __DIR__.'/reference.php';
+require_once __DIR__.'/qrz.php';
+require_once __DIR__.'/printing.php';
+require_once __DIR__.'/desk.php';
+
+function dataDirectory(): string
+{
+    $dir=getenv('QSL_ADMIN_DATA_DIR')?:dirname(__DIR__).'/var';
+    if (!is_dir($dir) && !mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('数据目录不可用。');
+    return $dir;
+}
+
+function database(): PDO
+{
+    static $db;
+    if ($db) return $db;
+    $db=new PDO('sqlite:'.dataDirectory().'/manager.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+    $db->exec('PRAGMA busy_timeout=8000');$db->exec('PRAGMA foreign_keys=ON');
+    $db->sqliteCreateFunction('qsl_owner','referenceHomeCall',1,PDO::SQLITE_DETERMINISTIC);
+    if (!(int)$db->query('PRAGMA user_version')->fetchColumn()) {
+        $db->exec('PRAGMA journal_mode=WAL');
+        atomic($db,function () use($db) {
+            if ((int)$db->query('PRAGMA user_version')->fetchColumn()) return;
+            foreach (['schema.sql','print-schema.sql'] as $f) {
+                $sql=file_get_contents(dirname(__DIR__).'/'.$f);
+                if (!$sql) throw new RuntimeException('缺少数据库结构。');
+                $db->exec($sql);
+            }
+            $db->exec('PRAGMA user_version=1');
+        });
+    }
+    return $db;
+}
+
+function setupLocal(): bool
+{
+    return in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true)
+        && preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/Di',$_SERVER['HTTP_HOST']??'')
+        && empty($_SERVER['HTTP_FORWARDED']) && empty($_SERVER['HTTP_X_FORWARDED_FOR']);
+}
+
+function mustAdmin(array $user): void
+{
+    if (($user['role']??'')!=='admin') {http_response_code(403);throw new DomainException('需要管理员权限。');}
+}
+
+function formKey(array $d=[]): array {return ['request_key'=>$d['request_key']??bin2hex(random_bytes(16))];}
+
+function showHeader(string $view,string $title,array $staff,array $member): void
+{
+    $menu=$staff ? ['home'=>'总览','stations'=>'托管台站','cards'=>'收发卡台账','qrz'=>'地址查询'] : ['login'=>'管理员登录'];
+    if (($staff['role']??'')==='admin') $menu['accounts']='账号管理';
+    echo '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($title).' · '.APP_NAME.'</title><link rel="stylesheet" href="app.css"></head><body><header class="mast"><div class="mast-inner"><a class="brand" href="'.h(url($staff?'home':($member?'mine':'login'))).'"><span class="brand-mark">QSL</span><strong>'.APP_NAME.'</strong></a><nav class="menu" aria-label="主导航">';
+    $active=['card'=>'cards','new-card'=>'cards','review'=>'requests','verify'=>'requests','print'=>'labels'][$view]??$view;
+    foreach ($menu as $key=>$text) echo '<a href="'.h(url($key)).'"'.($active===$key?' aria-current="page"':'').'>'.h($text).'</a>';
+    echo '</nav>';
+    if ($staff || $member) echo '<div class="account">'.h($staff['display_name']??$member['callsign']).formStart('logout',$staff?'home':'mine',[],[],'inline-form').btn('退出','secondary small').'</form></div>';
+    echo '</div></header><main class="wrap stack">';
+}
+
+function showEnd(): void {echo '</main><footer class="foot">'.APP_NAME.'</footer></body></html>';}
+
+function loginPage(string $view,array $d): void
+{
+    $setup=$view==='setup';$title=$setup?'创建首位管理员':'管理员登录';
+    titleBlock($title,'集中管理托管台站的 QSL 收发卡记录。');
+    echo '<div class="auth-card">';panel($setup?'首次设置':'登录账号');
+    echo formStart($view,$view).input('username','登录名',$d['username']??'','required maxlength="32" autocomplete="username"');
+    if ($setup) echo input('display_name','管理员姓名或呼号','','required maxlength="60"');
+    echo input('password',$setup?'密码（至少 10 个字符）':'密码','','required type="password" autocomplete="'.($setup?'new-password':'current-password').'"');
+    echo '<div class="actions">'.btn($setup?'创建管理员':'登录');
+    echo '</div></form></section></div>';
+}
