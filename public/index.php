@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/lib/app.php';
+ini_set('display_errors','0');
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: no-referrer');
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'");
+
+function staffAction(PDO $db,array $u,array $d,string $action): never
+{
+    switch ($action) {
+        case 'station-add':
+            $call=callsign($d['callsign']??'');
+            atomic($db,function () use($db,$call,$d) {
+                if (one($db,'SELECT id FROM stations WHERE callsign=?',[$call])) throw new DomainException('此呼号已在台站清单中。');
+                query($db,'INSERT INTO stations(callsign,name,notes,created_at) VALUES(?,?,?,?)',[$call,field($d,'name',80),field($d,'notes',500),timestamp()]);
+            });go('stations');
+        case 'station-edit':
+            $enabled=field($d,'active',1,true);
+            if (!in_array($enabled,['0','1'],true)) throw new DomainException('台站状态无效。');
+            query($db,'UPDATE stations SET active=?,name=?,notes=? WHERE id=?',[$enabled,field($d,'name',80),field($d,'notes',500),number($d['id']??0)]);go('stations');
+        case 'card-add':
+            $id=atomic($db,fn()=>recordCard($db,$d));unset($_SESSION['candidate']);go('card',['id'=>$id]);
+        case 'card-edit':
+            $id=number($d['id']??0);$qso=field($d,'qso_date',10);if ($qso!=='') checkedDate($qso);
+            $res=query($db,"UPDATE cards SET qso_date=?,band=?,mode=?,recipient=?,address=?,postal=?,notes=?,updated_at=?,version=version+1 WHERE id=? AND version=? AND status IN ('received','draft')",[$qso,field($d,'band',32),field($d,'mode',24),field($d,'recipient',80),field($d,'address',360),field($d,'postal',20),field($d,'notes',500),timestamp(),$id,number($d['version']??0)]);
+            if (!$res->rowCount()) throw new DomainException('记录已经变化，请刷新核对。');go('card',['id'=>$id]);
+        case 'card-send':
+            $id=number($d['id']??0);$date=checkedDate(field($d,'sent_date',10,true));
+            if ($date>date('Y-m-d')) throw new DomainException('寄出日期不能晚于今天。');
+            $res=query($db,"UPDATE cards SET status='sent',sent_date=?,carrier=?,tracking=?,updated_at=?,version=version+1 WHERE id=? AND status='draft' AND version=?",[$date,field($d,'carrier',60,true),field($d,'tracking',100),timestamp(),$id,number($d['version']??0)]);
+            if (!$res->rowCount()) throw new DomainException('仅能交寄当前版本的待寄卡片。');go('card',['id'=>$id]);
+        case 'card-sign':
+            $id=number($d['id']??0);$res=query($db,"UPDATE cards SET status='delivered',updated_at=?,version=version+1 WHERE id=? AND status='sent'",[timestamp(),$id]);
+            if (!$res->rowCount()) throw new DomainException('当前记录无法签收。');go('card',['id'=>$id]);
+        case 'qrz-lookup':
+            $call=callsign($d['callsign']??'');unset($_SESSION['candidate']);limitAttempts($db,'qrz-'.$u['id'],60,600);
+            $_SESSION['candidate']=lookupCom($call)+['peer_call'=>$call,'direction'=>'out'];go('qrz');
+        case 'qrz-config':
+            mustAdmin($u);saveDirectorySettings(field($d,'username',80,true),field($d,'password',200,true));go('qrz');
+        case 'new-user':
+            mustAdmin($u);atomic($db,fn()=>createUser($db,$d,'operator',(int)$u['id']));go('accounts');
+        case 'toggle-user':
+            mustAdmin($u);$enabled=field($d,'enabled',1,true);if (!in_array($enabled,['0','1'],true)) throw new DomainException('账号状态无效。');
+            query($db,"UPDATE users SET enabled=?,revision=revision+1 WHERE id=? AND role='operator' AND enabled<>?",[$enabled,number($d['id']??0),$enabled]);go('accounts');
+        default: throw new DomainException('未知操作。');
+    }
+}
+
+function postAction(PDO $db,array $u,array $m,array $d): never
+{
+    if (!is_string($d['csrf']??null) || !hash_equals($_SESSION['csrf'],$d['csrf'])) {http_response_code(403);throw new DomainException('表单已过期，请刷新。');}
+    $action=field($d,'action',32,true);
+    if ($action==='logout') {$_SESSION=[];session_regenerate_id(true);go($m?'member-login':'login');}
+    if ($action==='setup') {
+        if (!setupLocal()) throw new DomainException('首次设置须在服务器本机进行。');
+        $id=atomic($db,function () use($db,$d) {
+            if (one($db,'SELECT id FROM users LIMIT 1')) throw new DomainException('系统已启用。');
+            return createUser($db,$d,'admin',null);
+        });loginAs(one($db,'SELECT id,revision FROM users WHERE id=?',[$id]));go('home');
+    }
+    if (!one($db,'SELECT id FROM users LIMIT 1')) throw new DomainException('请先完成系统设置。');
+    if ($action==='login') {
+        limitAttempts($db,'login',30,300);
+        $row=one($db,'SELECT * FROM users WHERE username=? AND enabled=1',[field($d,'username',32,true)]);
+        $password=$d['password']??'';
+        if (!$row || !is_string($password) || !password_verify($password,$row['password_hash'])) throw new DomainException('登录名或密码不正确。');
+        loginAs($row);go('home');
+    }
+    if (!$u) {http_response_code(403);throw new DomainException('请登录管理账号。');}
+    staffAction($db,$u,$d,$action);
+}
+
+function accountPage(PDO $db): void
+{
+    titleBlock('账号管理','维护可以操作托管台站台账的工作人员。');
+    echo '<div class="split"><div>';panel('管理账号');
+    foreach ($db->query('SELECT id,username,display_name,enabled,role FROM users ORDER BY id') as $u) {
+        echo '<article class="station-card"><strong>'.h($u['display_name']).'</strong><p>'.h($u['username']).' · '.($u['role']==='admin'?'管理员':'工作人员').' · '.($u['enabled']?'启用':'停用').'</p>';
+        if ($u['role']==='operator') echo formStart('toggle-user','accounts',[],['id'=>$u['id'],'enabled'=>$u['enabled']?'0':'1']).btn($u['enabled']?'停用':'恢复','secondary small').'</form>';
+        echo '</article>';
+    }
+    echo '</section></div><aside>';panel('开通工作人员');echo formStart('new-user','accounts').input('username','登录名','','required').input('display_name','姓名或呼号','','required').input('password','初始密码（至少 10 个字符）','','type="password" required').btn('创建账号').'</form></section></aside></div>';
+}
+
+function qrzPage(array $u): void
+{
+    titleBlock('QRZ.COM 邮寄地址查询','从呼号目录核对台主的邮寄资料和 QSL 路径。');
+    panel('按呼号查询');echo formStart('qrz-lookup','qrz').input('callsign','对方呼号','','required maxlength="32"').btn('查询地址').'</form>';
+    if (!empty($_SESSION['candidate'])) {
+        $c=$_SESSION['candidate'];echo '<p><strong>'.h($c['peer_call'].' · '.$c['recipient']).'</strong><br>'.nl2br(h($c['address'])).' '.h($c['postal']).'</p><p>'.h($c['note']).'</p>'.linkTo('new-card','带入发卡登记',['use_address'=>1]);
+    }echo '</section>';
+    if ($u['role']==='admin') {panel('XML 数据账号');echo formStart('qrz-config','qrz').input('username','QRZ.COM 用户名','','required').input('password','QRZ.COM 密码','','type="password" required').btn('保存配置').'</form></section>';}
+}
+
+$titles=['setup'=>'启用系统','login'=>'管理员登录','home'=>'管理工作台','stations'=>'托管台站','cards'=>'收发卡台账','new-card'=>'登记卡片','card'=>'卡片详情','print'=>'打印标签','accounts'=>'账号管理','qrz'=>'地址查询'];
+$u=[];$m=[];$view='login';$d=[];$error='';ob_start();
+try {
+    sessionInit();$db=database();$u=signedIn($db);
+    $view=field($_GET,'view',24)?:($u?'home':($m?'mine':'login'));
+    $method=$_SERVER['REQUEST_METHOD']??'GET';
+    if (!in_array($method,['GET','HEAD','POST'],true)) {http_response_code(405);header('Allow: GET, HEAD, POST');exit;}
+    if (!isset($titles[$view])) {http_response_code(404);throw new DomainException('找不到此页面。');}
+    if (!one($db,'SELECT id FROM users LIMIT 1')) $view='setup';
+    elseif ($view==='setup') go('login');
+    if (!$u && !in_array($view,['login','setup'],true)) go('login');
+    if ($view==='accounts') mustAdmin($u);
+    if ($method==='POST') {
+        try {postAction($db,$u,$m,$_POST);}
+        catch (DomainException $e) {$error=$e->getMessage();$d=$_POST;if (http_response_code()<400) http_response_code(422);}
+    }
+    if ($view==='print') {printCardPage($db,$_GET);exit;}
+    showHeader($view,$titles[$view],$u,$m);if ($error!=='') notice($error,'error');
+    match($view) {
+        'setup','login'=>loginPage($view,$d),'home'=>overview($db),
+        'stations'=>stationsPage($db,$d),'cards'=>cardsPage($db),'new-card'=>newCardPage($db,$d),'card'=>cardPage($db,number($_GET['id']??0),$d),
+        'accounts'=>accountPage($db),'qrz'=>qrzPage($u)
+    };showEnd();
+} catch (Throwable $e) {
+    ob_clean();$expected=$e instanceof DomainException;
+    if (!$expected) error_log(APP_NAME.' '.get_class($e).' '.basename($e->getFile()).' '.$e->getLine());
+    if (http_response_code()<400) http_response_code($expected?422:500);
+    if (isset($_SESSION['csrf'])) {showHeader('','操作提示',$u,$m);notice($expected?$e->getMessage():'操作未完成，请检查服务日志。','error');showEnd();}
+    else echo '服务暂不可用。';
+}
