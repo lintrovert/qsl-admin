@@ -10,6 +10,7 @@ require_once __DIR__.'/html.php';
 require_once __DIR__.'/reference.php';
 require_once __DIR__.'/qrz.php';
 require_once __DIR__.'/printing.php';
+require_once __DIR__.'/portal.php';
 require_once __DIR__.'/desk.php';
 
 function dataDirectory(): string
@@ -41,6 +42,11 @@ function database(): PDO
     return $db;
 }
 
+function memberSession(PDO $db): array
+{
+    return !empty($_SESSION['member_id'])?one($db,'SELECT id,username,callsign,status,reason,mime FROM members WHERE id=?',[$_SESSION['member_id']]):[];
+}
+
 function setupLocal(): bool
 {
     return in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true)
@@ -57,7 +63,8 @@ function formKey(array $d=[]): array {return ['request_key'=>$d['request_key']??
 
 function showHeader(string $view,string $title,array $staff,array $member): void
 {
-    $menu=$staff ? ['home'=>'总览','stations'=>'托管台站','cards'=>'收发卡台账','qrz'=>'地址查询'] : ['login'=>'管理员登录'];
+    $menu=$staff?['home'=>'总览','stations'=>'托管台站','cards'=>'收发卡台账','requests'=>'申请审核','labels'=>'标签','reference'=>'呼号与卡局目录','qrz'=>'地址查询']:
+        ($member?['mine'=>'我的 QSL','apply'=>'申请卡片','reference'=>'呼号与卡局目录']:['login'=>'管理员登录','member-login'=>'个人登录','register'=>'注册','reference'=>'呼号与卡局目录']);
     if (($staff['role']??'')==='admin') $menu['accounts']='账号管理';
     echo '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($title).' · '.APP_NAME.'</title><link rel="stylesheet" href="app.css"></head><body><header class="mast"><div class="mast-inner"><a class="brand" href="'.h(url($staff?'home':($member?'mine':'login'))).'"><span class="brand-mark">QSL</span><strong>'.APP_NAME.'</strong></a><nav class="menu" aria-label="主导航">';
     $active=['card'=>'cards','new-card'=>'cards','review'=>'requests','verify'=>'requests','print'=>'labels'][$view]??$view;
@@ -71,12 +78,13 @@ function showEnd(): void {echo '</main><footer class="foot">'.APP_NAME.'</footer
 
 function loginPage(string $view,array $d): void
 {
-    $setup=$view==='setup';$title=$setup?'创建首位管理员':'管理员登录';
-    titleBlock($title,'集中管理托管台站的 QSL 收发卡记录。');
+    $setup=$view==='setup';$title=$setup?'创建首位管理员':($view==='member-login'?'个人登录':'管理员登录');
+    titleBlock($title,$view==='member-login'?'查看本人呼号对应的收发卡记录并申请卡片。':'集中管理托管台站的 QSL 收发卡记录。');
     echo '<div class="auth-card">';panel($setup?'首次设置':'登录账号');
     echo formStart($view,$view).input('username','登录名',$d['username']??'','required maxlength="32" autocomplete="username"');
     if ($setup) echo input('display_name','管理员姓名或呼号','','required maxlength="60"');
     echo input('password',$setup?'密码（至少 10 个字符）':'密码','','required type="password" autocomplete="'.($setup?'new-password':'current-password').'"');
     echo '<div class="actions">'.btn($setup?'创建管理员':'登录');
+    if ($view==='member-login') echo linkTo('register','注册个人账号');
     echo '</div></form></section></div>';
 }

@@ -10,6 +10,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
 
 function staffAction(PDO $db,array $u,array $d,string $action): never
 {
+    if (str_starts_with($action,'label_')) printAction($db,$u,$d);
     switch ($action) {
         case 'station-add':
             $call=callsign($d['callsign']??'');
@@ -35,6 +36,20 @@ function staffAction(PDO $db,array $u,array $d,string $action): never
         case 'card-sign':
             $id=number($d['id']??0);$res=query($db,"UPDATE cards SET status='delivered',updated_at=?,version=version+1 WHERE id=? AND status='sent'",[timestamp(),$id]);
             if (!$res->rowCount()) throw new DomainException('当前记录无法签收。');go('card',['id'=>$id]);
+        case 'verify':
+            $id=number($d['id']??0);$decision=field($d,'decision',10,true);
+            if (!in_array($decision,['approved','rejected'],true)) throw new DomainException('审核决定无效。');
+            atomic($db,function () use($db,$id,$decision,$d) {
+                $m=one($db,'SELECT callsign,status,mime FROM members WHERE id=?',[$id]);
+                if (!$m || $m['status']!=='pending' || !$m['mime']) throw new DomainException('请先核对待审核的执照。');
+                if ($decision==='approved' && one($db,"SELECT id FROM members WHERE callsign=? AND status='approved'",[$m['callsign']])) throw new DomainException('此呼号已经关联其他核准账号。');
+                query($db,'UPDATE members SET status=?,reason=? WHERE id=?',[$decision,field($d,'reason',240,$decision==='rejected'),$id]);
+            });go('requests');
+        case 'approve': go('card',['id'=>approveRequest($db,$d)]);
+        case 'reject':
+            $id=number($d['id']??0);
+            $res=query($db,"UPDATE requests SET status='rejected',reason=? WHERE id=? AND status='pending'",[field($d,'reason',240,true),$id]);
+            if (!$res->rowCount()) throw new DomainException('此申请已处理。');go('review',['id'=>$id]);
         case 'qrz-lookup':
             $call=callsign($d['callsign']??'');unset($_SESSION['candidate']);limitAttempts($db,'qrz-'.$u['id'],60,600);
             $_SESSION['candidate']=lookupCom($call)+['peer_call'=>$call,'direction'=>'out'];go('qrz');
@@ -62,12 +77,29 @@ function postAction(PDO $db,array $u,array $m,array $d): never
         });loginAs(one($db,'SELECT id,revision FROM users WHERE id=?',[$id]));go('home');
     }
     if (!one($db,'SELECT id FROM users LIMIT 1')) throw new DomainException('请先完成系统设置。');
-    if ($action==='login') {
-        limitAttempts($db,'login',30,300);
-        $row=one($db,'SELECT * FROM users WHERE username=? AND enabled=1',[field($d,'username',32,true)]);
-        $password=$d['password']??'';
-        if (!$row || !is_string($password) || !password_verify($password,$row['password_hash'])) throw new DomainException('登录名或密码不正确。');
-        loginAs($row);go('home');
+    if ($action==='login' || $action==='member-login') {
+        limitAttempts($db,$action,30,300);
+        $sql=$action==='login'?'SELECT * FROM users WHERE username=? AND enabled=1':'SELECT id,password_hash FROM members WHERE username=?';
+        $row=one($db,$sql,[field($d,'username',32,true)]);$pw=$d['password']??'';
+        if (!$row || !is_string($pw) || !password_verify($pw,$row['password_hash'])) throw new DomainException('登录名或密码不正确。');
+        if ($action==='login') {loginAs($row);go('home');}
+        session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$row['id']];go('mine');
+    }
+    if ($action==='register') {
+        limitAttempts($db,'register',15,600);$id=registerMember($db,$d);
+        session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$id];go('mine');
+    }
+    if (in_array($action,['proof','apply','cancel'],true)) {
+        if (!$m) {http_response_code(403);throw new DomainException('请先登录个人账号。');}
+        if ($action==='apply') {limitAttempts($db,'apply-'.$m['id'],20,600);submitRequest($db,$m,$d);}
+        elseif ($action==='proof') {
+            $proof=readProof();if (!$proof || $m['status']==='approved') throw new DomainException('请核对执照资料。');
+            storeProof($db,(int)$m['id'],$proof);
+        } elseif ($action==='cancel') {
+            $res=query($db,"UPDATE requests SET status='cancelled' WHERE id=? AND member_id=? AND status='pending'",[number($d['id']??0),$m['id']]);
+            if (!$res->rowCount()) throw new DomainException('没有可撤回的申请。');
+        }
+        go('mine');
     }
     if (!$u) {http_response_code(403);throw new DomainException('请登录管理账号。');}
     staffAction($db,$u,$d,$action);
@@ -95,28 +127,37 @@ function qrzPage(array $u): void
     if ($u['role']==='admin') {panel('XML 数据账号');echo formStart('qrz-config','qrz').input('username','QRZ.COM 用户名','','required').input('password','QRZ.COM 密码','','type="password" required').btn('保存配置').'</form></section>';}
 }
 
-$titles=['setup'=>'启用系统','login'=>'管理员登录','home'=>'管理工作台','stations'=>'托管台站','cards'=>'收发卡台账','new-card'=>'登记卡片','card'=>'卡片详情','print'=>'打印标签','accounts'=>'账号管理','qrz'=>'地址查询'];
+$titles=['setup'=>'启用系统','login'=>'管理员登录','member-login'=>'个人登录','register'=>'注册','home'=>'管理工作台','stations'=>'托管台站','cards'=>'收发卡台账','new-card'=>'登记卡片','card'=>'卡片详情','labels'=>'标签管理','print'=>'打印标签','requests'=>'申请审核','review'=>'申请详情','verify'=>'核对呼号','proof-file'=>'电台执照','mine'=>'我的 QSL','apply'=>'申请卡片','accounts'=>'账号管理','reference'=>'呼号与卡局目录','qrz'=>'地址查询'];
 $u=[];$m=[];$view='login';$d=[];$error='';ob_start();
 try {
-    sessionInit();$db=database();$u=signedIn($db);
+    sessionInit();$db=database();$u=signedIn($db);$m=memberSession($db);
     $view=field($_GET,'view',24)?:($u?'home':($m?'mine':'login'));
     $method=$_SERVER['REQUEST_METHOD']??'GET';
     if (!in_array($method,['GET','HEAD','POST'],true)) {http_response_code(405);header('Allow: GET, HEAD, POST');exit;}
     if (!isset($titles[$view])) {http_response_code(404);throw new DomainException('找不到此页面。');}
-    if (!one($db,'SELECT id FROM users LIMIT 1')) $view='setup';
+    if (!one($db,'SELECT id FROM users LIMIT 1') && $view!=='reference') $view='setup';
     elseif ($view==='setup') go('login');
-    if (!$u && !in_array($view,['login','setup'],true)) go('login');
+    if (in_array($view,['mine','apply'],true)) {if (!$m) go('member-login');}
+    elseif (!$u && !in_array($view,['login','member-login','register','reference','setup'],true)) go('login');
     if ($view==='accounts') mustAdmin($u);
     if ($method==='POST') {
         try {postAction($db,$u,$m,$_POST);}
         catch (DomainException $e) {$error=$e->getMessage();$d=$_POST;if (http_response_code()<400) http_response_code(422);}
     }
+    if ($view==='proof-file') {
+        $file=one($db,'SELECT mime,proof FROM members WHERE id=? AND proof IS NOT NULL',[number($_GET['id']??0)]);
+        if (!$file) throw new DomainException('无执照资料。');header('Content-Type: '.$file['mime']);
+        if ($file['mime']==='application/pdf') header('Content-Disposition: attachment; filename="station-license.pdf"');
+        if ($method!=='HEAD') echo $file['proof'];exit;
+    }
     if ($view==='print') {printCardPage($db,$_GET);exit;}
     showHeader($view,$titles[$view],$u,$m);if ($error!=='') notice($error,'error');
     match($view) {
-        'setup','login'=>loginPage($view,$d),'home'=>overview($db),
+        'setup','login','member-login'=>loginPage($view,$d),'register'=>registerPage($d),'home'=>overview($db),
         'stations'=>stationsPage($db,$d),'cards'=>cardsPage($db),'new-card'=>newCardPage($db,$d),'card'=>cardPage($db,number($_GET['id']??0),$d),
-        'accounts'=>accountPage($db),'qrz'=>qrzPage($u)
+        'labels'=>printDesk($db,$u,$d),'requests'=>reviewQueue($db),'review'=>reviewPage($db,number($_GET['id']??0)),
+        'verify'=>verificationPage($db,number($_GET['id']??0)),'mine'=>minePage($db,$m),'apply'=>applyPage($db,$m,$d),
+        'reference'=>referencePage($db,$_GET),'accounts'=>accountPage($db),'qrz'=>qrzPage($u)
     };showEnd();
 } catch (Throwable $e) {
     ob_clean();$expected=$e instanceof DomainException;

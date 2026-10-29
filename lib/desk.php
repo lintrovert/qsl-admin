@@ -43,7 +43,7 @@ function overview(PDO $db): void
 {
     titleBlock('管理工作台','按托管台站查看收发卡和待办事项。',linkTo('new-card','登记卡片',[],'button').linkTo('stations','管理托管台站'));
     echo '<div class="stats">';
-    foreach (['在管台站'=>'SELECT COUNT(*) FROM stations WHERE active=1','已收卡片'=>"SELECT COALESCE(SUM(quantity),0) FROM cards WHERE direction='in'",'待寄卡片'=>"SELECT COALESCE(SUM(quantity),0) FROM cards WHERE status='draft'"] as $label=>$sql) deskStat($label,(int)$db->query($sql)->fetchColumn());
+    foreach (['在管台站'=>'SELECT COUNT(*) FROM stations WHERE active=1','已收卡片'=>"SELECT COALESCE(SUM(quantity),0) FROM cards WHERE direction='in'",'待寄卡片'=>"SELECT COALESCE(SUM(quantity),0) FROM cards WHERE status='draft'",'待处理申请'=>"SELECT COUNT(*) FROM requests WHERE status='pending'"] as $label=>$sql) deskStat($label,(int)$db->query($sql)->fetchColumn());
     echo '</div>';panel('各台站收发情况');
     $rows=$db->query("SELECT s.*,COALESCE(SUM(CASE WHEN c.direction='in' THEN c.quantity ELSE 0 END),0) received,COALESCE(SUM(CASE WHEN c.direction='out' THEN c.quantity ELSE 0 END),0) outgoing FROM stations s LEFT JOIN cards c ON c.station_id=s.id GROUP BY s.id ORDER BY s.active DESC,s.callsign")->fetchAll();
     if (!$rows) emptyNote('先添加一个托管台站，即可为它登记卡片和受理申请。');
