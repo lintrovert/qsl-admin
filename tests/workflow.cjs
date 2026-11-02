@@ -41,11 +41,32 @@ async function check(base) {
   await admin.post('new-card',{action:'card-add',request_key:key(),station_id:'1',peer_call:'TEST3B',direction:'out',card_date:'2024-01-15',quantity:'1'});
   assert.match(await admin.page('cards',{station_id:'2'}),/B5\/TEST3A\/P/);
   assert.doesNotMatch(await admin.page('cards',{station_id:'1'}),/B5\/TEST3A\/P/);
-  assert.match(await admin.page('print',{type:'card',id:'1'}),/TEST3A/);
-  await admin.post('card',{action:'card-send',id:'2',version:'1',sent_date:'2024-01-15',carrier:'测试邮寄'},{id:'2'});
-  assert.match(await admin.page('card',{id:'2'}),/已寄出/);
-  assert.equal((await guest.request('cards')).next.get('view'),'login');
-  console.log('PASS: managed stations, card registration, printing, shipping and staff access');
+  assert.equal((await guest.request('apply')).next.get('view'),'member-login');
+  await member.page('register');await member.post('register',{action:'register',username:'member-one',password:memberPassword,callsign:'TEST3A'});
+  await member.page('apply');
+  const payload={action:'apply',request_key:key(),station_id:'1',quantity:'1',recipient:'测试收件人',address:'测试地址',qso_date:'2024-01-15',mode:'CW'};
+  assert.equal((await member.request('apply',{},payload)).status,422);
+  const proof=new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1kAAAAASUVORK5CYII=','base64')],{type:'image/png'});
+  await member.post('apply',{...payload,proof});await member.post('apply',payload);
+  assert.doesNotMatch(await member.page('mine'),/B5\/TEST3A\/P-20240115/);
+  assert.equal((await admin.request('review',{id:'1'},{action:'approve',id:'1'})).status,422);
+  assert.equal((await member.request('proof-file',{id:'1'})).next.get('view'),'login');
+  await admin.post('verify',{action:'verify',id:'1',decision:'approved'},{id:'1'});
+  const card=(await admin.post('review',{action:'approve',id:'1'},{id:'1'})).get('id');
+  assert.equal((await admin.post('review',{action:'approve',id:'1'},{id:'1'})).get('id'),card);
+  assert.match(await admin.page('print',{type:'address',id:card}),/测试地址/);
+  await admin.post('card',{action:'card-send',id:card,version:'1',sent_date:'2024-01-15',carrier:'测试邮寄',tracking:'TEST-123'},{id:card});
+  const own=await member.page('mine');assert.match(own,/TEST-123/);assert.match(own,/B5\/TEST3A\/P/);
+  assert.doesNotMatch(own,/TEST3B|private-internal-note/);
+  await other.page('register');await other.post('register',{action:'register',username:'member-two',password:otherPassword,callsign:'TEST3B',proof});
+  await admin.post('verify',{action:'verify',id:'2',decision:'approved'},{id:'2'});await other.page('mine');
+  await admin.post('card',{action:'card-sign',id:card},{id:card});
+  assert.match(await member.page('mine'),/已签收/);
+  await member.post('mine',{action:'logout'});assert.equal((await member.request('apply')).next.get('view'),'member-login');
+  await member.page('member-login');assert.equal((await member.post('member-login',{action:'member-login',username:'member-one',password:memberPassword})).get('view'),'mine');
+  assert.match(await guest.page('reference',{q:'JARL'}),/Matsue/i);
+  assert.equal((await guest.request('unknown-page')).status,404);
+  console.log('PASS: station records, member requests, approval, direct delivery and reference search');
 }
 
 (async()=>{
