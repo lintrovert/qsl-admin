@@ -65,6 +65,8 @@ async function check(base) {
   await member.post('mine',{action:'logout'});assert.equal((await member.request('apply')).next.get('view'),'member-login');
   await member.page('member-login');assert.equal((await member.post('member-login',{action:'member-login',username:'member-one',password:memberPassword})).get('view'),'mine');
   assert.match(await guest.page('reference',{q:'JARL'}),/Matsue/i);
+  const ranges=await guest.page('reference',{zone:'0',province:'西藏',series:'H'});
+  assert.match(ranges,/BH0GA – BH0LZ/);assert.match(ranges,/BH0GAA – BH0LZZ/);
   assert.equal((await guest.request('unknown-page')).status,404);
   console.log('PASS: station records, member requests, approval, direct delivery and reference search');
 }
