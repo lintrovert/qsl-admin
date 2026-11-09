@@ -52,6 +52,7 @@ async function check(base) {
   assert.equal((await admin.request('review',{id:'1'},{action:'approve',id:'1'})).status,422);
   assert.equal((await member.request('proof-file',{id:'1'})).next.get('view'),'login');
   await admin.post('verify',{action:'verify',id:'1',decision:'approved'},{id:'1'});
+  assert.equal((await admin.request('review',{id:'1'},{action:'approve',id:'1',card_id:'2'})).status,422);
   const card=(await admin.post('review',{action:'approve',id:'1'},{id:'1'})).get('id');
   assert.equal((await admin.post('review',{action:'approve',id:'1'},{id:'1'})).get('id'),card);
   assert.match(await admin.page('print',{type:'address',id:card}),/测试地址/);
@@ -60,6 +61,10 @@ async function check(base) {
   assert.doesNotMatch(own,/TEST3B|private-internal-note/);
   await other.page('register');await other.post('register',{action:'register',username:'member-two',password:otherPassword,callsign:'TEST3B',proof});
   await admin.post('verify',{action:'verify',id:'2',decision:'approved'},{id:'2'});await other.page('mine');
+  await other.post('apply',{...payload,request_key:key(),recipient:'测试收件人乙',address:'收件地址乙'});
+  const linked=await admin.post('review',{action:'approve',id:'2',card_id:'2'},{id:'2'});
+  assert.equal(linked.get('id'),'2');
+  assert.match(await admin.page('print',{type:'address',id:'2'}),/收件地址乙/);
   await admin.post('card',{action:'card-sign',id:card},{id:card});
   assert.match(await member.page('mine'),/已签收/);
   await member.post('mine',{action:'logout'});assert.equal((await member.request('apply')).next.get('view'),'member-login');

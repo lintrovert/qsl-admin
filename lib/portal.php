@@ -138,7 +138,9 @@ function reviewPage(PDO $db,int $id): void
     if ($r['status']==='pending') {
         if ($r['verified']!=='approved') echo linkTo('verify','先核对本人呼号',['id'=>$r['member_id']]);
         else {
-            echo formStart('approve','review',['id'=>$id],['id'=>$id]).btn('通过申请并建立待寄记录').'</form>';
+            $options=[''=>'新建待寄卡片'];
+            foreach (query($db,"SELECT c.id,c.code FROM cards c WHERE c.station_id=? AND qsl_owner(c.peer_call)=? AND c.status='draft' AND c.quantity=? AND NOT EXISTS(SELECT 1 FROM requests x WHERE x.card_id=c.id)",[$r['station_id'],$r['peer'],$r['quantity']]) as $c) $options[$c['id']]=$c['code'];
+            echo formStart('approve','review',['id'=>$id],['id'=>$id]).choices('card_id','关联待寄记录',$options).btn('通过申请').'</form>';
         }
         echo '<details><summary>退回申请</summary>'.formStart('reject','review',['id'=>$id],['id'=>$id]).input('reason','原因','','required maxlength="240"').btn('退回','danger').'</form></details>';
     } elseif ($r['card_id']) echo linkTo('card','查看关联卡片',['id'=>$r['card_id']]);
@@ -152,7 +154,12 @@ function approveRequest(PDO $db,array $d): int
         $id=number($d['id']??0);$r=requestInfo($db,$id);
         if ($r['status']==='approved') return (int)$r['card_id'];
         if ($r['status']!=='pending' || $r['verified']!=='approved') throw new DomainException('请核对呼号及申请当前状态。');
-        $card=recordCard($db,['request_key'=>bin2hex(random_bytes(16)),'peer_call'=>$r['peer'],'direction'=>'out','card_date'=>date('Y-m-d')]+$r);
+        if (empty($d['card_id'])) $card=recordCard($db,['request_key'=>bin2hex(random_bytes(16)),'peer_call'=>$r['peer'],'direction'=>'out','card_date'=>date('Y-m-d')]+$r);
+        else {
+            $card=number($d['card_id']);$c=cardInfo($db,$card);
+            if ($c['station_id']!==$r['station_id'] || referenceHomeCall($c['peer_call'])!==$r['peer'] || $c['status']!=='draft' || $c['quantity']!==$r['quantity'] || one($db,'SELECT id FROM requests WHERE card_id=?',[$card])) throw new DomainException('所选记录与申请不匹配或已被关联。');
+            query($db,'UPDATE cards SET recipient=?,address=?,postal=?,updated_at=?,version=version+1 WHERE id=?',[$r['recipient'],$r['address'],$r['postal'],timestamp(),$card]);
+        }
         query($db,"UPDATE requests SET status='approved',card_id=? WHERE id=?",[$card,$id]);return $card;
     });
 }
