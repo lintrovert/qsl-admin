@@ -84,6 +84,7 @@ function minePage(PDO $db,array $m): void
         foreach (query($db,'SELECT c.id,c.code,c.card_date,c.quantity,c.status,c.sent_date,c.carrier,c.tracking,c.qso_date,c.band,c.mode,s.callsign'.$sql.' ORDER BY c.card_date DESC,c.id DESC LIMIT 25 OFFSET '.$off,$args) as $c) {
             echo '<article class="station-card"><h3 class="mono">'.h($c['callsign']).'</h3><p>'.badge(CARD_STATES[$c['status']]).' · '.h($c['quantity']).' 张 · '.h($c['card_date']).'</p><p class="mono">'.h($c['code']).'</p><p>'.h(trim($c['qso_date'].' '.$c['band'].' '.$c['mode'])).'</p>';
             if ($c['sent_date']) echo '<p>'.h(trim($c['sent_date'].' '.$c['carrier'].' '.$c['tracking'])).'</p>';
+            if ($c['status']==='sent') echo formStart('member-sign','mine',[],['id'=>$c['id']]).btn('确认收到卡片','small').'</form>';
             echo '</article>';
         }pageLinks('mine',$total);echo '</section>';
     }

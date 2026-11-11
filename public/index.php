@@ -83,13 +83,15 @@ function postAction(PDO $db,array $u,array $m,array $d): never
         $row=one($db,$sql,[field($d,'username',32,true)]);$pw=$d['password']??'';
         if (!$row || !is_string($pw) || !password_verify($pw,$row['password_hash'])) throw new DomainException('登录名或密码不正确。');
         if ($action==='login') {loginAs($row);go('home');}
-        session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$row['id']];go('mine');
+        $next=($_SESSION['member_next']??'')==='apply'?'apply':'mine';
+        session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$row['id']];go($next);
     }
     if ($action==='register') {
         limitAttempts($db,'register',15,600);$id=registerMember($db,$d);
-        session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$id];go('mine');
+        $next=($_SESSION['member_next']??'')==='apply'?'apply':'mine';
+        session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$id];go($next);
     }
-    if (in_array($action,['proof','apply','cancel'],true)) {
+    if (in_array($action,['proof','apply','cancel','member-sign'],true)) {
         if (!$m) {http_response_code(403);throw new DomainException('请先登录个人账号。');}
         if ($action==='apply') {limitAttempts($db,'apply-'.$m['id'],20,600);submitRequest($db,$m,$d);}
         elseif ($action==='proof') {
@@ -98,6 +100,10 @@ function postAction(PDO $db,array $u,array $m,array $d): never
         } elseif ($action==='cancel') {
             $res=query($db,"UPDATE requests SET status='cancelled' WHERE id=? AND member_id=? AND status='pending'",[number($d['id']??0),$m['id']]);
             if (!$res->rowCount()) throw new DomainException('没有可撤回的申请。');
+        } else {
+            if ($m['status']!=='approved') throw new DomainException('请先完成呼号核对。');
+            $res=query($db,"UPDATE cards SET status='delivered',updated_at=?,version=version+1 WHERE id=? AND status='sent' AND qsl_owner(peer_call)=?",[timestamp(),number($d['id']??0),$m['callsign']]);
+            if (!$res->rowCount()) throw new DomainException('没有可由本人签收的记录。');
         }
         go('mine');
     }
@@ -137,7 +143,7 @@ try {
     if (!isset($titles[$view])) {http_response_code(404);throw new DomainException('找不到此页面。');}
     if (!one($db,'SELECT id FROM users LIMIT 1') && $view!=='reference') $view='setup';
     elseif ($view==='setup') go('login');
-    if (in_array($view,['mine','apply'],true)) {if (!$m) go('member-login');}
+    if (in_array($view,['mine','apply'],true)) {if (!$m) {$_SESSION['member_next']=$view;go('member-login');}}
     elseif (!$u && !in_array($view,['login','member-login','register','reference','setup'],true)) go('login');
     if ($view==='accounts') mustAdmin($u);
     if ($method==='POST') {

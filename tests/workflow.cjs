@@ -61,19 +61,19 @@ async function check(base) {
   assert.doesNotMatch(own,/TEST3B|private-internal-note/);
   await other.page('register');await other.post('register',{action:'register',username:'member-two',password:otherPassword,callsign:'TEST3B',proof});
   await admin.post('verify',{action:'verify',id:'2',decision:'approved'},{id:'2'});await other.page('mine');
+  assert.equal((await other.request('mine',{}, {action:'member-sign',id:card})).status,422);
   await other.post('apply',{...payload,request_key:key(),recipient:'测试收件人乙',address:'收件地址乙'});
   const linked=await admin.post('review',{action:'approve',id:'2',card_id:'2'},{id:'2'});
   assert.equal(linked.get('id'),'2');
   assert.match(await admin.page('print',{type:'address',id:'2'}),/收件地址乙/);
-  await admin.post('card',{action:'card-sign',id:card},{id:card});
-  assert.match(await member.page('mine'),/已签收/);
+  await member.post('mine',{action:'member-sign',id:card});assert.match(await member.page('mine'),/已签收/);
   await member.post('mine',{action:'logout'});assert.equal((await member.request('apply')).next.get('view'),'member-login');
-  await member.page('member-login');assert.equal((await member.post('member-login',{action:'member-login',username:'member-one',password:memberPassword})).get('view'),'mine');
+  await member.page('member-login');assert.equal((await member.post('member-login',{action:'member-login',username:'member-one',password:memberPassword})).get('view'),'apply');
   assert.match(await guest.page('reference',{q:'JARL'}),/Matsue/i);
   const ranges=await guest.page('reference',{zone:'0',province:'西藏',series:'H'});
   assert.match(ranges,/BH0GA – BH0LZ/);assert.match(ranges,/BH0GAA – BH0LZZ/);
   assert.equal((await guest.request('unknown-page')).status,404);
-  console.log('PASS: station records, member requests, approval, direct delivery and reference search');
+  console.log('PASS: managed stations, isolated ledgers, login and application, license review, private member history, approval replay, direct shipping, signature, reference lookup and unknown-page handling');
 }
 
 (async()=>{
