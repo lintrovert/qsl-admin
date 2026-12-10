@@ -7,6 +7,8 @@ const os = require('node:os');
 const path = require('node:path');
 const {randomBytes} = require('node:crypto');
 const {setTimeout: delay} = require('node:timers/promises');
+const {checkRecovery} = require('./recovery.cjs');
+const {checkEmailRecovery} = require('./email-recovery.cjs');
 const key=()=>randomBytes(16).toString('hex');
 
 function client(base) {
@@ -31,7 +33,7 @@ function client(base) {
     async post(view,data,params={}){const r=await request(view,params,data);assert.equal(r.status,303,r.html.slice(-1400));return r.next;}};
 }
 
-async function check(base) {
+async function check(base,php,scratch) {
   const adminPassword=key(), memberPassword=key(), otherPassword=key();
   const admin=client(base),member=client(base),guest=client(base),other=client(base);
   await admin.page('setup');await admin.post('setup',{action:'setup',username:'test-admin',password:adminPassword,display_name:'测试管理员'});
@@ -73,17 +75,25 @@ async function check(base) {
   const ranges=await guest.page('reference',{zone:'0',province:'西藏',series:'H'});
   assert.match(ranges,/BH0GA – BH0LZ/);assert.match(ranges,/BH0GAA – BH0LZZ/);
   assert.equal((await guest.request('unknown-page')).status,404);
+  await checkRecovery({base,php,scratch,client,admin,member,other,adminPassword,memberPassword});
+  await checkEmailRecovery({base,php,scratch,client,admin});
   console.log('PASS: managed stations, isolated ledgers, login and application, license review, private member history, approval replay, direct shipping, signature, reference lookup and unknown-page handling');
 }
 
 (async()=>{
   const scratch=await fs.mkdtemp(path.join(os.tmpdir(),'qsl-manager-check-'));
   const listener=net.createServer().listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(r=>listener.close(r));
-  const child=spawn(process.env.QSL_ADMIN_PHP||'php',['-S','127.0.0.1:'+port,'-t',path.resolve(__dirname,'../public')],{windowsHide:true,env:{...process.env,QSL_ADMIN_DATA_DIR:scratch},stdio:['ignore','ignore','pipe']});
+  const php=process.env.QSL_ADMIN_PHP||'php';
+  const child=spawn(php,['-S','127.0.0.1:'+port,'-t',path.resolve(__dirname,'../public')],{windowsHide:true,env:{...process.env,QSL_ADMIN_DATA_DIR:scratch},stdio:['ignore','ignore','pipe']});
   let logs='';child.stderr.on('data',v=>logs+=v);const closed=once(child,'close');const url='http://127.0.0.1:'+port+'/';
   try {
     for(let i=0;i<50;i++){try{await fetch(url);break;}catch{await delay(100);}}
-    await check(url);assert.doesNotMatch(logs,/PHP (Fatal|Warning|Notice)|QSL管理员控制系统 (Error|PDOException)/);
+    for(const version of ['1','2']) {
+      const migrationDir=path.join(scratch,'upgrade-'+version);await fs.mkdir(migrationDir);
+      const migration=spawn(php,[path.resolve(__dirname,'recovery-migration.php'),version],{windowsHide:true,env:{...process.env,QSL_ADMIN_DATA_DIR:migrationDir},stdio:['ignore','inherit','inherit']});
+      assert.equal((await once(migration,'exit'))[0],0,'recovery migration');
+    }
+    await check(url,php,scratch);assert.doesNotMatch(logs,/PHP (Fatal|Warning|Notice)|QSL管理员控制系统 (Error|PDOException)/);
   }finally{
     child.kill();await closed;
     if(path.dirname(scratch)===path.resolve(os.tmpdir())&&path.basename(scratch).startsWith('qsl-manager-check-')) await fs.rm(scratch,{recursive:true,force:true});

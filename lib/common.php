@@ -99,13 +99,20 @@ function limitAttempts(PDO $db, string $name, int $limit, int $period): void
     });
 }
 
+function newAccountPassword(mixed $password): string
+{
+    if (!is_string($password) || !mb_check_encoding($password,'UTF-8') || mb_strlen($password)<10 || strlen($password)>72 || str_contains($password,"\0")) {
+        throw new DomainException('密码至少 10 个字符，最多 72 字节。');
+    }
+    return $password;
+}
+
 function createUser(PDO $db, array $data, string $role, ?int $actor): int
 {
     $name = field($data,'username',32,true);
     if (!preg_match('/^[A-Za-z0-9_.-]{3,32}$/D', $name)) throw new DomainException('登录名需为 3 至 32 位字母、数字、点、横线或下划线。');
     $label = field($data,'display_name',60,true);
-    $password = $data['password'] ?? '';
-    if (!is_string($password) || mb_strlen($password) < 10 || strlen($password) > 72 || str_contains($password,"\0")) throw new DomainException('密码至少 10 个字符，最多 72 字节。');
+    $password=newAccountPassword($data['password']??null);
     if (one($db,'SELECT id FROM users WHERE username=?',[$name])) throw new DomainException('这个登录名已被使用。');
     query($db,'INSERT INTO users(username,display_name,password_hash,role) VALUES(?,?,?,?)',[$name,$label,password_hash($password,PASSWORD_DEFAULT),$role]);
     $id = (int)$db->lastInsertId();

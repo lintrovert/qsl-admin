@@ -12,6 +12,12 @@ function staffAction(PDO $db,array $u,array $d,string $action): never
 {
     if (str_starts_with($action,'label_')) printAction($db,$u,$d);
     switch ($action) {
+        case 'smtp-save':
+            mustAdmin($u);saveSmtp($db,$d);$_SESSION['mail_notice']='邮件设置已保存。';go('mail-settings');
+        case 'smtp-test':
+            mustAdmin($u);limitAttempts($db,'smtp-test-'.$u['id'],5,600);
+            sendAccountMail($db,emailAddress(field($d,'to',254,true)),APP_NAME.' · 邮件测试','这是一封管理员发起的 SMTP 配置测试邮件。');
+            $_SESSION['mail_notice']='SMTP 服务已接受测试邮件，请检查收件箱。';go('mail-settings');
         case 'station-add':
             $call=callsign($d['callsign']??'');
             atomic($db,function () use($db,$call,$d) {
@@ -79,17 +85,36 @@ function postAction(PDO $db,array $u,array $m,array $d): never
     if (!one($db,'SELECT id FROM users LIMIT 1')) throw new DomainException('请先完成系统设置。');
     if ($action==='login' || $action==='member-login') {
         limitAttempts($db,$action,30,300);
-        $sql=$action==='login'?'SELECT * FROM users WHERE username=? AND enabled=1':'SELECT id,password_hash FROM members WHERE username=?';
+        $sql=$action==='login'?'SELECT * FROM users WHERE username=? AND enabled=1':'SELECT id,password_hash,revision FROM members WHERE username=?';
         $row=one($db,$sql,[field($d,'username',32,true)]);$pw=$d['password']??'';
         if (!$row || !is_string($pw) || !password_verify($pw,$row['password_hash'])) throw new DomainException('登录名或密码不正确。');
         if ($action==='login') {loginAs($row);go('home');}
-        $next=($_SESSION['member_next']??'')==='apply'?'apply':'mine';
-        session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$row['id']];go($next);
+        loginMember((int)$row['id'],(int)$row['revision']);
     }
     if ($action==='register') {
-        limitAttempts($db,'register',15,600);$id=registerMember($db,$d);
-        $next=($_SESSION['member_next']??'')==='apply'?'apply':'mine';
-        session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$id];go($next);
+        limitAttempts($db,'register',15,600);$address=field($d,'email',254);if ($address!=='') emailAddress($address);
+        $id=registerMember($db,$d);loginMember($id,1,$address);
+    }
+    if ($action==='email-reset-request') requestRecoveryMail($db,$d);
+    if ($action==='email-bind' || $action==='email-confirm') {
+        if (!$m) {http_response_code(403);throw new DomainException('请先登录个人账号。');}
+        if ($action==='email-confirm') {
+            confirmMemberEmail($db,$m,$d);$_SESSION['mail_notice']='找回邮箱已验证。';
+            $next=$_SESSION['mail_next']??null;unset($_SESSION['mail_next']);go($next==='apply'?'apply':'member-email');
+        }
+        limitAttempts($db,'email-bind-'.$m['id'],8,600);
+        $row=one($db,'SELECT password_hash FROM members WHERE id=? AND revision=?',[$m['id'],$m['revision']]);
+        if (!$row || !is_string($d['current_password']??null) || !password_verify($d['current_password'],$row['password_hash'])) throw new DomainException('当前个人密码不正确。');
+        sendMemberChallenge($db,(int)$m['id'],(int)$m['revision'],'bind',field($d,'email',254,true));
+        $_SESSION['mail_notice']='验证码已发送，请查收。';go('member-email');
+    }
+    if ($action==='member-key-issue' || $action==='member-key-assist') issueRecoveryReceipt($db,$u,$m,$d,$action==='member-key-assist');
+    if ($action==='member-reset') {
+        $id=redeemMemberKey($db,$d);
+        if ((int)($_SESSION['member_id']??0)===$id) {
+            session_regenerate_id(true);$_SESSION=['csrf'=>bin2hex(random_bytes(32))];
+        }
+        $_SESSION['password_reset_done']=true;go('member-login');
     }
     if (in_array($action,['proof','apply','cancel','member-sign'],true)) {
         if (!$m) {http_response_code(403);throw new DomainException('请先登录个人账号。');}
@@ -113,7 +138,7 @@ function postAction(PDO $db,array $u,array $m,array $d): never
 
 function accountPage(PDO $db): void
 {
-    titleBlock('账号管理','维护可以操作托管台站台账的工作人员。');
+    titleBlock('账号管理','维护工作人员及账号服务。',linkTo('mail-settings','邮件设置').linkTo('member-assist','协助个人账号恢复'));
     echo '<div class="split"><div>';panel('管理账号');
     foreach ($db->query('SELECT id,username,display_name,enabled,role FROM users ORDER BY id') as $u) {
         echo '<article class="station-card"><strong>'.h($u['display_name']).'</strong><p>'.h($u['username']).' · '.($u['role']==='admin'?'管理员':'工作人员').' · '.($u['enabled']?'启用':'停用').'</p>';
@@ -134,6 +159,7 @@ function qrzPage(array $u): void
 }
 
 $titles=['setup'=>'启用系统','login'=>'管理员登录','member-login'=>'个人登录','register'=>'注册','home'=>'管理工作台','stations'=>'托管台站','cards'=>'收发卡台账','new-card'=>'登记卡片','card'=>'卡片详情','labels'=>'标签管理','print'=>'打印标签','requests'=>'申请审核','review'=>'申请详情','verify'=>'核对呼号','proof-file'=>'电台执照','mine'=>'我的 QSL','apply'=>'申请卡片','accounts'=>'账号管理','reference'=>'呼号与卡局目录','qrz'=>'地址查询'];
+$titles+=['member-recover'=>'找回个人密码','member-key'=>'个人密码恢复码','member-assist'=>'协助账号恢复','member-email'=>'找回邮箱','mail-settings'=>'邮件设置'];
 $u=[];$m=[];$view='login';$d=[];$error='';ob_start();
 try {
     sessionInit();$db=database();$u=signedIn($db);$m=memberSession($db);
@@ -143,9 +169,9 @@ try {
     if (!isset($titles[$view])) {http_response_code(404);throw new DomainException('找不到此页面。');}
     if (!one($db,'SELECT id FROM users LIMIT 1') && $view!=='reference') $view='setup';
     elseif ($view==='setup') go('login');
-    if (in_array($view,['mine','apply'],true)) {if (!$m) {$_SESSION['member_next']=$view;go('member-login');}}
-    elseif (!$u && !in_array($view,['login','member-login','register','reference','setup'],true)) go('login');
-    if ($view==='accounts') mustAdmin($u);
+    if (in_array($view,['mine','apply','member-key','member-email'],true)) {if (!$m) {$_SESSION['member_next']=$view;go('member-login');}}
+    elseif (!$u && !in_array($view,['login','member-login','member-recover','register','reference','setup'],true)) go('login');
+    if (in_array($view,['accounts','member-assist','mail-settings'],true)) mustAdmin($u);
     if ($method==='POST') {
         try {postAction($db,$u,$m,$_POST);}
         catch (DomainException $e) {$error=$e->getMessage();$d=$_POST;if (http_response_code()<400) http_response_code(422);}
@@ -160,6 +186,8 @@ try {
     showHeader($view,$titles[$view],$u,$m);if ($error!=='') notice($error,'error');
     match($view) {
         'setup','login','member-login'=>loginPage($view,$d),'register'=>registerPage($d),'home'=>overview($db),
+        'member-recover'=>recoverPage($d),'member-key'=>keyPage($db,$m),'member-assist'=>assistedRecoveryPage($db),
+        'member-email'=>memberEmailPage($db,$m),'mail-settings'=>mailSettingsPage($db),
         'stations'=>stationsPage($db,$d),'cards'=>cardsPage($db),'new-card'=>newCardPage($db,$d),'card'=>cardPage($db,number($_GET['id']??0),$d),
         'labels'=>printDesk($db,$u,$d),'requests'=>reviewQueue($db),'review'=>reviewPage($db,number($_GET['id']??0)),
         'verify'=>verificationPage($db,number($_GET['id']??0)),'mine'=>minePage($db,$m),'apply'=>applyPage($db,$m,$d),

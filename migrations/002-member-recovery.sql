@@ -1,0 +1,7 @@
+ALTER TABLE members ADD COLUMN revision INTEGER NOT NULL DEFAULT 1;
+
+CREATE TABLE member_recovery (
+ member_id INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+ token_hash TEXT NOT NULL UNIQUE,
+ expires_at INTEGER NOT NULL
+);

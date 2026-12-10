@@ -11,6 +11,8 @@ require_once __DIR__.'/reference.php';
 require_once __DIR__.'/qrz.php';
 require_once __DIR__.'/printing.php';
 require_once __DIR__.'/portal.php';
+require_once __DIR__.'/recovery.php';
+require_once __DIR__.'/mail.php';
 require_once __DIR__.'/desk.php';
 
 function dataDirectory(): string
@@ -27,16 +29,20 @@ function database(): PDO
     $db=new PDO('sqlite:'.dataDirectory().'/manager.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
     $db->exec('PRAGMA busy_timeout=8000');$db->exec('PRAGMA foreign_keys=ON');
     $db->sqliteCreateFunction('qsl_owner','referenceHomeCall',1,PDO::SQLITE_DETERMINISTIC);
-    if (!(int)$db->query('PRAGMA user_version')->fetchColumn()) {
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn()<3) {
         $db->exec('PRAGMA journal_mode=WAL');
         atomic($db,function () use($db) {
-            if ((int)$db->query('PRAGMA user_version')->fetchColumn()) return;
-            foreach (['schema.sql','print-schema.sql'] as $f) {
+            $version=(int)$db->query('PRAGMA user_version')->fetchColumn();
+            if ($version>=3) return;
+            $files=$version===0?['schema.sql','print-schema.sql']:[];
+            if ($version<2) $files[]='migrations/002-member-recovery.sql';
+            $files[]='migrations/003-recovery-email.sql';
+            foreach ($files as $f) {
                 $sql=file_get_contents(dirname(__DIR__).'/'.$f);
                 if (!$sql) throw new RuntimeException('缺少数据库结构。');
                 $db->exec($sql);
             }
-            $db->exec('PRAGMA user_version=1');
+            $db->exec('PRAGMA user_version=3');
         });
     }
     return $db;
@@ -44,7 +50,32 @@ function database(): PDO
 
 function memberSession(PDO $db): array
 {
-    return !empty($_SESSION['member_id'])?one($db,'SELECT id,username,callsign,status,reason,mime FROM members WHERE id=?',[$_SESSION['member_id']]):[];
+    if (empty($_SESSION['member_id'])) return [];
+    $member=one($db,'SELECT id,username,callsign,status,reason,mime,revision,recovery_email FROM members WHERE id=?',[$_SESSION['member_id']]);
+    // Sessions issued by version 1 predate the revision field and can only represent revision 1.
+    if (!$member || (int)$member['revision']!==(int)($_SESSION['member_revision']??1)) {
+        session_regenerate_id(true);
+        $_SESSION=['csrf'=>bin2hex(random_bytes(32))];
+        return [];
+    }
+    $_SESSION['member_revision']=(int)$member['revision'];
+    return $member;
+}
+
+function loginMember(int $id,int $revision,string $newEmail=''): never
+{
+    $next=($_SESSION['member_next']??'')==='apply'?'apply':'mine';
+    session_regenerate_id(true);
+    $_SESSION=['csrf'=>bin2hex(random_bytes(32)),'member_id'=>$id,'member_revision'=>$revision];
+    if ($newEmail!=='') {
+        $_SESSION['mail_next']=$next;
+        try {
+            sendMemberChallenge(database(),$id,$revision,'bind',$newEmail);
+            $_SESSION['mail_notice']='验证码已发送，请查收邮件并确认绑定。';
+        } catch (DomainException $e) {$_SESSION['mail_notice']=$e->getMessage();}
+        go('member-email');
+    }
+    go($next);
 }
 
 function setupLocal(): bool
@@ -81,10 +112,14 @@ function loginPage(string $view,array $d): void
     $setup=$view==='setup';$title=$setup?'创建首位管理员':($view==='member-login'?'个人登录':'管理员登录');
     titleBlock($title,$view==='member-login'?'查看本人呼号对应的收发卡记录并申请卡片。':'集中管理托管台站的 QSL 收发卡记录。');
     echo '<div class="auth-card">';panel($setup?'首次设置':'登录账号');
+    if ($view==='member-login' && !empty($_SESSION['password_reset_done'])) {
+        unset($_SESSION['password_reset_done']);
+        notice('个人密码已重设，请使用新密码登录。','success');
+    }
     echo formStart($view,$view).input('username','登录名',$d['username']??'','required maxlength="32" autocomplete="username"');
     if ($setup) echo input('display_name','管理员姓名或呼号','','required maxlength="60"');
     echo input('password',$setup?'密码（至少 10 个字符）':'密码','','required type="password" autocomplete="'.($setup?'new-password':'current-password').'"');
     echo '<div class="actions">'.btn($setup?'创建管理员':'登录');
-    if ($view==='member-login') echo linkTo('register','注册个人账号');
+    if ($view==='member-login') echo linkTo('register','注册个人账号').linkTo('member-recover','忘记密码',[],'button plain');
     echo '</div></form></section></div>';
 }

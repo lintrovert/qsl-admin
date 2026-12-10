@@ -26,15 +26,15 @@ function proofField(bool $required): string
 
 function registerPage(array $d): void
 {
-    titleBlock('注册个人账号','登录后可以申请托管台站的 QSL 卡片；核对呼号后可以查看本人的历史来卡。');
+    titleBlock('注册个人账号','绑定并验证邮箱后可通过邮件找回密码。核对呼号后可以查看本人的历史来卡。');
     echo '<div class="auth-card">';panel('个人资料');
-    echo formStart('register','register',[],[],'stack',true).input('username','登录名',$d['username']??'','required minlength="3" maxlength="32" autocomplete="username"').input('password','密码（至少 10 个字符）','','required type="password" autocomplete="new-password"').input('callsign','本人呼号',$d['callsign']??'','required maxlength="32"').proofField(false).btn('注册并登录').'</form></section></div>';
+    echo formStart('register','register',[],[],'stack',true).input('username','登录名',$d['username']??'','required minlength="3" maxlength="32" autocomplete="username"').input('password','密码（至少 10 个字符）','','required type="password" autocomplete="new-password"').input('callsign','本人呼号',$d['callsign']??'','required maxlength="32"').input('email','找回邮箱（可稍后绑定）',$d['email']??'','type="email" maxlength="254" autocomplete="email"').proofField(false).btn('注册并登录').'</form></section></div>';
 }
 
 function registerMember(PDO $db,array $d): int
 {
-    $name=field($d,'username',32,true);$pw=$d['password']??'';$call=referenceHomeCall(callsign($d['callsign']??''));
-    if (!preg_match('/^[A-Z0-9_.-]{3,32}$/iD',$name) || !is_string($pw) || mb_strlen($pw)<10 || strlen($pw)>72 || str_contains($pw,"\0")) throw new DomainException('登录名需为 3 至 32 位字母、数字或 ._-，密码至少 10 个字符且最多 72 字节。');
+    $name=field($d,'username',32,true);$pw=newAccountPassword($d['password']??null);$call=referenceHomeCall(callsign($d['callsign']??''));
+    if (!preg_match('/^[A-Z0-9_.-]{3,32}$/iD',$name)) throw new DomainException('登录名需为 3 至 32 位字母、数字或 ._-。');
     $proof=readProof();
     return atomic($db,function () use($db,$name,$pw,$call,$proof) {
         if (one($db,'SELECT id FROM members WHERE username=?',[$name])) throw new DomainException('此登录名已被使用。');
@@ -71,7 +71,7 @@ function submitRequest(PDO $db,array $m,array $d): void
 
 function minePage(PDO $db,array $m): void
 {
-    titleBlock('我的 QSL',$m['callsign'].' · 呼号'.REVIEW_STATES[$m['status']],linkTo('apply','申请卡片',[],'button'));
+    titleBlock('我的 QSL',$m['callsign'].' · 呼号'.REVIEW_STATES[$m['status']],linkTo('apply','申请卡片',[],'button').linkTo('member-email','找回邮箱').linkTo('member-key','备用恢复码'));
     if ($m['status']!=='approved') {
         panel('呼号核对');notice($m['reason']?:($m['mime']?'资料已提交，等待管理员核对。':'提交执照后，管理员可以核对本人呼号。'));
         if (!$m['mime'] || $m['status']==='rejected') echo formStart('proof','mine',[],[],'stack',true).proofField(true).btn('提交核对资料').'</form>';
