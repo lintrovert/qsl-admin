@@ -14,15 +14,7 @@ function emailAddress(string $value): string
 
 function smtpSettings(PDO $db): array
 {
-    $row=one($db,"SELECT value FROM settings WHERE name='smtp'");
-    if (!$row) return ['enabled'=>false,'host'=>'','port'=>587,'encryption'=>'tls','auth'=>true,'username'=>'','password'=>'','from_address'=>'','from_name'=>APP_NAME,'reply_to'=>'','timeout'=>10];
-    $blob=base64_decode($row['value'],true);
-    $path=dataDirectory().'/smtp.key';
-    $key=is_file($path)?file_get_contents($path):false;
-    if (!is_string($key) || strlen($key)!==32 || !is_string($blob) || strlen($blob)<29) throw new DomainException('无法读取邮件配置，请检查邮件密钥。');
-    $plain=openssl_decrypt(substr($blob,28),'aes-256-gcm',$key,OPENSSL_RAW_DATA,substr($blob,0,12),substr($blob,12,16),'qsl-admin:smtp');
-    if ($plain===false) throw new DomainException('邮件配置解密失败。');
-    return json_decode($plain,true,16,JSON_THROW_ON_ERROR);
+    return privateSettings($db,'smtp')??['enabled'=>false,'host'=>'','port'=>587,'encryption'=>'tls','auth'=>true,'username'=>'','password'=>'','from_address'=>'','from_name'=>APP_NAME,'reply_to'=>'','timeout'=>10];
 }
 
 function saveSmtp(PDO $db,array $d): void
@@ -47,16 +39,7 @@ function saveSmtp(PDO $db,array $d): void
             if ($password==='') throw new DomainException('请填写 SMTP 授权码。');
         }
         $config['password']=$config['auth']?$password:'';
-        $path=dataDirectory().'/smtp.key';
-        if (!is_file($path)) {
-            if (file_put_contents($path,random_bytes(32),LOCK_EX)!==32) throw new RuntimeException('无法保存邮件密钥。');
-            chmod($path,0600);
-        }
-        $key=file_get_contents($path);if (strlen($key)!==32) throw new RuntimeException('邮件密钥无效。');
-        $iv=random_bytes(12);$tag='';
-        $cipher=openssl_encrypt(json_encode($config,JSON_THROW_ON_ERROR),'aes-256-gcm',$key,OPENSSL_RAW_DATA,$iv,$tag,'qsl-admin:smtp');
-        if ($cipher===false) throw new RuntimeException('无法加密邮件配置。');
-        query($db,"INSERT INTO settings(name,value) VALUES('smtp',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",[base64_encode($iv.$tag.$cipher)]);
+        storePrivateSettings($db,'smtp',$config);
     });
 }
 

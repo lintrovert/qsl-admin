@@ -6,6 +6,7 @@ const CARD_STATES=['received'=>'已收卡','draft'=>'待寄','sent'=>'已寄出'
 const REVIEW_STATES=['pending'=>'待审核','approved'=>'已通过','rejected'=>'已退回','cancelled'=>'已撤回'];
 
 require_once __DIR__.'/common.php';
+require_once __DIR__.'/private_settings.php';
 require_once __DIR__.'/html.php';
 require_once __DIR__.'/reference.php';
 require_once __DIR__.'/qrz.php';
@@ -14,6 +15,15 @@ require_once __DIR__.'/portal.php';
 require_once __DIR__.'/recovery.php';
 require_once __DIR__.'/mail.php';
 require_once __DIR__.'/desk.php';
+require_once __DIR__.'/scan_model.php';
+require_once __DIR__.'/ai_catalog.php';
+require_once __DIR__.'/ai_service.php';
+require_once __DIR__.'/agent.php';
+require_once __DIR__.'/scan_settings.php';
+require_once __DIR__.'/scan_review.php';
+require_once __DIR__.'/scan_details.php';
+require_once __DIR__.'/scan.php';
+require_once __DIR__.'/scan_page.php';
 
 function dataDirectory(): string
 {
@@ -29,20 +39,21 @@ function database(): PDO
     $db=new PDO('sqlite:'.dataDirectory().'/manager.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
     $db->exec('PRAGMA busy_timeout=8000');$db->exec('PRAGMA foreign_keys=ON');
     $db->sqliteCreateFunction('qsl_owner','referenceHomeCall',1,PDO::SQLITE_DETERMINISTIC);
-    if ((int)$db->query('PRAGMA user_version')->fetchColumn()<3) {
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn()<4) {
         $db->exec('PRAGMA journal_mode=WAL');
         atomic($db,function () use($db) {
             $version=(int)$db->query('PRAGMA user_version')->fetchColumn();
-            if ($version>=3) return;
+            if ($version>=4) return;
             $files=$version===0?['schema.sql','print-schema.sql']:[];
             if ($version<2) $files[]='migrations/002-member-recovery.sql';
-            $files[]='migrations/003-recovery-email.sql';
+            if ($version<3) $files[]='migrations/003-recovery-email.sql';
+            $files[]='migrations/004-scan.sql';
             foreach ($files as $f) {
                 $sql=file_get_contents(dirname(__DIR__).'/'.$f);
                 if (!$sql) throw new RuntimeException('缺少数据库结构。');
                 $db->exec($sql);
             }
-            $db->exec('PRAGMA user_version=3');
+            $db->exec('PRAGMA user_version=4');
         });
     }
     return $db;
@@ -94,11 +105,11 @@ function formKey(array $d=[]): array {return ['request_key'=>$d['request_key']??
 
 function showHeader(string $view,string $title,array $staff,array $member): void
 {
-    $menu=$staff?['home'=>'总览','stations'=>'托管台站','cards'=>'收发卡台账','requests'=>'申请审核','labels'=>'标签','reference'=>'呼号与卡局目录','qrz'=>'地址查询']:
+    $menu=$staff?['home'=>'总览','agent'=>'AI Agent','stations'=>'托管台站','cards'=>'收发卡台账','requests'=>'申请审核','labels'=>'标签','reference'=>'呼号与卡局目录','qrz'=>'地址查询']:
         ($member?['mine'=>'我的 QSL','apply'=>'申请卡片','reference'=>'呼号与卡局目录']:['login'=>'管理员登录','member-login'=>'个人登录','register'=>'注册','reference'=>'呼号与卡局目录']);
     if (($staff['role']??'')==='admin') $menu['accounts']='账号管理';
     echo '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($title).' · '.APP_NAME.'</title><link rel="stylesheet" href="app.css"></head><body><header class="mast"><div class="mast-inner"><a class="brand" href="'.h(url($staff?'home':($member?'mine':'login'))).'"><span class="brand-mark">QSL</span><strong>'.APP_NAME.'</strong></a><nav class="menu" aria-label="主导航">';
-    $active=['card'=>'cards','new-card'=>'cards','review'=>'requests','verify'=>'requests','print'=>'labels'][$view]??$view;
+    $active=['card'=>'cards','new-card'=>'cards','scan'=>'cards','scan-settings'=>'accounts','review'=>'requests','verify'=>'requests','print'=>'labels'][$view]??$view;
     foreach ($menu as $key=>$text) echo '<a href="'.h(url($key)).'"'.($active===$key?' aria-current="page"':'').'>'.h($text).'</a>';
     echo '</nav>';
     if ($staff || $member) echo '<div class="account">'.h($staff['display_name']??$member['callsign']).formStart('logout',$staff?'home':'mine',[],[],'inline-form').btn('退出','secondary small').'</form></div>';

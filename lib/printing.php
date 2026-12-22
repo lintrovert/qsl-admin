@@ -101,12 +101,20 @@ function settlePrivateLabels(PDO $db,array $d): int
 function cardPrintJob(PDO $db,array $d): array
 {
     $type=field($d,'type',12)?:'card';
-    $id=number($d['id']??0);
+    $id=$type==='scan'?field($d,'id',32,true):number($d['id']??0);
     $params=['type'=>$type,'id'=>$id];
     $kind=$type==='address'?'address':'card';
     $batch=null;
     $select='SELECT c.*,s.callsign station_call FROM cards c JOIN stations s ON s.id=c.station_id ';
     switch ($type) {
+        case 'scan':
+            $scan=scanBatch($db,(int)$_SESSION['uid'],$id);
+            if (!$scan['result']) throw new DomainException('请先完成本批入账。');
+            $rows=[];
+            foreach (json_decode($scan['result'],true,16,JSON_THROW_ON_ERROR) as $cardId) {
+                $rows[]=cardInfo($db,$cardId);
+            }
+            break;
         case 'card':
         case 'address':
             $rows=query($db,$select.'WHERE c.id=?',[$id])->fetchAll();
@@ -264,7 +272,8 @@ function printCardPage(PDO $db,array $get): void
     $address=$job['kind']==='address'; $reserved=$job['kind']==='reserved';
     $title=$address?'邮寄地址签':($reserved?'预打印卡签':'QSL 卡签');
     $rows=$job['rows'];
-    if ($job['batch']) $back=linkTo('labels','返回批次',['id'=>$job['batch']['id']],'button secondary small');
+    if ($job['params']['type']==='scan') $back=linkTo('scan','返回入账结果',['batch'=>$job['params']['id']],'button secondary small');
+    elseif ($job['batch']) $back=linkTo('labels','返回批次',['id'=>$job['batch']['id']],'button secondary small');
     elseif (count($rows)===1) $back=linkTo('card','返回记录',['id'=>$rows[0]['id']],'button secondary small');
     else $back=linkTo('cards','返回台账',[],'button secondary small');
     echo '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($title).' · QSL管理员控制系统</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="print-labels.css"><script defer src="vendor/qrcode-generator/qrcode.js"></script><script defer src="print-labels.js"></script></head><body>';

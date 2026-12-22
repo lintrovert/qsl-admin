@@ -84,11 +84,11 @@ async function check(base,php,scratch) {
   const scratch=await fs.mkdtemp(path.join(os.tmpdir(),'qsl-manager-check-'));
   const listener=net.createServer().listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(r=>listener.close(r));
   const php=process.env.QSL_ADMIN_PHP||'php';
-  const child=spawn(php,['-S','127.0.0.1:'+port,'-t',path.resolve(__dirname,'../public')],{windowsHide:true,env:{...process.env,QSL_ADMIN_DATA_DIR:scratch},stdio:['ignore','ignore','pipe']});
+  const child=spawn(php,['-S','127.0.0.1:'+port,'-t',path.resolve(__dirname,'../public')],{windowsHide:true,env:{...process.env,QSL_ADMIN_DATA_DIR:scratch,QSL_ADMIN_SESSION_NAME:'qsl_admin_private'},stdio:['ignore','ignore','pipe']});
   let logs='';child.stderr.on('data',v=>logs+=v);const closed=once(child,'close');const url='http://127.0.0.1:'+port+'/';
   try {
     for(let i=0;i<50;i++){try{await fetch(url);break;}catch{await delay(100);}}
-    for(const version of ['1','2']) {
+    for(const version of ['1','2','3']) {
       const migrationDir=path.join(scratch,'upgrade-'+version);await fs.mkdir(migrationDir);
       const migration=spawn(php,[path.resolve(__dirname,'recovery-migration.php'),version],{windowsHide:true,env:{...process.env,QSL_ADMIN_DATA_DIR:migrationDir},stdio:['ignore','inherit','inherit']});
       assert.equal((await once(migration,'exit'))[0],0,'recovery migration');

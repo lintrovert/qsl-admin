@@ -41,7 +41,7 @@ function recordCard(PDO $db,array $d): int
 
 function overview(PDO $db): void
 {
-    titleBlock('管理工作台','按托管台站查看收发卡和待办事项。',linkTo('new-card','登记卡片',[],'button').linkTo('stations','管理托管台站'));
+    titleBlock('管理工作台','按托管台站查看收发卡和待办事项。',linkTo('new-card','登记卡片',[],'button').linkTo('scan','AI 智能识卡').linkTo('stations','管理托管台站'));
     echo '<div class="stats">';
     foreach (['在管台站'=>'SELECT COUNT(*) FROM stations WHERE active=1','已收卡片'=>"SELECT COALESCE(SUM(quantity),0) FROM cards WHERE direction='in'",'待寄卡片'=>"SELECT COALESCE(SUM(quantity),0) FROM cards WHERE status='draft'",'待处理申请'=>"SELECT COUNT(*) FROM requests WHERE status='pending'"] as $label=>$sql) deskStat($label,(int)$db->query($sql)->fetchColumn());
     echo '</div>';panel('各台站收发情况');
@@ -73,7 +73,7 @@ function cardsPage(PDO $db): void
     if ($state!=='') {if (!isset(CARD_STATES[$state])) throw new DomainException('状态无效。');$where[]='c.status=?';$args[]=$state;}
     $from=' FROM cards c JOIN stations s ON s.id=c.station_id'.($where?' WHERE '.implode(' AND ',$where):'');
     $counts=one($db,'SELECT COUNT(*) n,COALESCE(SUM(c.quantity),0) qty'.$from,$args);[,$off]=pageOffset((int)$counts['n']);
-    titleBlock('收发卡台账',$counts['n'].' 条记录 · '.$counts['qty'].' 张卡片',linkTo('new-card','登记卡片',$station?['station_id'=>$station]:[],'button'));
+    titleBlock('收发卡台账',$counts['n'].' 条记录 · '.$counts['qty'].' 张卡片',linkTo('new-card','登记卡片',$station?['station_id'=>$station]:[],'button').linkTo('scan','AI 智能识卡'));
     panel('筛选记录');echo '<form method="get" class="fields">'.hidden('view','cards').choices('station_id','托管台站',[''=>'全部台站']+$db->query('SELECT id,callsign FROM stations ORDER BY callsign')->fetchAll(PDO::FETCH_KEY_PAIR),$station).input('q','对方呼号、卡签或运单',$keyword,'placeholder="可用 ? 或 * 匹配呼号"').choices('state','状态',[''=>'全部状态']+CARD_STATES,$state).btn('查询').'</form></section>';
     panel('卡片明细');
     if (!$counts['n']) {
@@ -117,7 +117,8 @@ function cardPage(PDO $db,int $id,array $d): void
     echo '<div class="split"><div>';panel('卡片资料',$c['card_date'].' · '.$c['quantity'].' 张');
     $edit=$d+$c;
     if (in_array($c['status'],['draft','received'],true)) {
-        echo formStart('card-edit','card',['id'=>$id],['id'=>$id,'version'=>$c['version']]).'<div class="fields">'.qsoFields($edit).contactFields($edit,false).area('notes','内部备注',$edit['notes'],'maxlength="500"').'</div>'.btn('保存资料').'</form>';
+        echo formStart('card-edit','card',['id'=>$id],['id'=>$id,'version'=>$c['version']]).'<div class="fields">'.($c['scan_imported']?'':qsoFields($edit)).contactFields($edit,false).area('notes','内部备注',$edit['notes'],'maxlength="500"').'</div>'.btn('保存资料').'</form>';
+        if ($c['scan_imported']) scanCardDetails($db,$c,$d);
     } else echo '<p>'.h(trim($c['qso_date'].' '.$c['band'].' '.$c['mode'])).'</p><p>'.h($c['recipient']).'<br>'.nl2br(h($c['address'])).' '.h($c['postal']).'</p><p>'.nl2br(h($c['notes'])).'</p>';
     echo '</section></div><aside>';panel('直接寄送');
     if ($c['status']==='draft') echo formStart('card-send','card',['id'=>$id],['id'=>$id,'version'=>$c['version']]).input('sent_date','实际寄出日期',date('Y-m-d'),'type="date" required').input('carrier','寄送方式','','required maxlength="60" placeholder="邮政平信、快递或当面交付"').input('tracking','运单号（选填）','','maxlength="100"').btn('确认已寄出').'</form>';

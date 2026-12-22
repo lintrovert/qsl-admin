@@ -63,7 +63,7 @@ function sessionInit(): void
     $dir = dataDirectory().'/sessions';
     if (!is_dir($dir) && !mkdir($dir, 0700) && !is_dir($dir)) throw new RuntimeException('无法创建会话目录。');
     session_save_path($dir);
-    session_name('qsl_admin_private');
+    session_name(getenv('QSL_ADMIN_SESSION_NAME')?:'qsl_admin_private');
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params(['lifetime'=>0,'path'=>'/','httponly'=>true,'samesite'=>'Lax','secure'=>(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off')]);
     session_start();

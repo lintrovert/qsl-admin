@@ -11,7 +11,13 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
 function staffAction(PDO $db,array $u,array $d,string $action): never
 {
     if (str_starts_with($action,'label_')) printAction($db,$u,$d);
+    if ($action==='scan-details') go('card',['id'=>saveScanDetails($db,$d)]);
+    if (str_starts_with($action,'scan-')) scanAction($db,$u,$d,$action);
     switch ($action) {
+        case 'ai-config':
+            aiSettingsAction($db,$u,$d);
+        case 'agent-ask':
+            agentAction($db,$u,$d);
         case 'smtp-save':
             mustAdmin($u);saveSmtp($db,$d);$_SESSION['mail_notice']='邮件设置已保存。';go('mail-settings');
         case 'smtp-test':
@@ -31,7 +37,10 @@ function staffAction(PDO $db,array $u,array $d,string $action): never
         case 'card-add':
             $id=atomic($db,fn()=>recordCard($db,$d));unset($_SESSION['candidate']);go('card',['id'=>$id]);
         case 'card-edit':
-            $id=number($d['id']??0);$qso=field($d,'qso_date',10);if ($qso!=='') checkedDate($qso);
+            $id=number($d['id']??0);
+            $card=cardInfo($db,$id);
+            if ($card['scan_imported']) $d=array_replace($d,array_intersect_key($card,array_flip(['qso_date','band','mode'])));
+            $qso=field($d,'qso_date',10);if ($qso!=='') checkedDate($qso);
             $res=query($db,"UPDATE cards SET qso_date=?,band=?,mode=?,recipient=?,address=?,postal=?,notes=?,updated_at=?,version=version+1 WHERE id=? AND version=? AND status IN ('received','draft')",[$qso,field($d,'band',32),field($d,'mode',24),field($d,'recipient',80),field($d,'address',360),field($d,'postal',20),field($d,'notes',500),timestamp(),$id,number($d['version']??0)]);
             if (!$res->rowCount()) throw new DomainException('记录已经变化，请刷新核对。');go('card',['id'=>$id]);
         case 'card-send':
@@ -138,7 +147,7 @@ function postAction(PDO $db,array $u,array $m,array $d): never
 
 function accountPage(PDO $db): void
 {
-    titleBlock('账号管理','维护工作人员及账号服务。',linkTo('mail-settings','邮件设置').linkTo('member-assist','协助个人账号恢复'));
+    titleBlock('账号管理','维护工作人员及账号服务。',linkTo('scan-settings','AI 模型设置').linkTo('mail-settings','邮件设置').linkTo('member-assist','协助个人账号恢复'));
     echo '<div class="split"><div>';panel('管理账号');
     foreach ($db->query('SELECT id,username,display_name,enabled,role FROM users ORDER BY id') as $u) {
         echo '<article class="station-card"><strong>'.h($u['display_name']).'</strong><p>'.h($u['username']).' · '.($u['role']==='admin'?'管理员':'工作人员').' · '.($u['enabled']?'启用':'停用').'</p>';
@@ -160,6 +169,7 @@ function qrzPage(array $u): void
 
 $titles=['setup'=>'启用系统','login'=>'管理员登录','member-login'=>'个人登录','register'=>'注册','home'=>'管理工作台','stations'=>'托管台站','cards'=>'收发卡台账','new-card'=>'登记卡片','card'=>'卡片详情','labels'=>'标签管理','print'=>'打印标签','requests'=>'申请审核','review'=>'申请详情','verify'=>'核对呼号','proof-file'=>'电台执照','mine'=>'我的 QSL','apply'=>'申请卡片','accounts'=>'账号管理','reference'=>'呼号与卡局目录','qrz'=>'地址查询'];
 $titles+=['member-recover'=>'找回个人密码','member-key'=>'个人密码恢复码','member-assist'=>'协助账号恢复','member-email'=>'找回邮箱','mail-settings'=>'邮件设置'];
+$titles+=['agent'=>'AI Agent','scan'=>'AI 智能识卡','scan-image'=>'卡片图像','scan-settings'=>'AI 模型设置'];
 $u=[];$m=[];$view='login';$d=[];$error='';ob_start();
 try {
     sessionInit();$db=database();$u=signedIn($db);$m=memberSession($db);
@@ -171,10 +181,23 @@ try {
     elseif ($view==='setup') go('login');
     if (in_array($view,['mine','apply','member-key','member-email'],true)) {if (!$m) {$_SESSION['member_next']=$view;go('member-login');}}
     elseif (!$u && !in_array($view,['login','member-login','member-recover','register','reference','setup'],true)) go('login');
-    if (in_array($view,['accounts','member-assist','mail-settings'],true)) mustAdmin($u);
+    if (in_array($view,['accounts','member-assist','mail-settings','scan-settings'],true)) mustAdmin($u);
+    if ($u && one($db,'SELECT 1 FROM scan_batches WHERE expires<=? LIMIT 1',[time()])) {
+        query($db,'DELETE FROM scan_batches WHERE expires<=?',[time()]);
+    }
+    if ($view==='scan-image') scanImage($db,$u,$_GET);
     if ($method==='POST') {
+        if ($view==='scan' && !$_POST && !empty($_SERVER['CONTENT_LENGTH'])) throw new DomainException('上传未完成，请减少图片数量或检查 PHP 的 post_max_size。');
         try {postAction($db,$u,$m,$_POST);}
-        catch (DomainException $e) {$error=$e->getMessage();$d=$_POST;if (http_response_code()<400) http_response_code(422);}
+        catch (DomainException $e) {
+            $error=$e->getMessage();$d=$_POST;unset($d['api_key']);
+            if (http_response_code()<400) http_response_code(422);
+            if ($view==='scan-settings' && ($d['ajax']??'')==='1' && ($d['action']??'')==='ai-config') {
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['message'=>$error],JSON_THROW_ON_ERROR);
+                exit;
+            }
+        }
     }
     if ($view==='proof-file') {
         $file=one($db,'SELECT mime,proof FROM members WHERE id=? AND proof IS NOT NULL',[number($_GET['id']??0)]);
@@ -191,7 +214,8 @@ try {
         'stations'=>stationsPage($db,$d),'cards'=>cardsPage($db),'new-card'=>newCardPage($db,$d),'card'=>cardPage($db,number($_GET['id']??0),$d),
         'labels'=>printDesk($db,$u,$d),'requests'=>reviewQueue($db),'review'=>reviewPage($db,number($_GET['id']??0)),
         'verify'=>verificationPage($db,number($_GET['id']??0)),'mine'=>minePage($db,$m),'apply'=>applyPage($db,$m,$d),
-        'reference'=>referencePage($db,$_GET),'accounts'=>accountPage($db),'qrz'=>qrzPage($u)
+        'reference'=>referencePage($db,$_GET),'accounts'=>accountPage($db),'qrz'=>qrzPage($u),
+        'agent'=>agentPage($db,$u,$d),'scan'=>scanPage($db,$u,$d),'scan-settings'=>aiSettingsPage($db)
     };showEnd();
 } catch (Throwable $e) {
     ob_clean();$expected=$e instanceof DomainException;
