@@ -22,6 +22,13 @@ try {
     query($db,"INSERT INTO settings VALUES('smtp',?)",[$blob]);
     checkPrivate(smtpSettings($db)===$legacy,'旧邮件配置无法读取');
 
+    foreach (['QSL管理员控制系统'=>'73Desk · 电波有信','测试电台'=>'测试电台'] as $name=>$expected) {
+        storePrivateSettings($db,'smtp',['from_name'=>$name]+$legacy);
+        checkPrivate(smtpSettings($db)['from_name']===$expected,'邮件发件人更名不正确');
+        checkPrivate(privateSettings($db,'smtp')['from_name']===$name,'读取设置不应改写原记录');
+    }
+    storePrivateSettings($db,'smtp',$legacy);
+
     foreach (['ENDPOINT','MODEL','TIMEOUT'] as $key) putenv('QSL_ADMIN_SCAN_'.$key);
     putenv('QSL_ADMIN_SCAN_API_KEY=fixture-environment');
     putenv('QSL_ADMIN_SCAN_ENABLED=1');

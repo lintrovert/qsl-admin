@@ -44,7 +44,7 @@ async function checkEmailRecovery({base,php,scratch,client,admin}) {
   try {
     const config={action:'smtp-save',host:'127.0.0.1',port:String(server.address().port),enabled:'1',auth:'0',encryption:'none',from_address:'sender@example.invalid',from_name:'测试站',reply_to:''};
     const credential=randomBytes(20).toString('hex');
-    await admin.page('mail-settings');
+    assert.match(await admin.page('mail-settings'),/name="from_name" value="73Desk · 电波有信"/);
     await admin.post('mail-settings',{...config,auth:'1',encryption:'tls',username:'dummy',password:credential});
     assert.ok(!(await admin.page('mail-settings')).includes(credential));
     const stored=sql("echo query($db,'SELECT value FROM settings WHERE name=?',['smtp'])->fetchColumn();");
@@ -52,10 +52,10 @@ async function checkEmailRecovery({base,php,scratch,client,admin}) {
     assert.equal((await admin.request('mail-settings',{}, {...config,host:'changed.example.invalid',auth:'1',encryption:'tls',username:'dummy'})).status,422);
     await admin.post('mail-settings',config);
     await admin.post('mail-settings',{action:'smtp-test',to:'test@example.invalid'});
-    assert.equal(messages[0].to,'test@example.invalid');
+    assert.equal(messages[0].to,'test@example.invalid');assert.match(messages[0].body,/73Desk · 电波有信/);
     await member.page('register');
     await member.post('register',{action:'register',username,password,callsign:'TEST8M',email});
-    assert.equal(messages[1].to,email);const bind=getCode(messages[1]);
+    assert.equal(messages[1].to,email);assert.match(messages[1].body,/73Desk · 电波有信/);const bind=getCode(messages[1]);
     await guest.page('member-recover');await ask(email);assert.equal(messages.length,2);
     await member.page('member-email');
     assert.equal((await member.request('member-email',{}, {action:'email-confirm',code:'not-valid'})).status,422);

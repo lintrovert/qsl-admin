@@ -36,8 +36,11 @@ function client(base) {
 async function check(base,php,scratch) {
   const adminPassword=key(), memberPassword=key(), otherPassword=key();
   const admin=client(base),member=client(base),guest=client(base),other=client(base);
-  await admin.page('setup');await admin.post('setup',{action:'setup',username:'test-admin',password:adminPassword,display_name:'测试管理员'});
-  await admin.page('home');
+  const welcome=await admin.page('setup');
+  for (const text of ['73Desk · 电波有信','73Desk – Intelligent QSL Management System','让每一次通联，都有回音。','Every Contact, A Lasting Memory.','73desk.svg']) assert.ok(welcome.includes(text),text);
+  await admin.post('setup',{action:'setup',username:'test-admin',password:adminPassword,display_name:'测试管理员'});
+  assert.match(await admin.page('home'),/>73 Copilot<\/a>/);
+  assert.match(await admin.page('agent'),/<title>73 Copilot · 73Desk · 电波有信<\/title>/);
   for(const callsign of ['TEST1A','TEST2A']) await admin.post('stations',{action:'station-add',callsign,name:'测试托管台站'});
   await admin.post('new-card',{action:'card-add',request_key:key(),station_id:'2',peer_call:'B5/TEST3A/P',direction:'in',card_date:'2024-01-15',quantity:'3',notes:'private-internal-note'});
   await admin.post('new-card',{action:'card-add',request_key:key(),station_id:'1',peer_call:'TEST3B',direction:'out',card_date:'2024-01-15',quantity:'1'});
@@ -59,7 +62,7 @@ async function check(base,php,scratch) {
   assert.equal((await admin.post('review',{action:'approve',id:'1'},{id:'1'})).get('id'),card);
   assert.match(await admin.page('print',{type:'address',id:card}),/测试地址/);
   await admin.post('card',{action:'card-send',id:card,version:'1',sent_date:'2024-01-15',carrier:'测试邮寄',tracking:'TEST-123'},{id:card});
-  const own=await member.page('mine');assert.match(own,/TEST-123/);assert.match(own,/B5\/TEST3A\/P/);
+  const own=await member.page('mine');assert.match(own,/我的 QSL · 73Desk · 电波有信/);assert.match(own,/TEST-123/);assert.match(own,/B5\/TEST3A\/P/);
   assert.doesNotMatch(own,/TEST3B|private-internal-note/);
   await other.page('register');await other.post('register',{action:'register',username:'member-two',password:otherPassword,callsign:'TEST3B',proof});
   await admin.post('verify',{action:'verify',id:'2',decision:'approved'},{id:'2'});await other.page('mine');
@@ -81,7 +84,7 @@ async function check(base,php,scratch) {
 }
 
 (async()=>{
-  const scratch=await fs.mkdtemp(path.join(os.tmpdir(),'qsl-manager-check-'));
+  const scratch=await fs.mkdtemp(path.join(os.tmpdir(),'73desk-check-'));
   const listener=net.createServer().listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(r=>listener.close(r));
   const php=process.env.QSL_ADMIN_PHP||'php';
   const child=spawn(php,['-S','127.0.0.1:'+port,'-t',path.resolve(__dirname,'../public')],{windowsHide:true,env:{...process.env,QSL_ADMIN_DATA_DIR:scratch,QSL_ADMIN_SESSION_NAME:'qsl_admin_private'},stdio:['ignore','ignore','pipe']});
@@ -93,9 +96,9 @@ async function check(base,php,scratch) {
       const migration=spawn(php,[path.resolve(__dirname,'recovery-migration.php'),version],{windowsHide:true,env:{...process.env,QSL_ADMIN_DATA_DIR:migrationDir},stdio:['ignore','inherit','inherit']});
       assert.equal((await once(migration,'exit'))[0],0,'recovery migration');
     }
-    await check(url,php,scratch);assert.doesNotMatch(logs,/PHP (Fatal|Warning|Notice)|QSL管理员控制系统 (Error|PDOException)/);
+    await check(url,php,scratch);assert.doesNotMatch(logs,/PHP (Fatal|Warning|Notice)|73Desk (Error|PDOException)/);
   }finally{
     child.kill();await closed;
-    if(path.dirname(scratch)===path.resolve(os.tmpdir())&&path.basename(scratch).startsWith('qsl-manager-check-')) await fs.rm(scratch,{recursive:true,force:true});
+    if(path.dirname(scratch)===path.resolve(os.tmpdir())&&path.basename(scratch).startsWith('73desk-check-')) await fs.rm(scratch,{recursive:true,force:true});
   }
 })().catch(e=>{console.error(e);process.exitCode=1;});

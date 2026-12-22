@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 date_default_timezone_set('Asia/Shanghai');
-const APP_NAME='QSL管理员控制系统';
+require_once __DIR__.'/brand.php';
 const CARD_STATES=['received'=>'已收卡','draft'=>'待寄','sent'=>'已寄出','delivered'=>'已签收'];
 const REVIEW_STATES=['pending'=>'待审核','approved'=>'已通过','rejected'=>'已退回','cancelled'=>'已撤回'];
 
@@ -105,10 +105,13 @@ function formKey(array $d=[]): array {return ['request_key'=>$d['request_key']??
 
 function showHeader(string $view,string $title,array $staff,array $member): void
 {
-    $menu=$staff?['home'=>'总览','agent'=>'AI Agent','stations'=>'托管台站','cards'=>'收发卡台账','requests'=>'申请审核','labels'=>'标签','reference'=>'呼号与卡局目录','qrz'=>'地址查询']:
+    $menu=$staff?['home'=>'总览','agent'=>COPILOT_NAME,'stations'=>'托管台站','cards'=>'收发卡台账','requests'=>'申请审核','labels'=>'标签','reference'=>'呼号与卡局目录','qrz'=>'地址查询']:
         ($member?['mine'=>'我的 QSL','apply'=>'申请卡片','reference'=>'呼号与卡局目录']:['login'=>'管理员登录','member-login'=>'个人登录','register'=>'注册','reference'=>'呼号与卡局目录']);
     if (($staff['role']??'')==='admin') $menu['accounts']='账号管理';
-    echo '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($title).' · '.APP_NAME.'</title><link rel="stylesheet" href="app.css"></head><body><header class="mast"><div class="mast-inner"><a class="brand" href="'.h(url($staff?'home':($member?'mine':'login'))).'"><span class="brand-mark">QSL</span><strong>'.APP_NAME.'</strong></a><nav class="menu" aria-label="主导航">';
+    echo '<!doctype html><html lang="zh-CN"><head>'.brandHead($title).'</head><body><header class="mast"><div class="mast-inner">'
+        .'<a class="brand" href="'.h(url($staff?'home':($member?'mine':'login'))).'" aria-label="'.h(APP_BRAND).'">'
+        .'<img class="brand-mark" src="73desk.svg" width="44" height="44" alt="">'
+        .'<span><strong>'.h(APP_NAME).'</strong><small>'.h(APP_NAME_ZH).'</small></span></a><nav class="menu" aria-label="主导航">';
     $active=['card'=>'cards','new-card'=>'cards','scan'=>'cards','scan-settings'=>'accounts','review'=>'requests','verify'=>'requests','print'=>'labels'][$view]??$view;
     foreach ($menu as $key=>$text) echo '<a href="'.h(url($key)).'"'.($active===$key?' aria-current="page"':'').'>'.h($text).'</a>';
     echo '</nav>';
@@ -116,7 +119,12 @@ function showHeader(string $view,string $title,array $staff,array $member): void
     echo '</div></header><main class="wrap stack">';
 }
 
-function showEnd(): void {echo '</main><footer class="foot">'.APP_NAME.'</footer></body></html>';}
+function showEnd(): void
+{
+    echo '</main><footer class="foot"><span lang="en">'.h(APP_FULL_NAME).'</span>'
+        .'<span class="brand-motto"><strong>'.h(APP_TAGLINE).'</strong><span lang="en">'.h(APP_TAGLINE_EN).'</span></span>'
+        .'</footer></body></html>';
+}
 
 function loginPage(string $view,array $d): void
 {

@@ -14,7 +14,13 @@ function emailAddress(string $value): string
 
 function smtpSettings(PDO $db): array
 {
-    return privateSettings($db,'smtp')??['enabled'=>false,'host'=>'','port'=>587,'encryption'=>'tls','auth'=>true,'username'=>'','password'=>'','from_address'=>'','from_name'=>APP_NAME,'reply_to'=>'','timeout'=>10];
+    $saved=privateSettings($db,'smtp');
+    if ($saved!==null) {
+        // 旧版默认发件人随站点更名，保留台站自定义的发件人。
+        if (($saved['from_name']??'')==='QSL管理员控制系统') $saved['from_name']=APP_BRAND;
+        return $saved;
+    }
+    return ['enabled'=>false,'host'=>'','port'=>587,'encryption'=>'tls','auth'=>true,'username'=>'','password'=>'','from_address'=>'','from_name'=>APP_BRAND,'reply_to'=>'','timeout'=>10];
 }
 
 function saveSmtp(PDO $db,array $d): void
@@ -28,7 +34,7 @@ function saveSmtp(PDO $db,array $d): void
     $password=$d['password']??'';
     if (!is_string($password) || strlen($password)>2048 || strpbrk($password,"\r\n\0")!==false) throw new DomainException('授权码格式无效。');
     $config=['enabled'=>!empty($d['enabled']),'host'=>$host,'port'=>$port,'encryption'=>$tls,'auth'=>$auth,'username'=>$user,
-        'from_address'=>emailAddress(field($d,'from_address',254,true)),'from_name'=>field($d,'from_name',120)?:APP_NAME,
+        'from_address'=>emailAddress(field($d,'from_address',254,true)),'from_name'=>field($d,'from_name',120)?:APP_BRAND,
         'reply_to'=>field($d,'reply_to',254),'timeout'=>max(2,min(30,(int)($d['timeout']??10)))];
     if ($config['reply_to']!=='') emailAddress($config['reply_to']);
     atomic($db,function () use($db,$config,$password) {
@@ -84,7 +90,7 @@ function sendMemberChallenge(PDO $db,int $id,int $revision,string $purpose,strin
     });
     try {
         $label=$purpose==='bind'?'绑定找回邮箱':'找回个人密码';
-        sendAccountMail($db,$address,APP_NAME.' · '.$label,$label."的一次性验证码：\n\n".implode('-',str_split($code,4))."\n\n15 分钟内有效。如非本人操作，请忽略此邮件。");
+        sendAccountMail($db,$address,APP_BRAND.' · '.$label,APP_BRAND."\n\n".$label."的一次性验证码：\n\n".implode('-',str_split($code,4))."\n\n15 分钟内有效。如非本人操作，请忽略此邮件。");
     } catch (Throwable $e) {
         atomic($db,function () use($db,$id,$purpose,$digest,$prior) {
             $removed=query($db,'DELETE FROM member_mail_challenges WHERE member_id=? AND purpose=? AND token_hash=?',[$id,$purpose,$digest]);

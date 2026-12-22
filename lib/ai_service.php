@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const AI_ROLES=['agent'=>'AI Agent','scan'=>'AI 识卡'];
+const AI_ROLES=['agent'=>COPILOT_NAME,'scan'=>'AI 识卡'];
 
 function aiDemo(): bool
 {

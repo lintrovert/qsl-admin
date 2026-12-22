@@ -44,13 +44,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; }
 .brand { display: flex; align-items: center; gap: .75rem; flex: none; text-decoration: none; color: white; }
 .brand:hover { color: #d3eff4; }
 .brand strong, .brand small { display: block; }
-.brand strong { font-size: 1.09rem; font-weight: 700; line-height: 1.4; }
-.brand small { color: #c3d7e3; font-size: .75rem; letter-spacing: .045em; }
-.brand-mark {
-  display: grid; place-items: center; min-width: 2.95rem; min-height: 2.7rem; padding: .2rem .4rem;
-  border-radius: .48rem; color: #123543; background: #a3d7df;
-  font: 750 1.15rem/1 var(--mono); letter-spacing: -.06em;
-}
+.brand strong { font-size: 1.28rem; font-weight: 750; line-height: 1.15; letter-spacing: -.035em; }
+.brand small { color: #abdedf; font-size: .8rem; line-height: 1.45; letter-spacing: .32em; margin-top: .16rem; }
+.brand-mark { flex: none; width: 2.75rem; height: 2.75rem; }
 .menu, .account { display: flex; align-items: center; gap: .3rem; min-width: 0; }
 .menu { flex: 1; justify-content: flex-end; flex-wrap: wrap; }
 .menu a { text-decoration: none; color: #e1edf2; font-size: .94rem; padding: .45rem .65rem; border-radius: .38rem; white-space: nowrap; }
@@ -190,7 +186,16 @@ details > :not(summary) { margin-inline: .85rem; margin-block: .85rem; }
 .catalog-entry { display: grid; gap: .4rem; border: 1px solid var(--line); border-radius: .65rem; padding: clamp(.9rem,2vw,1.3rem); background: #fcfdfe; }
 .catalog-entry .notice { margin: .2rem 0; }
 .catalog-entry .actions:last-child { padding-top: .4rem; border-top: 1px solid #e0e8ed; }
-.foot { padding-block: 1rem 2rem; border-top: 1px solid var(--line); font-size: .88rem; }
+.foot {
+  display: flex; align-items: center; justify-content: space-between; gap: .65rem 1.5rem;
+  padding-block: 1.2rem 2rem; border-top: 1px solid var(--line); font-size: .88rem;
+}
+.brand-motto { display: grid; text-align: right; font-size: .82rem; }
+.brand-motto strong { color: var(--accent-dark); letter-spacing: .03em; font-size: .95rem; }
+@media (max-width: 44rem) {
+  .foot { flex-direction: column; text-align: center; font-size: .79rem; }
+  .brand-motto { order: -1; text-align: center; }
+}
 
 @media (min-width: 55rem) {
   .catalog-entry:has(> .notice) { grid-template-columns: minmax(0,1.2fr) minmax(13rem,.8fr); gap: .4rem 1.4rem; }
@@ -208,8 +213,9 @@ details > :not(summary) { margin-inline: .85rem; margin-block: .85rem; }
   .mast-inner, .wrap, .foot { width: calc(100% - 1.4rem); }
   .mast-inner { grid-template-columns: minmax(0,1fr) minmax(0,auto); gap: .5rem; }
   .brand { gap: .45rem; }
-  .brand strong { font-size: .98rem; }
-  .brand-mark { min-width: 2.45rem; min-height: 2.35rem; }
+  .brand strong { font-size: 1.12rem; }
+  .brand small { font-size: .73rem; letter-spacing: .28em; }
+  .brand-mark { width: 2.4rem; height: 2.4rem; }
   .account { flex-wrap: wrap; justify-content: flex-end; max-width: 7.4rem; }
   .menu { flex-wrap: nowrap; overflow-x: auto; gap: .15rem; padding-block: .22rem; overscroll-behavior-x: contain; scrollbar-width: thin; }
   .menu a { flex: none; }

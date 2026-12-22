@@ -51,6 +51,9 @@ if (PHP_SAPI!=='cli-server' || function_exists('curl_exec') || !getenv('QSL_BAIL
             $handle->status=401;
             $body=['error'=>['message'=>'secret upstream text '.implode(' ',$headers)]];
         } elseif ($chat) {
+            if (!str_contains($messages[0]['content'],'73Desk（电波有信）') || !str_contains($messages[0]['content'],'73 Copilot')) {
+                throw new RuntimeException('助手身份与站点名称不一致。');
+            }
             if (str_contains($options[CURLOPT_POSTFIELDS],'仅本地台站')) throw new RuntimeException('不应发送台账内容。');
             $answer=['answer'=>'QSL-OK <em>模拟回答</em>','next'=>'cards','call'=>'TEST3B'];
             $body=['choices'=>[['message'=>['content'=>json_encode($answer)]]]];

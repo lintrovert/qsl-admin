@@ -22,7 +22,7 @@ function staffAction(PDO $db,array $u,array $d,string $action): never
             mustAdmin($u);saveSmtp($db,$d);$_SESSION['mail_notice']='邮件设置已保存。';go('mail-settings');
         case 'smtp-test':
             mustAdmin($u);limitAttempts($db,'smtp-test-'.$u['id'],5,600);
-            sendAccountMail($db,emailAddress(field($d,'to',254,true)),APP_NAME.' · 邮件测试','这是一封管理员发起的 SMTP 配置测试邮件。');
+            sendAccountMail($db,emailAddress(field($d,'to',254,true)),APP_BRAND.' · 邮件测试','这是 '.APP_BRAND.' 管理员发起的 SMTP 配置测试邮件。');
             $_SESSION['mail_notice']='SMTP 服务已接受测试邮件，请检查收件箱。';go('mail-settings');
         case 'station-add':
             $call=callsign($d['callsign']??'');
@@ -169,7 +169,7 @@ function qrzPage(array $u): void
 
 $titles=['setup'=>'启用系统','login'=>'管理员登录','member-login'=>'个人登录','register'=>'注册','home'=>'管理工作台','stations'=>'托管台站','cards'=>'收发卡台账','new-card'=>'登记卡片','card'=>'卡片详情','labels'=>'标签管理','print'=>'打印标签','requests'=>'申请审核','review'=>'申请详情','verify'=>'核对呼号','proof-file'=>'电台执照','mine'=>'我的 QSL','apply'=>'申请卡片','accounts'=>'账号管理','reference'=>'呼号与卡局目录','qrz'=>'地址查询'];
 $titles+=['member-recover'=>'找回个人密码','member-key'=>'个人密码恢复码','member-assist'=>'协助账号恢复','member-email'=>'找回邮箱','mail-settings'=>'邮件设置'];
-$titles+=['agent'=>'AI Agent','scan'=>'AI 智能识卡','scan-image'=>'卡片图像','scan-settings'=>'AI 模型设置'];
+$titles+=['agent'=>COPILOT_NAME,'scan'=>'AI 智能识卡','scan-image'=>'卡片图像','scan-settings'=>'AI 模型设置'];
 $u=[];$m=[];$view='login';$d=[];$error='';ob_start();
 try {
     sessionInit();$db=database();$u=signedIn($db);$m=memberSession($db);

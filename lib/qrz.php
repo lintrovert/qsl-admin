@@ -43,7 +43,7 @@ function directoryHttp(string $url, array $headers=[]): array
     curl_setopt_array($handle,[
         CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS, CURLOPT_FOLLOWLOCATION=>false,
         CURLOPT_CONNECTTIMEOUT=>5, CURLOPT_TIMEOUT=>12, CURLOPT_ENCODING=>'',
-        CURLOPT_USERAGENT=>'QSL-Manager/1.0 (callsign postal address lookup)',
+        CURLOPT_USERAGENT=>APP_CLIENT.' (callsign postal address lookup)',
         CURLOPT_WRITEFUNCTION=>static function($curl,$part) use (&$body) {
             if (strlen($body)+strlen($part)>1024*1024) return 0;
             $body.=$part; return strlen($part);
@@ -88,7 +88,7 @@ function lookupCom(string $call): array
     for ($attempt=0;$attempt<2;$attempt++) {
         $session=$_SESSION['xml_session']??[];
         if (($session['identity']??'')!==$identity || empty($session['key'])) {
-            $login=qrzXml(['username'=>$config['user'],'password'=>$config['pass'],'agent'=>'QSL-Manager-1.0']);
+            $login=qrzXml(['username'=>$config['user'],'password'=>$config['pass'],'agent'=>APP_NAME.'-1.0']);
             $session=['key'=>trim((string)$login->Session->Key),'identity'=>$identity];
             if ($session['key']==='') throw new DomainException('QRZ.COM 登录失败，请管理员核对账号和 XML 服务权限。');
             $_SESSION['xml_session']=$session;

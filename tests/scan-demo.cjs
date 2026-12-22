@@ -49,7 +49,7 @@ mock.listen(0,'127.0.0.1',()=>{
   env.QSL_ADMIN_SCAN_ENDPOINT='http://127.0.0.1:'+mock.address().port+'/v1/chat/completions';
   env.QSL_ADMIN_SCAN_ENABLED='1';
   const child=spawn(php,[...gd,'-S','127.0.0.1:8096','-t','public'],{...options,stdio:'inherit'});
-  console.log('本机演示 http://127.0.0.1:8096/index.php?view=scan');
+  console.log('73Desk · 电波有信 本机演示 http://127.0.0.1:8096/index.php?view=scan');
   console.log('首次创建管理员后进入 AI 智能识卡，选择正反面并上传上面两幅样图。按 Ctrl+C 结束。');
   child.on('exit',code=>{mock.close();process.exitCode=code||0;});
   if (process.argv.includes('--temporary')) setTimeout(()=>child.kill(),2*60*60*1000).unref();

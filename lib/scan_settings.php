@@ -90,9 +90,9 @@ function aiSettingsAction(PDO $db,array $user,#[SensitiveParameter] array $d): n
 
 function aiSettingsPage(PDO $db): void
 {
-    titleBlock('AI 模型设置','对话和识卡可以使用不同的服务商。切换后仅向所选服务发送请求。',linkTo('agent','AI Agent').linkTo('scan','AI 智能识卡'));
+    titleBlock('AI 模型设置','对话和识卡可以使用不同的服务商。切换后仅向所选服务发送请求。',linkTo('agent',COPILOT_NAME).linkTo('scan','AI 智能识卡'));
     if (aiDemo()) {
-        notice('当前是本机样卡演示，不接收真实密钥。请到本机正式版填写和测试。如未启动，请运行 start-admin.cmd。');
+        notice('当前是本机样卡演示，不接收真实密钥。请到本机正式版填写和测试。如未启动，请运行 start-73desk.cmd。');
         echo '<p><a class="button" href="http://127.0.0.1:8093/index.php?view=scan-settings" target="_blank" rel="noopener noreferrer">打开本机正式版模型设置</a></p>';
         return;
     }

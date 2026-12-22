@@ -116,7 +116,7 @@ async function serve(scratch,endpoint,enabled,check) {
     }
     await check(base,scratch);
     assert.ok(!logs.includes(apiKey) && !logs.includes(badKey) && !logs.includes('secret upstream text'));
-    assert.doesNotMatch(logs,/PHP (Fatal|Warning|Notice)|QSL管理员控制系统 (Error|PDOException)/);
+    assert.doesNotMatch(logs,/PHP (Fatal|Warning|Notice)|73Desk (Error|PDOException)/);
   } finally {
     child.kill();
     await closed;
@@ -229,6 +229,7 @@ async function checkProviders(admin,staff,scratch) {
   const ds=config('deepseek','deepseek-flash');
   const mi=config('mimo','mimo-v2.6-flash');
   const initial=await admin.page('scan-settings');
+  assert.match(initial,/用于 73 Copilot/);
   assert.equal((initial.match(/value="deepseek-flash" selected/g)||[]).length,2);
   assert.match(initial,/DeepSeek V4\.1 Flash 1214/);
   await admin.request(view('mimo'),{...mi,api_key:'tp-fixture'},422);

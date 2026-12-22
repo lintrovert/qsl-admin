@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-foreach (['common','html','reference','printing'] as $name) require_once dirname(__DIR__)."/lib/$name.php";
+foreach (['brand','common','html','reference','printing'] as $name) require_once dirname(__DIR__)."/lib/$name.php";
 
 function checkPrint(bool $ok,string $why): void { if (!$ok) throw new RuntimeException($why); }
 function invalidPrint(callable $work,string $why): void {
@@ -57,6 +57,6 @@ checkPrint(one($db,'SELECT code FROM cards WHERE id=?',[$other['id']])['code']==
 $_GET=['id'=>$b]; ob_start(); printDesk($db,['id'=>1,'role'=>'admin'],[]); $html=ob_get_clean();
 checkPrint(str_contains($html,'TEST1A') && str_contains($html,'已用 35 枚'),'batch UI');
 ob_start(); printCardPage($db,['type'=>'run','id'=>$addressRun]); $print=ob_get_clean();
-checkPrint(str_contains($print,'模拟地址') && str_contains($print,'QSL管理员控制系统'),'address preview');
+checkPrint(str_contains($print,'模拟地址') && str_contains($print,'<title>邮寄地址签 · 73Desk · 电波有信</title>') && str_contains($print,'<span class="studio-kicker">73Desk · 电波有信</span>'),'address preview');
 checkPrint($db->query('PRAGMA foreign_key_check')->fetch()===false,'orphan foreign key');
 echo "PASS: 50/35 reserve/settle, released sequence revision, stale preprint, address/card renumber, station isolation, batch membership and receipt printing\n";
