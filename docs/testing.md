@@ -1,0 +1,38 @@
+# 73Desk 验证与开发
+
+以下脚本仅对临时数据目录和回环服务运行。请勿传入生产数据库、真实密钥或客户资料。在根目录完成 `cd web`、`npm ci`、`cd ..` 和 `node scripts/build.mjs` 后再运行。开发虚拟机可设置 `QSL_ADMIN_PHP` 指向 PHP 8.2 以上解释器来验证原始密文迁移，Go 程序运行时不依赖 PHP。
+
+## 后端
+
+```sh
+cd server
+go test -count=1 -v ./...
+go vet ./...
+```
+
+- 登录按凭据分配角色。普通成员无权读工作人员台账、扫描批次、账号和后台配置。校验同名账号、表单令牌、停用、恢复码重放和旧会话撤销。
+- 业务回归覆盖卡签核销 50/35、释放后新版次、换号重放、台账筛选导出、双面上传、模拟模型授权、多条通联、台站停用后拒绝提交、重复预警、提交重放和临时图片清除。
+- 迁移回归构造四个历史结构版本，每个迁移后连续打开三次。另以 PHP 原有函数产生 bcrypt 登录记录、百炼、QRZ 和 SMTP 加密凭据，核对迁移后可用和旧库摘要不变，缺失密钥应拒绝。
+- 站点测试用临时证书验证实际 TLS 握手、子目录、端口占用、错误域名、协议锁定、原地址恢复和外部 SSL。邮件使用合成账号和本地 SMTP 捕获器。
+- `TestTemporaryServers` 为可选 Windows 测试，设置 `DESK_TEST_MYSQL_BIN` 为含 `mysql_install_db.exe` 和 `mysqld.exe` 的 MariaDB 工具目录，`DESK_TEST_POSTGRES_BIN` 为 PostgreSQL 便携程序 bin 目录。程序会另建临时目录，在随机回环端口验证 SQLite → 服务端 → SQLite 的数据、序号、图片与加密设置，不接收已有业务库连接。条件不满足会显示 SKIP。
+
+## 浏览器与实际程序升级
+
+在根目录运行。`DESK_TEST_EXE` 必须是本次构建的可执行程序绝对路径。以下为 PowerShell 示例。
+
+```powershell
+$env:DESK_TEST_EXE = (Resolve-Path 'release/*/windows-amd64/73desk.exe').Path
+node tests/workflow.cjs
+node tests/visual.cjs
+node tests/workflow.cjs --webkit
+node tests/visual.cjs --webkit
+node tests/update-cycle.cjs
+```
+
+浏览器测试需 Playwright 对应的 Chromium / WebKit。可通过 `DESK_CHROME` 指定已安装的 Chrome 可执行文件，`PLAYWRIGHT_BROWSERS_PATH` 指定已有浏览器缓存。设置 `DESK_TEST_SHOTS` 可保存合成数据截图。`workflow.cjs` 使用新库验证第一次配置、收发、寄送签收、识卡、标签、设置、账号登录和移动用户申请。`visual.cjs` 在隔离演示中检查桌面和手机宽度的导航、工作台和设置页。
+
+`update-cycle.cjs` 使用 Go 构建覆盖文件生成两个后续测试版本，不修改源码。它离线生成一次性 RSA 密钥、双平台程序包和签名清单，把包放到测试缓存，通过本机 HTTP 投递，测试手动安装、回退和模拟新进程故障后的自动回滚。它不会访问真实更新中心或发布产品。
+
+## 当前验证边界
+
+开发验证已覆盖 Windows x64、Linux x64 交叉构建、Chromium 和 WebKit、临时 SQLite、MariaDB 10.4、PostgreSQL 16 与本机模拟接口。WebKit 模拟不能代替 iPhone 真机，交叉编译也不代表已完成 Linux 部署。真实服务、热敏打印和公网 TLS 的后续验证见 [TODO](../TODO.md)。
