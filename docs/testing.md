@@ -17,6 +17,12 @@ go vet ./...
 - 站点测试用临时证书验证实际 TLS 握手、子目录、端口占用、错误域名、协议锁定、原地址恢复和外部 SSL。邮件使用合成账号和本地 SMTP 捕获器。
 - `TestTemporaryServers` 为可选 Windows 测试，设置 `DESK_TEST_MYSQL_BIN` 为含 `mysql_install_db.exe` 和 `mysqld.exe` 的 MariaDB 工具目录，`DESK_TEST_POSTGRES_BIN` 为 PostgreSQL 便携程序 bin 目录。程序会另建临时目录，在随机回环端口验证 SQLite → 服务端 → SQLite 的数据、序号、图片与加密设置，不接收已有业务库连接。条件不满足会显示 SKIP。
 
+## 迁移与运行版本核对
+
+1. 在隔离环境用完整合成库跑 `-migrate-from`，以 `-check` 确认 v5 结构和凭据。分别验证原表、执照字节、标签关系及模型路由。识卡缓存按转换后的批次、图像、所有者和到期时间比对。
+2. 用缺表、唯一约束变化、密钥错误或图片缺失的副本检查失败路径。失败后应保留源库和已有目标，不应留下可用的半成品。已迁入 Go 的实例直接检查原 Go 数据目录。
+3. 用 `-version` 核对程序标识，启动后检查 `GET /api/health` 返回的 `app`、`edition` 与 `version`。已有管理员的正式实例不应重新出现创建管理员页面。
+
 ## 浏览器与实际程序升级
 
 在根目录运行。`DESK_TEST_EXE` 必须是本次构建的可执行程序绝对路径。以下为 PowerShell 示例。

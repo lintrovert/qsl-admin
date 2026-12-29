@@ -80,7 +80,7 @@
 
 ```sh
 ./73desk hota keys /offline/desk-keys
-./73desk hota pack beta 1.0.0-beta.2 /offline/notes.txt /offline/desk-keys/publisher.pem /offline/output /build/programs
+./73desk hota pack beta 1.0.0-beta.3 /offline/notes.txt /offline/desk-keys/publisher.pem /offline/output /build/programs
 ```
 
 `keys` 只在首次领用新密钥时执行，创建 3072 位 `publisher.pem` 和 `hota-publisher.pub`，不得把私钥上传到站点。`pack` 参数依次为通道、版本、UTF-8 日志文件、私钥、输出目录、两平台程序的父目录。输出目录应为空。命令不会联网发布。

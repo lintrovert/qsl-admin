@@ -4,9 +4,27 @@
 
 73Desk 面向代管一个或多个业余无线电台的 QSL 管理员。它把实物卡片、通联、标签和寄送记录归到具体台站，个人用户可以申请卡片、查进度和确认签收。
 
-当前为 **1.0.0-beta.2**，数据结构 v5。Go 1.27 和 Gin 提供 HTTP 服务，Vue 3、TypeScript、Vite 和 Naive UI 构建界面。发行程序已内嵌前端，运行时不需要 PHP、Node.js 或额外 Web 服务器。PHP 版已结束维护，原源码、老版测试和旧说明独立归档在 [PHP 末版及完整历史](https://github.com/lintrovert/qsl-admin/tree/legacy/php)。
+当前为 **1.0.0-beta.3**，数据结构 v5。Go 1.27 和 Gin 提供 HTTP 服务，Vue 3、TypeScript、Vite 和 Naive UI 构建界面。发行程序已内嵌前端，运行时不需要 PHP、Node.js 或额外 Web 服务器。PHP 版已结束维护，原源码、老版测试和旧说明独立归档在 [PHP 末版及完整历史](https://github.com/lintrovert/qsl-admin/tree/legacy/php)。
 
-[下载 73Desk 1.0.0-beta.2](https://github.com/lintrovert/qsl-admin/releases/tag/v1.0.0-beta.2) · [迁移与备份](docs/migration.md) · [部署与 HTTPS](docs/hosting.md) · [HOTA 更新](docs/hota.md) · [测试](docs/testing.md) · [开发待办](TODO.md)
+[下载 73Desk 1.0.0-beta.3](https://github.com/lintrovert/qsl-admin/releases/tag/v1.0.0-beta.3) · [迁移与备份](docs/migration.md) · [部署与 HTTPS](docs/hosting.md) · [HOTA 更新](docs/hota.md) · [测试](docs/testing.md) · [开发待办](TODO.md)
+
+## 1.0.0-beta.3 更新内容
+
+本版重点修复旧库迁移和迁移后的日常操作。已有 Go 版继续使用当前 v5 数据目录。**不要重新导入旧 PHP 库覆盖已有 Go 数据。**
+
+| 场景 | 本版处理 |
+| --- | --- |
+| 首次从 PHP 迁移 | 同时检查表、字段、主外键、唯一约束和启用中的模型配置。原库仍有写入或凭据不配套时停止迁移 |
+| 旧版识卡批次 | 导入尚未过期的草稿和近期入账入口。保留图像顺序、人工校对内容、所属账号和到期时间。恢复后重新勾选、预览和确认，旧发送授权不沿用 |
+| 会员与标签 | 在「我的 QSL」可独立补交执照、查看关联寄送状态。已核销标签换号后仍可从原批次找到当前编号 |
+| 识卡与接口 | 补齐收卡和通联日期先后检查，恢复小米 MiMo 的 `api-key` 请求头。切换数据库时作废旧库的预检凭据 |
+
+## 选择下载与升级
+
+- **Windows x64** 选择 `*-windows-x64.zip`，**Linux x64** 选择 `*-linux-x64.tar.gz`。`*-source.zip` 供源码构建。可用 `SHA256SUMS.txt` 核对这三个文件。
+- **从已有 Go 版升级** 请先记下工作目录和实际的 `-data` 路径，停止服务并备份程序、完整数据目录和外置配置。将程序解压至新目录，保留旧程序用于回退。
+- 在新目录下用 `./73desk -check -data /原数据目录` 检查，再用 `./73desk -data /原数据目录` 启动。Windows 将 `./73desk` 换成 `.\73desk.exe`。将示例路径替换为实际绝对路径。检查失败时保留原程序和数据，按[恢复说明](docs/migration.md)排查。
+- 仅在从 PHP 首次迁移时使用 `-migrate-from`。旧版历史仍在 `legacy/php` 分支。
 
 ## 启动
 
