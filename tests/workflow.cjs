@@ -114,16 +114,35 @@ test(async ({ page, base, snap }) => {
   await type("登录名", "member01", m);
   await type("电台呼号", "TEST3B", m);
   await m.locator('input[autocomplete="new-password"]').fill(password);
-  await m
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "test.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.7\n% dummy\n%%EOF"),
-    });
+  await m.locator("input[type=file]").setInputFiles({
+    name: "test.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7\n% dummy\n%%EOF"),
+  });
   await btn("注册个人账号", m).click();
   await btn("申请卡片", m).first().waitFor();
   await snap(m, "member");
+  // 仅补交执照，不创建第二份申请，也不依赖已有的开放台站。
+  await go("requests", ".panel");
+  await p.getByRole("button", { name: /执照核验 1/ }).click();
+  await p.getByText("核验执照", { exact: true }).click();
+  await drawer.locator("select").first().selectOption("rejected");
+  await drawer.locator("textarea").fill("请补交清晰的执照");
+  await drawer.locator("input[type=checkbox]").check();
+  await btn("确认审核", drawer).click();
+  await p.waitForSelector(".n-drawer-content", { state: "hidden" });
+  await m.reload();
+  await btn("重新提交执照", m).waitFor();
+  await m.locator("input[type=file]").setInputFiles({
+    name: "new-proof.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7\n% replacement\n%%EOF"),
+  });
+  await btn("重新提交执照", m).click();
+  await m.getByText(/电台执照正在审核中/).waitFor();
+  await m.getByText(/还没有申请记录/).waitFor();
+  await p.goto(base + "#home");
+  await p.locator(".stats").waitFor();
   await m.goto(base + "#apply");
   await type("收件人", "虚构用户", m);
   await type("收件地址", "测试用地址 73", m);
@@ -141,6 +160,7 @@ test(async ({ page, base, snap }) => {
   await p.waitForSelector(".n-drawer-content", { state: "hidden" });
   await m.reload();
   await m.getByText("已通过", { exact: true }).first().waitFor();
+  await m.getByText("待寄出", { exact: true }).first().waitFor();
   await snap(m, "approved");
   await p.reload();
   await p.locator('button[title="退出登录"]').click();

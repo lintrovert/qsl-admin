@@ -94,6 +94,7 @@ func walkRows(q database, d definition, emit func([]any)) string {
 }
 func transfer(from, to *sql.DB) {
 	require(emptyTarget(to), "目标库非空，已停止迁移。")
+	verifySchema(from)
 	tpl := schemaTemplate()
 	defer tpl.Close()
 	specs := tableSpecs(tpl, kind(to))
@@ -200,17 +201,19 @@ func (s *desk) databaseRoutes(r *gin.Engine) {
 				to.Close()
 			}
 		}()
+		checkCredentials(s.db, s.dir)
 		transfer(s.db, to)
-		for _, name := range encryptedNames() {
-			if setting(to, name) != "" {
-				_ = secretConfig(to, s.dir, name)
-			}
-		}
+		verifySchema(to)
+		checkCredentials(to, s.dir)
 		result := M{"current": maskedDB(v.cfg), "counts": tableCounts(to)}
 		persistProfile(s.dir, v.cfg)
 		old := s.db
 		s.db = to
 		switched = true
+		// 切换前由其他会话生成的预检不能授权迁移另一份源库。
+		s.mu.Lock()
+		s.switches = nil
+		s.mu.Unlock()
 		old.Close()
 		return result
 	})

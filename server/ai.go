@@ -156,7 +156,9 @@ func (s *desk) callAI(ctx context.Context, a aiTarget, msg []M, session string) 
 	require(e == nil, "无法构造模型请求。")
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("User-Agent", "73Desk/1.0")
-	if a.key != "" {
+	if a.id == "mimo" {
+		r.Header.Set("api-key", a.key)
+	} else if a.key != "" {
 		r.Header.Set("Authorization", "Bearer "+a.key)
 	}
 	if cb := providers[a.id].before; cb != nil {

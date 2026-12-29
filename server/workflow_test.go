@@ -231,12 +231,16 @@ func TestSwitchSQLiteAndRestart(t *testing.T) {
 	s.seedDemo()
 	a := siteTest(t, s)
 	a.login("demo", "73Desk-demo!", "admin")
+	second := siteTest(t, s)
+	second.login("demo", "73Desk-demo!", "admin")
+	stale := fields(second.post("database/test", M{"driver": "sqlite"}))
 	pre := fields(a.post("database/test", M{"driver": "sqlite"}))
 	sw := M{"ticket": pre["ticket"], "confirm": true, "current_password": "wrong"}
 	a.send("POST", "database/switch", sw, 403)
 	sw["current_password"] = "73Desk-demo!"
 	a.post("database/switch", sw)
 	a.send("POST", "database/switch", sw, 409)
+	second.send("POST", "database/switch", M{"ticket": stale["ticket"], "confirm": true, "current_password": "73Desk-demo!"}, 409)
 	a.post("stations", M{"callsign": "TEST9W"})
 	verifyDirectory(s.dir, false)
 	if str(connection(s.dir), "file") == "manager.sqlite" {

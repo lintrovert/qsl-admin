@@ -35,7 +35,8 @@ const batchSQL = "SELECT b.*,s.callsign AS station_call FROM label_batches b JOI
 
 func labelBatch(q database, id int64) M {
 	b := find(q, batchSQL+"WHERE b.id=?", id)
-	rows := query(q, "SELECT l.code,l.state,l.position,l.card_id,c.code AS active_code FROM label_issues l LEFT JOIN cards c ON l.card_id=c.id WHERE l.batch_id=? AND l.state IN ('reserved','issued') ORDER BY l.position", id)
+	// 核销后换号会作废原签，原行的 card_id 仍记录该批次实际使用的卡片。
+	rows := query(q, "SELECT l.code,l.state,l.position,l.card_id,c.code AS active_code FROM label_issues l LEFT JOIN cards c ON l.card_id=c.id WHERE l.batch_id=? AND (l.state='reserved' OR l.card_id IS NOT NULL) ORDER BY l.position", id)
 	b["items"] = rows
 	b["stamp"] = digest([]byte(jsonText(rows)))
 	return b

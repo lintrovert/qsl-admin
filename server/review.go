@@ -102,6 +102,7 @@ func validateEdited(q database, prev M, rows []M, ok bool) {
 		x["station_id"] = prev["station_id"]
 		x["peer_call"] = prev["peer_call"]
 		row := cleanScan(q, x, num(prev, "id"))
+		require(str(row, "qso_date") <= str(prev, "card_date"), "通联日期不能晚于收卡登记日期。")
 		require(ok || len(row["duplicates"].([]string)) == 0, "存在疑似重复通联，请先确认。")
 		k := jsonText(qsoFields(row))
 		require(!seen[k], "同一卡片的通联不能重复。")
@@ -110,7 +111,8 @@ func validateEdited(q database, prev M, rows []M, ok bool) {
 	}
 }
 func previewScan(q database, draft M) M {
-	day(str(draft, "card_date"))
+	cardDate := day(str(draft, "card_date"))
+	require(cardDate <= today(), "收卡登记日期不能晚于今天。")
 	chosen := []M{}
 	prev := []M{}
 	problems := 0
@@ -121,6 +123,7 @@ func previewScan(q database, draft M) M {
 				continue
 			}
 			v := cleanScan(q, row, 0)
+			require(str(v, "qso_date") <= cardDate, "收卡登记日期不能早于通联日期。")
 			if len(selected) > 0 {
 				require(num(selected[0], "station_id") == num(v, "station_id") && str(selected[0], "peer_call") == str(v, "peer_call"), "同一实体卡的本方与对方呼号必须一致。")
 			}

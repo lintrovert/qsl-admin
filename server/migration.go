@@ -92,25 +92,13 @@ func sqliteOK(db *sql.DB) {
 func verifyDirectory(dir string, report bool) {
 	r := checkActiveDB(dir)
 	defer r.Close()
+	verifySchema(r)
 	require(setting(r, "desk_edition") == edition, "数据库版本或发行版不匹配。")
-	names := []string{}
-	for _, k := range encryptedNames() {
-		if setting(r, k) != "" {
-			c := secretConfig(r, dir, k)
-			require(len(c) > 0, "迁移后的服务配置为空。")
-			if _, ok := providers[k]; ok {
-				require(str(c, "key") != "", "模型凭据不完整。")
-			}
-			names = append(names, k)
-		}
-	}
-	for _, k := range []string{"ai_routes", "desk_updates", "desk_tls"} {
-		_ = config(r, k)
-	}
+	names := checkCredentials(r, dir)
 	if report {
 		sort.Strings(names)
-		fmt.Printf("结构 v%d · %s · 完整性、外键与加密校验通过\n", schemaVersion, edition)
-		for _, t := range []string{"users", "members", "stations", "cards", "card_qsos", "requests", "label_batches", "label_issues", "label_reprints", "settings"} {
+		fmt.Printf("结构 v%d · %s · %d 张表、配置与凭据校验通过\n", schemaVersion, edition, len(tables))
+		for _, t := range tables {
 			fmt.Printf("%s=%d ", t, count(r, "SELECT count(*) FROM "+t))
 		}
 		fmt.Println("\n已核对接口配置", strings.Join(names, "、"))
@@ -127,6 +115,9 @@ func migrate(src, dest string) {
 	dest, e = filepath.Abs(dest)
 	must(e)
 	require(!strings.EqualFold(src, dest), "必须使用独立目录。")
+	if rel, err := filepath.Rel(filepath.Join(src, "certificates"), dest); err == nil {
+		require(!filepath.IsLocal(rel), "目标目录不能位于需要复制的原证书目录内。")
+	}
 	_, e = os.Lstat(dest)
 	require(os.IsNotExist(e), "目标目录已存在，请指定未使用的新目录。")
 	infile := filepath.Join(src, "manager.sqlite")
@@ -134,6 +125,7 @@ func migrate(src, dest string) {
 	require(e == nil && st.Mode().IsRegular(), "未找到 PHP 版 manager.sqlite。")
 	r := openDB(infile, true)
 	defer r.Close()
+	dataVersion := count(r, "PRAGMA data_version")
 	v := count(r, "PRAGMA user_version")
 	require(v >= 1 && v <= 4, "迁移只接受 v1 至 v4 的 73Desk SQLite 库。")
 	sqliteOK(r)
@@ -186,6 +178,8 @@ func migrate(src, dest string) {
 			}))
 		}
 		initDB(db)
+		verifySchema(db)
+		migrateScans(db)
 		// 只继承更新偏好。PHP 已下载的软件、任务和运行指针不适用于新程序。
 		old := config(db, "hota_state_"+edition)
 		if len(old) > 0 {
@@ -194,6 +188,8 @@ func migrate(src, dest string) {
 		exec(db, "PRAGMA wal_checkpoint(TRUNCATE)")
 	}()
 	verifyDirectory(temp, true)
+	// 仅比较行数无法发现同一行内容被改写。此连接在整个迁移期间保持只读。
+	require(count(r, "PRAGMA data_version") == dataVersion, "迁移期间原库仍有写入，请先停止旧版服务后重试。")
 	_, e = os.Lstat(dest)
 	require(os.IsNotExist(e), "目标目录已出现，迁移已中止。")
 	must(os.Rename(temp, dest))

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"strings"
 )
 
 func batchOf(q database, c *request) M {
@@ -42,8 +41,11 @@ func editedDraft(b M, d M) M {
 func (s *desk) scanRoutes(r *gin.Engine) {
 	s.handle(r, "GET", "scans", "staff", func(c *request) any {
 		exec(s.db, "DELETE FROM capture_batches WHERE expires<=?", now())
-		rows := query(s.db, "SELECT id,created_at,expires,revision,result FROM capture_batches WHERE actor_id=? ORDER BY created_at DESC LIMIT 30", c.uid())
-		return rows
+		const mine = "SELECT id,created_at,expires,revision,result FROM capture_batches WHERE actor_id=? AND expires>? AND "
+		instant := now()
+		drafts := query(s.db, mine+"result='' ORDER BY created_at DESC,id", c.uid(), instant)
+		receipts := query(s.db, mine+"result<>'' ORDER BY created_at DESC,id LIMIT 5", c.uid(), instant)
+		return append(drafts, receipts...)
 	})
 	s.handle(r, "POST", "scans", "staff", func(c *request) any {
 		c.limit("upload", 20, 600)
@@ -130,7 +132,11 @@ func (s *desk) scanRoutes(r *gin.Engine) {
 				return openDraft(b)["result"]
 			}
 			ensureDraft(b, c)
+			conflict(str(b, "preview") != "" && str(d, "token") != "", "请先预览本次入账明细，再确认。")
 			draft := openDraft(b)
+			if one(q, "SELECT id FROM users WHERE id=? AND revision=? AND enabled=1", c.uid(), c.Session.Revision) == nil {
+				fail(403, "账号权限已变化，请重新登录。")
+			}
 			preview := previewScan(q, draft)
 			token := digest([]byte(str(b, "id") + jsonText(preview) + fmt.Sprint(b["revision"])))
 			conflict(str(d, "token") == token && jsonText(preview) == str(b, "preview"), "通联或重复情况已变化，请重新检查。")
@@ -183,14 +189,8 @@ func readScan(c *request) any {
 		conflict(s.activeAI("scan").revision == a.revision, "识别时模型配置已变化，请刷新。")
 	}
 	for _, row := range rows {
-		call := strings.ToUpper(str(row, "station_call"))
 		row["selected"] = false
-		row["station_call"] = call
-		if !strings.Contains(call, "/") && !strings.Contains(jsonText(row["uncertain"]), "station_call") {
-			if st := one(s.db, "SELECT id FROM stations WHERE callsign=? AND active=1", call); st != nil {
-				row["station_id"] = st["id"]
-			}
-		}
+		matchStation(s.db, row)
 	}
 	item["read"] = true
 	item["rows"] = rows

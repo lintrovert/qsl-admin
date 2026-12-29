@@ -4,7 +4,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const reqSQL = "SELECT r.*,s.callsign AS station_call,m.callsign AS peer_call,m.username,m.status AS verified,m.mime FROM requests r JOIN members m ON m.id=r.member_id JOIN stations s ON s.id=r.station_id "
+const reqSQL = "SELECT r.*,s.callsign AS station_call,m.callsign AS peer_call,m.username,m.status AS verified,m.mime,c.status AS card_state FROM requests r JOIN members m ON m.id=r.member_id JOIN stations s ON s.id=r.station_id LEFT JOIN cards c ON c.id=r.card_id "
+
+func submitProof(q database, id int64, img []byte, mime string) {
+	require(mime != "", "请上传本人的电台执照。")
+	change(q, "UPDATE members SET proof=?,mime=?,status='pending',reason='' WHERE id=? AND (status='rejected' OR (status='pending' AND mime=''))", img, mime, id)
+}
 
 func (s *desk) memberRoutes(r *gin.Engine) {
 	s.handle(r, "GET", "mine", "member", func(c *request) any {
@@ -22,6 +27,12 @@ func (s *desk) memberRoutes(r *gin.Engine) {
 		}
 		return out
 	})
+	s.handle(r, "POST", "mine/proof", "member", func(c *request) any {
+		c.limit("proof", 6, 3600)
+		img, mime := proof(c)
+		submitProof(s.db, c.uid(), img, mime)
+		return true
+	})
 	s.handle(r, "POST", "requests", "member", func(c *request) any {
 		d := c.Data
 		receipt := key(d)
@@ -31,9 +42,8 @@ func (s *desk) memberRoutes(r *gin.Engine) {
 				return done["id"]
 			}
 			u := find(q, "SELECT status,mime FROM members WHERE id=?", c.uid())
-			if str(u, "mime") == "" || str(u, "status") == "rejected" {
-				require(mime != "", "首次申请或补交资料时须上传本人电台执照。")
-				change(q, "UPDATE members SET proof=?,mime=?,status='pending',reason='' WHERE id=?", img, mime, c.uid())
+			if str(u, "status") == "rejected" || (str(u, "status") == "pending" && str(u, "mime") == "") {
+				submitProof(q, c.uid(), img, mime)
 			}
 			id := num(d, "station_id")
 			activeStation(q, id)

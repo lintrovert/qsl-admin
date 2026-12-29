@@ -121,6 +121,17 @@ function toggle(u: Row) {
     refresh()
   })
 }
+function uploadProof() {
+  if (!file.value) return
+  const body = new FormData()
+  body.append('proof', file.value)
+  run(async () => {
+    await api('mine/proof', body)
+    file.value = undefined
+    await session()
+    refresh()
+  }, '执照已提交，等待工作人员核验。')
+}
 function memberAction(kind: string, id: number) {
   if (!confirm(kind === 'requests' ? '确认撤回本次申请？' : '确认本人已经收到这张卡片？')) return
   run(async () => {
@@ -295,10 +306,31 @@ function bind() {
     </div>
     <div v-if="member.status !== 'approved'" class="hint warn">
       {{
-        member.reason || (!member.mime ? '首次申请时请上传执照。' : '电台执照正在审核中。')
+        member.reason || (!member.mime ? '可先提交电台执照，也可以在首次申请时上传。' : '电台执照正在审核中。')
       }}
       呼号核准后即可查看本人的历史通联。
     </div>
+    <form
+      v-if="member.status === 'rejected' || (member.status === 'pending' && !member.mime)"
+      class="panel pad stack form-panel"
+      @submit.prevent="uploadProof"
+    >
+      <label>
+        本人电台执照 · JPG、PNG 或 PDF，最多 6 MB
+        <input
+          type="file"
+          required
+          accept=".jpg,.jpeg,.png,.pdf"
+          @change="file = ($event.target as HTMLInputElement).files?.[0]"
+        />
+      </label>
+      <div>
+        <button class="btn primary" :disabled="busy || !file">
+          <FileBadge />
+          {{ member.status === 'rejected' ? '重新提交执照' : '提交执照核验' }}
+        </button>
+      </div>
+    </form>
     <section class="panel">
       <div class="panel-head"><h2>申请进度</h2></div>
       <div v-if="result.requests?.length" class="mini-list inset">
@@ -309,6 +341,9 @@ function bind() {
           </div>
           <div class="row">
             <span :class="['pill', item.status]">{{ statusName[item.status] }}</span>
+            <span v-if="item.card_state" :class="['pill', item.card_state]">
+              {{ statusName[item.card_state] }}
+            </span>
             <button
               v-if="item.status === 'pending'"
               class="btn small"
@@ -396,7 +431,7 @@ function bind() {
         留言
         <textarea v-model="d.message" maxlength="300" />
       </label>
-      <label v-if="!member.mime || member.status === 'rejected'">
+      <label v-if="member.status === 'rejected' || (member.status === 'pending' && !member.mime)">
         电台执照 · JPG、PNG 或 PDF，最多 6 MB
         <input
           required
