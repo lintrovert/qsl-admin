@@ -34,7 +34,7 @@
 - 下载仅接受 HTTPS 直接返回的 `200`，不跟随重定向。73Desk 的更新请求不发送下载凭据。推送不携带令牌、密码或站点 Cookie。
 - 推送类型固定 `application/json`，外层 JSON 只能有 `payload`、`signature` 两个字符串。总大小为 1 至 65,536 字节。内层 UTF-8 JSON 原文字节记为 `M`。前者是 `M` 的标准 Base64，后者是对 `M` 使用 RSA-SHA256（PKCS#1 v1.5）生成的签名字节的标准 Base64。保留所需填充，不换行。验签前不能重排字段、重新生成 JSON 或改动原文空白。
 - 签名内层均为扁平对象。拒绝未知键、重复键、错误类型或嵌套内容。`format` 为整数 1，`published` 与 `expires` 为 Unix 秒整数。发布时间为正，最多允许时钟提前 300 秒。失效时间须晚于发布时间和当前时间，工具默认签发 90 天。`notes` 为 1 至 6000 个字符的纯文本。`bytes` 为正整数，`sha256` 为程序包的 64 位小写十六进制 SHA-256。
-- `release` 使用 `x.y.z.release`，`beta` 使用 `x.y.z.beta`。数字段最多 7 位，不能有多余前导零。界面显示 `V.0.1.4.beta`，协议版本为 `0.1.4.beta`。递增通道前面的三个数字，不能通过只改通道名来升级。已接受的发布版本和发布时间不得倒退，同版本禁止换包。
+- `release` 使用 `x.y.z.release`，`beta` 使用 `x.y.z.beta`。数字段最多 7 位，不能有多余前导零。界面显示 `V.0.1.5.beta`，协议版本为 `0.1.5.beta`。递增通道前面的三个数字，不能通过只改通道名来升级。已接受的发布版本和发布时间不得倒退，同版本禁止换包。
 - 73Desk 固定 `app=73desk`，`edition` 为程序内置的发行版标识，须与清单一致。当前 Go 版只安装 `schema=5` 的双平台更新包。邮迹固定 `app=postmark-ledger`、`edition` 同样由程序内置，按 `linux-amd64` 或 `windows-amd64` 分包，另校验 `build` 和 `minimum_build`。两者的压缩包上限均为 64 MiB。
 
 以下为解码后的内层示例，时间和摘要均为合成资料。**实际推送须发送包含签名的完整外层文件**。
@@ -46,7 +46,7 @@
   "domain": "otahelp.npcteam.com",
   "edition": "<发行版标识>",
   "channel": "beta",
-  "version": "0.1.4.beta",
+  "version": "0.1.5.beta",
   "schema": 5,
   "published": 1798502400,
   "expires": 1806278400,

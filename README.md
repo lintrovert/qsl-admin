@@ -4,14 +4,19 @@
 
 73Desk 面向代管一个或多个业余无线电台的 QSL 管理员。它把实物卡片、通联、标签和寄送记录归到具体台站，个人用户可以申请卡片、查进度和确认签收。
 
-当前源码为 **V.0.1.4.beta**，数据结构 v5。Go 1.27 和 Gin 提供 HTTP 服务，Vue 3、TypeScript、Vite 和 Naive UI 构建界面。发行程序已内嵌前端，运行时不需要 PHP、Node.js 或额外 Web 服务器。PHP 版已结束维护，原源码、老版测试和旧说明独立归档在 [PHP 末版及完整历史](https://github.com/lintrovert/qsl-admin/tree/legacy/php)。
+当前源码为 **V.0.1.5.beta**，数据结构 v5。Go 1.27 和 Gin 提供 HTTP 服务，Vue 3、TypeScript、Vite 和 Naive UI 构建界面。发行程序已内嵌前端，运行时不需要 PHP、Node.js 或额外 Web 服务器。PHP 版已结束维护，原源码、老版测试和旧说明独立归档在 [PHP 末版及完整历史](https://github.com/lintrovert/qsl-admin/tree/legacy/php)。
 
 [历史发行包 1.0.0-beta.3](https://github.com/lintrovert/qsl-admin/releases/tag/v1.0.0-beta.3) · [迁移与备份](docs/migration.md) · [部署与 HTTPS](docs/hosting.md) · [HOTA 更新](docs/hota.md) · [测试](docs/testing.md) · [开发待办](TODO.md)
 
+## V.0.1.5.beta 更新内容
+
+- 内置专属验签公钥。公开检查版本和下载无需令牌，外部文件、环境变量及后台设置均无法替换公钥。
+- 系统更新页可核对公钥指纹和接收状态。兼容点分版本并清理不兼容的历史更新提示。
+- 签名统一由更新中心完成，客户端仅生成待审核包。数据库结构仍为 v5。
+
 ## V.0.1.4.beta 更新内容
 
-- 程序内置 NPCTeam 更新中心的固定验签公钥。公开下载清单和程序包不需要令牌。默认手动检查，接收推送和自动安装需要管理员分别启用。
-- 版本改用 `0.1.4.beta`、`0.1.5.release` 格式，界面加 `V.`。版本变化只比较通道前的三段数字。旧版无法接收点分格式，首次切换需备份后手动更换基础程序，保留原数据路径。
+- 版本改用 `0.1.4.beta`、`0.1.6.release` 格式，界面加 `V.`。版本变化只比较通道前的三段数字。旧版无法接收点分格式，首次切换需备份后手动更换基础程序，保留原数据路径。
 - 更新页可核对公钥指纹、托管状态和通知开关。模型设置区分密钥保存与实际使用状态。云 MySQL 可验证指定 CA 和实例指纹。
 - `73desk hota prepare` 支持生成双平台待审包，无需在制包机存放签名私钥。见[更新中心制包](docs/hota.md#为更新中心制包)。
 
