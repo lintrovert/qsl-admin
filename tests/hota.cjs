@@ -69,6 +69,7 @@ async function main() {
   const push=async (body,status,type='application/json')=>{
     const r=await fetch(base+'api/hota/push',{method:'POST',headers:{'Content-Type':type},body,redirect:'manual'});
     assert.equal(r.status,status);
+    assert.equal(r.headers.get('cache-control'),'no-store');
     assert.equal(r.headers.has('set-cookie'),false);
     assert.equal(await r.text(),'');
   };
@@ -129,7 +130,9 @@ async function main() {
     await action('settings',{channel:'release',policy:'manual',accept_push:1});
     assert.match(await admin('updates'),/api\/hota\/push/);
     await checkRemovedRoute(original);
-    assert.equal((await fetch(base+'api/hota/push',{redirect:'manual'})).status,405);
+    const wrongMethod=await fetch(base+'api/hota/push',{redirect:'manual'});
+    assert.equal(wrongMethod.status,405);
+    assert.equal(wrongMethod.headers.get('allow'),'POST');
     await push(original,415,'text/plain');
     await push('',400);
     await push(Buffer.alloc(65537),400);
@@ -147,6 +150,11 @@ async function main() {
     assert.equal(state().envelope,'');
     await push(original,204);
     await push(original,204,'application/json; charset=utf-8');
+    await push(Buffer.concat([original,Buffer.alloc(65536-original.length,32)]),204);
+    for (const conflict of [{version:'1.0.1'},{sha256:'b'.repeat(64)},{version:'1.0.1',sha256:'c'.repeat(64),published:first.meta.published-1}]) {
+      const message=Buffer.from(JSON.stringify({...first.meta,...conflict}));
+      await push(JSON.stringify({payload:message.toString('base64'),signature:sign('sha256',message,await fs.readFile(priv)).toString('base64')}),403);
+    }
     assert.equal(state().envelope,original.toString());
     assert.equal(state().queue,'');
     assert.match(JSON.parse(await admin('updates&status=1')).notice,/新增站点入口/);

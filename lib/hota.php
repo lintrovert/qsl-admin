@@ -80,7 +80,7 @@ function hotaVerify(string $envelope,string $channel): array
     if (!extension_loaded('openssl')) throw new DomainException('校验更新需要 PHP OpenSSL。');
     $key=@openssl_pkey_get_public(file_get_contents($keyFile));
     $details=$key?openssl_pkey_get_details($key):[];
-    if (($details['type']??-1)!==OPENSSL_KEYTYPE_RSA || $details['bits']<2048) throw new DomainException('更新公钥无效。');
+    if (($details['type']??-1)!==OPENSSL_KEYTYPE_RSA || $details['bits']<2048 || $details['bits']>8192) throw new DomainException('更新公钥无效。');
     $wrapper=hotaObject($envelope,['payload','signature']);
     $payload=is_string($wrapper['payload']??null)?base64_decode($wrapper['payload'],true):false;
     $signature=is_string($wrapper['signature']??null)?base64_decode($wrapper['signature'],true):false;
@@ -136,13 +136,15 @@ function hotaAccept(PDO $db,array &$state,string $envelope): void
     $meta=hotaVerify($envelope,$channel);
     $highest=$state['highest'][$channel]??null;
     if ($highest && (version_compare($meta['version'],$highest['version'],'<')
-        || ($meta['version']===$highest['version'] && $meta['sha256']!==$highest['sha256']))) {
+        || $meta['published']<($highest['published']??0)
+        || ($meta['version']===$highest['version'] && $meta['sha256']!==$highest['sha256'])
+        || ($meta['version']!==$highest['version'] && $meta['sha256']===$highest['sha256']))) {
         throw new DomainException('检测到旧清单或同一版本的更新包发生变化，已停止。');
     }
     if (!$highest || $highest['sha256']!==$meta['sha256']) {
         $state['skip']='';$state['later']=0;$state['failed']='';
     }
-    $state['highest'][$channel]=array_intersect_key($meta,array_flip(['version','sha256']));
+    $state['highest'][$channel]=array_intersect_key($meta,array_flip(['version','sha256','published']));
     $state['envelope']=$envelope;
     $state['checked']=time();
     hotaLog($state,version_compare($meta['version'],deskActive($db)['version'],'>')?'发现新版本 '.$meta['version']:'当前已是所选通道的最新版本。');
@@ -151,10 +153,11 @@ function hotaAccept(PDO $db,array &$state,string $envelope): void
 // 发布端只能提交签名清单，不能指定下载主机、改变通道或替管理员授权升级。
 function hotaPush(PDO $db): never
 {
+    header('Cache-Control: no-store');
     header('Content-Type: application/json; charset=utf-8');
     $code=204;
     if (aiDemo() || !hotaRead($db)['accept_push'] || !is_readable(hotaPublicKey())) $code=404;
-    elseif ($_SERVER['REQUEST_METHOD']!=='POST') $code=405;
+    elseif ($_SERVER['REQUEST_METHOD']!=='POST') {header('Allow: POST');$code=405;}
     elseif (trim(strtolower(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='application/json') $code=415;
     else {
         $body=file_get_contents('php://input',false,null,0,HOTA_MAX_MANIFEST+1);
@@ -165,7 +168,8 @@ function hotaPush(PDO $db): never
                 if (!$state['accept_push'] || $state['queue']!=='') throw new DomainException();
                 $meta=hotaVerify($body,$state['channel']);
                 if (!version_compare($meta['version'],deskActive($db)['version'],'>')) return;
-                if (($state['highest'][$state['channel']]['sha256']??null)===$meta['sha256']) return;
+                $highest=$state['highest'][$state['channel']]??null;
+                if ($highest && $highest['version']===$meta['version'] && $highest['sha256']===$meta['sha256']) return;
                 hotaAccept($db,$state,$body);
                 if ($state['policy']==='auto') $state['queue']=$meta['sha256'];
                 hotaSave($db,$state);

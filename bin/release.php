@@ -37,7 +37,8 @@ function releasePack(string $channel,string $version,string $notesFile,string $p
     if (!hotaValidVersion($version,$channel)) throw new DomainException('正式版格式为 x.y.z，测试版为 x.y.z-beta.n。');
     $notes=field(['notes'=>file_get_contents($notesFile)],'notes',6000,true);
     $key=openssl_pkey_get_private(file_get_contents($privateFile));
-    if (!$key || openssl_pkey_get_details($key)['type']!==OPENSSL_KEYTYPE_RSA || openssl_pkey_get_details($key)['bits']<2048) {
+    $details=$key?openssl_pkey_get_details($key):[];
+    if (($details['type']??-1)!==OPENSSL_KEYTYPE_RSA || $details['bits']<2048 || $details['bits']>8192) {
         throw new DomainException('发布私钥无效。');
     }
     $root=dirname(__DIR__);
