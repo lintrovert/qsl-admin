@@ -120,8 +120,9 @@ func TestNPCTeamSoleOrigin(t *testing.T) {
 		m["sha256"] = strings.Repeat("b", 64)
 		post(testSign(k, m), 403)
 		s.client.Transport = transportFunc(func(r *http.Request) (*http.Response, error) {
-			if r.Method != "GET" || r.Header.Get("Authorization") != "" {
-				t.Fatal("不应带凭据")
+			if r.Method != "GET" || r.Header.Get("Authorization") != "" ||
+				r.Header.Get("Accept-Encoding") != "identity" || r.Header.Get("Cache-Control") != "no-cache" {
+				t.Fatal("下载请求的凭据或缓存策略错误")
 			}
 			switch r.URL.String() {
 			case dir + "latest.json":
@@ -135,11 +136,26 @@ func TestNPCTeamSoleOrigin(t *testing.T) {
 		if !s.accept(p, s.fetch(channel, "latest.json", 65536), false) {
 			t.Fatal("主动检查失败")
 		}
+		s.confirmPublication(p, hash)
 		s.download(p, fields(p["latest"]))
 		if str(p, "downloaded") != hash {
 			t.Fatal("下载未确认")
 		}
 		expectError(t, func() { unpack([]byte("invalid"), fields(p["latest"])) })
+		m["sha256"] = hash
+		m["notes"] = "同一包被重新签发，不能代替原确认"
+		changed := testSign(k, m)
+		s.client.Transport = transportFunc(func(r *http.Request) (*http.Response, error) { return fixtureResponse(changed), nil })
+		expectError(t, func() { s.confirmPublication(p, hash) })
+		p["queue"] = hash
+		save(s.db, "desk_updates", jsonText(p))
+		s.runUpdate(true)
+		if fileExists(filepath.Join(s.updateDir(), "requested")) || str(s.updatePrefs(), "failed") != hash {
+			t.Fatal("清单变化未能阻止缓存安装")
+		}
+	}
+	if !s.updatesReady() {
+		t.Fatal("公开更新不应要求额外配置")
 	}
 }
 func TestHOTARecovery(t *testing.T) {

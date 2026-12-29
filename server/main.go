@@ -18,7 +18,7 @@ import (
 	_ "time/tzdata"
 )
 
-const version = "1.0.0-beta.1"
+const version = "1.0.0-beta.2"
 const schemaVersion = 5
 const brand = "73Desk · 电波有信"
 

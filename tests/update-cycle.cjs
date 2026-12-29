@@ -21,6 +21,7 @@ async function main() {
     ...process.env,
     DESK_SUPERVISED: "",
     QSL_ADMIN_HOTA_PUBLIC_KEY: pub,
+    DESK_TEST_FEED: path.join(tmp, "feed"),
     QSL_ADMIN_SCAN_ENABLED: "0",
     QSL_ADMIN_SCAN_ENDPOINT: "",
     QSL_ADMIN_SCAN_API_KEY: "",
@@ -41,8 +42,40 @@ async function main() {
   try {
     execFileSync(binary, ["hota", "keys", keys], opts);
     await fs.mkdir(cache, { recursive: true });
+    await fs.mkdir(env.DESK_TEST_FEED);
     const base = path.join(server, "main.go"),
       src = await fs.readFile(base, "utf8");
+    // 仅在临时编译的进程里注入本地传输。生产程序没有可改写的发布域名或测试入口。
+    const transport = {
+      [path.join(server, "offline_transport.go")]: path.resolve(
+        __dirname,
+        "offline-transport.go.txt",
+      ),
+    };
+    const overlayPath = path.join(tmp, "base-overlay.json");
+    await fs.writeFile(overlayPath, JSON.stringify({ Replace: transport }));
+    const launcher = path.join(
+      tmp,
+      process.platform === "win32" ? "fixture.exe" : "fixture",
+    );
+    execFileSync(
+      "go",
+      [
+        "build",
+        "-overlay",
+        overlayPath,
+        "-ldflags",
+        "-s -w",
+        "-o",
+        launcher,
+        ".",
+      ],
+      opts,
+    );
+    assert.equal(
+      execFileSync(launcher, ["-version"], opts).toString().trim(),
+      id.join("/"),
+    );
     async function prepare(version, broken) {
       const area = path.join(tmp, version),
         input = path.join(area, "input"),
@@ -65,7 +98,7 @@ async function main() {
       await fs.writeFile(code, next);
       await fs.writeFile(
         overlay,
-        JSON.stringify({ Replace: { [base]: code } }),
+        JSON.stringify({ Replace: { [base]: code, ...transport } }),
       );
       let local = "";
       for (const target of ["windows", "linux"]) {
@@ -124,7 +157,7 @@ async function main() {
     const address = "127.0.0.1:" + reserve.address().port;
     await new Promise((f) => reserve.close(f));
     const api = "http://" + address + "/api/";
-    processHandle = spawn(binary, ["-addr", address, "-data", data], {
+    processHandle = spawn(launcher, ["-addr", address, "-data", data], {
       ...opts,
       stdio: ["ignore", "ignore", "pipe"],
     });
@@ -167,6 +200,7 @@ async function main() {
       return b.data;
     }
     async function push(pkg) {
+      await fs.writeFile(path.join(env.DESK_TEST_FEED, "latest.json"), pkg.raw);
       const res = await fetch(api + "hota/push", {
         method: "POST",
         body: pkg.raw,
@@ -190,6 +224,21 @@ async function main() {
     assert.equal(offer.latest.version, next);
     assert(!offer.queue);
     await call("updates", { task: "download", sha256: good.meta.sha256 });
+    await fs.writeFile(
+      path.join(env.DESK_TEST_FEED, "latest.json"),
+      broken.raw,
+    );
+    await call("updates", {
+      task: "upgrade",
+      sha256: good.meta.sha256,
+      confirm: true,
+    });
+    for (let i = 0; i < 40; i++) {
+      if ((await call("updates")).failed === good.meta.sha256) break;
+      await wait(120);
+    }
+    assert.equal((await call("updates")).failed, good.meta.sha256);
+    await fs.writeFile(path.join(env.DESK_TEST_FEED, "latest.json"), good.raw);
     await call("updates", {
       task: "upgrade",
       sha256: good.meta.sha256,
@@ -220,7 +269,7 @@ async function main() {
     console.log(
       "PASS " +
         edition +
-        " · 生成双平台签名包、手动更新、主动回退、自动更新失败回滚、保留数据和配置",
+        " · 双平台签名包、阻止清单变化、手动更新、主动回退、自动更新失败回滚、保留数据和配置",
     );
   } finally {
     if (processHandle && processHandle.exitCode === null) {

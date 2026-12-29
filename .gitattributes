@@ -1,5 +1,3 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
-legacy/php/public/vendor/** -text
-legacy/php/data/bureaus.json -text
 web/src/bureaus.json text eol=lf

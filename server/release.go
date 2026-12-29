@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -137,8 +138,13 @@ func (s *desk) verifyEnvelope(raw []byte, ch string, fresh bool) M {
 	require(num(m, "format") == 1 && m["app"] == "73desk" && m["domain"] == feedDomain && m["edition"] == edition && m["channel"] == ch && checkVersion(text(m["version"]), ch), "清单与本程序、发行版或通道不匹配。")
 	require(num(m, "schema") == schemaVersion && num(m, "bytes") <= maxUpdate && shaRx.MatchString(text(m["sha256"])), "安装包或数据库版本不兼容。")
 	require(num(m, "published") <= now()+300 && num(m, "expires") > num(m, "published") && (!fresh || num(m, "expires") > now()), "清单未生效或已过期。")
-	need(m, "notes", 6000)
+	validateNotes(text(m["notes"]))
 	return m
+}
+func validateNotes(notes string) string {
+	require(utf8.ValidString(notes) && strings.TrimSpace(notes) != "" && utf8.RuneCountInString(notes) <= 6000 &&
+		strings.IndexFunc(notes, func(r rune) bool { return unicode.IsControl(r) && r != '\r' && r != '\n' && r != '\t' }) < 0, "请填写 1 至 6000 字的纯文本更新日志。")
+	return strings.TrimSpace(notes)
 }
 func platformExe(platform string) string {
 	require(allowed(platform, "windows-amd64", "linux-amd64"), "不支持该平台。")
@@ -196,7 +202,7 @@ func releaseCLI(args []string) {
 		rel, e := filepath.Rel(root, keyFile)
 		require(e != nil || !filepath.IsLocal(rel), "私钥不能放入程序目录或发布目录。")
 	}
-	note := need(M{"notes": string(readRegular(notes, 40000))}, "notes", 6000)
+	note := validateNotes(strings.TrimSpace(string(readRegular(notes, 40000))))
 	block, _ := pem.Decode(readRegular(keyFile, 16384))
 	require(block != nil && block.Type == "PRIVATE KEY", "请选择 PKCS#8 私钥。")
 	p, e := x509.ParsePKCS8PrivateKey(block.Bytes)

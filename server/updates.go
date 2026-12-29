@@ -1,16 +1,18 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
-	"github.com/gin-gonic/gin"
 	"io"
 	"mime"
-
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 type updateState struct {
@@ -18,6 +20,9 @@ type updateState struct {
 }
 
 func (s *desk) updateDir() string { return filepath.Join(s.dir, "hota-go", edition) }
+func (s *desk) updatesReady() bool {
+	return !s.demo && os.Getenv("DESK_SUPERVISED") == "1" && s.publisher() != nil
+}
 func (s *desk) updatePrefs() M {
 	p := config(s.db, "desk_updates")
 	if !allowed(str(p, "channel"), "beta", "release") {
@@ -42,7 +47,7 @@ func (s *desk) updatesView() M {
 	p["version"] = version
 	p["edition"] = edition
 	p["domain"] = feedDomain
-	p["ready"] = !s.demo && s.publisher() != nil && os.Getenv("DESK_SUPERVISED") == "1"
+	p["ready"] = s.updatesReady()
 	p["url"] = s.baseURL()
 	p["result"] = s.slotInfo()
 	x := fields(p["latest"])
@@ -81,12 +86,38 @@ func (s *desk) accept(p M, raw []byte, isPush bool) bool {
 	return true
 }
 func (s *desk) fetch(ch, file string, limit int64) []byte {
-	require(!s.demo && s.publisher() != nil, "未配置信任公钥。")
-	resp, e := s.client.Get(feed(ch) + file)
+	require(s.updatesReady(), "更新服务尚未配置完成。")
+	require(file == "latest.json" || (strings.HasSuffix(file, ".73desk") && shaRx.MatchString(strings.TrimSuffix(file, ".73desk"))), "更新文件名不正确。")
+	timeout := 2 * time.Minute
+	if file == "latest.json" {
+		timeout = 15 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	req, e := http.NewRequestWithContext(ctx, http.MethodGet, feed(ch)+file, nil)
+	must(e)
+	req.Header.Set("User-Agent", "73Desk-HOTA/1")
+	req.Header.Set("Accept-Encoding", "identity")
+	req.Header.Set("Cache-Control", "no-cache")
+	resp, e := s.client.Do(req)
 	require(e == nil, "连接固定更新源失败。")
 	defer resp.Body.Close()
-	require(resp.StatusCode == 200, "更新源暂不可用或尚未发布。")
+	require(resp.StatusCode != http.StatusNotFound, "当前通道还没有发布清单或程序包。")
+	require(resp.StatusCode == 200 && resp.ContentLength <= limit, "更新源暂不可用，或返回的文件超出大小限制。")
 	return readLimit(resp.Body, limit)
+}
+
+// 领到推送、下载到缓存都不代表发行方仍在提供该版本。安装前按签名字节再次核对。
+func (s *desk) confirmPublication(p M, target string) M {
+	ch := str(p, "channel")
+	approved := []byte(text(p["raw"]))
+	meta := s.verifyEnvelope(approved, ch, true)
+	require(target == str(meta, "sha256") && cmp(str(meta, "version"), version) > 0, "候选版本已变更。")
+	current := s.fetch(ch, "latest.json", 65536)
+	s.verifyEnvelope(current, ch, true)
+	a, b := signedObject(approved, "payload signature"), signedObject(current, "payload signature")
+	require(a["payload"] == b["payload"] && a["signature"] == b["signature"], "发布清单已变化，请重新检查并确认。")
+	return meta
 }
 func (s *desk) download(p M, m M) {
 	hash := str(m, "sha256")
@@ -109,7 +140,7 @@ func (s *desk) runUpdate(scheduled bool) {
 	defer s.gate.RUnlock()
 	s.updates.mu.Lock()
 	defer s.updates.mu.Unlock()
-	if s.demo || s.publisher() == nil || os.Getenv("DESK_SUPERVISED") != "1" {
+	if !s.updatesReady() {
 		return
 	}
 	p := s.updatePrefs()
@@ -139,9 +170,9 @@ func (s *desk) runUpdate(scheduled bool) {
 		target = str(m, "sha256")
 	}
 	if target != "revert" {
-		m := s.verifyEnvelope([]byte(text(p["raw"])), str(p, "channel"), true)
-		require(target == str(m, "sha256") && cmp(str(m, "version"), version) > 0, "候选版本已变更。")
+		m := s.confirmPublication(p, target)
 		s.download(p, m)
+		s.verifyEnvelope([]byte(text(p["raw"])), str(p, "channel"), true)
 		p["skip"] = target
 	}
 	must(os.MkdirAll(s.updateDir(), 0700))
@@ -190,7 +221,7 @@ func (s *desk) receivePush(c *gin.Context) {
 	}
 	defer s.updates.mu.Unlock()
 	p := s.updatePrefs()
-	if s.demo || !yes(p, "accept_push") || s.publisher() == nil || os.Getenv("DESK_SUPERVISED") != "1" {
+	if !yes(p, "accept_push") || !s.updatesReady() {
 		c.Status(404)
 		return
 	}
@@ -244,7 +275,7 @@ func (s *desk) updateRoutes(r *gin.Engine) {
 		p := s.updatePrefs()
 		conflict(str(p, "queue") == "" || task == "cancel", "请先取消或等待执行中的更新。")
 		if task != "settings" && task != "cancel" {
-			require(yes(s.updatesView(), "ready"), "请先安装对应发行版公钥并重启服务。")
+			require(s.updatesReady(), "请核对本发行版的信任公钥与下载授权配置并重启服务。")
 		}
 		switch task {
 		case "settings":

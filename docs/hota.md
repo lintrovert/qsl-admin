@@ -80,7 +80,7 @@
 
 ```sh
 ./73desk hota keys /offline/desk-keys
-./73desk hota pack beta 1.0.0-beta.1 /offline/notes.txt /offline/desk-keys/publisher.pem /offline/output /build/programs
+./73desk hota pack beta 1.0.0-beta.2 /offline/notes.txt /offline/desk-keys/publisher.pem /offline/output /build/programs
 ```
 
 `keys` 只在首次领用新密钥时执行，创建 3072 位 `publisher.pem` 和 `hota-publisher.pub`，不得把私钥上传到站点。`pack` 参数依次为通道、版本、UTF-8 日志文件、私钥、输出目录、两平台程序的父目录。输出目录应为空。命令不会联网发布。
@@ -95,6 +95,6 @@ curl -i -H "Content-Type: application/json" --data-binary "@latest.json" https:/
 
 ## 故障恢复与本地操作
 
-站点在数据目录的 `hota-go/{edition}/` 缓存包和清单，切换前核对可执行文件版本并运行只读数据检查。SQLite 在切换前额外创建数据库快照，远程库请事先自行备份。新进程必须通过带程序、版本和发行版的回环健康检查。启动失败会切回上一版本。手动回退只更换程序，不回写业务数据库。自动安装不会连续重试同一失败包。跨结构迁移须另行发布和验证。
+站点在数据目录的 `hota-go/{edition}/` 缓存包和清单，安装前强制重新获取并验签最新清单，要求签名与原文和已确认的版本一致。清单撤回、发生变化或下载不可用时，即使已有缓存也不执行安装。切换前核对可执行文件版本并运行只读数据检查。SQLite 在切换前额外创建数据库快照，远程库请事先自行备份。启动器使用一次性标识核对新进程的程序、发行版、平台和版本，并连续三次检查健康接口、本地站点信息和 Vue 首页。配置了内置 SSL 时也要等待 HTTPS 就绪。启动失败会切回上一版本。手动回退只更换程序，不回写业务数据库。自动安装不会连续重试同一失败包。跨结构迁移须另行发布和验证。
 
 本地会话中的 `GET /api/updates` 提供版本状态。`POST /api/updates` 接受 `task`，只允许管理员使用。`settings` 需要 `channel`、`policy`（`manual`、`notify`、`auto`）、`accept_push`，开启自动模式还需 `consent=true`。`check`、`cancel` 无附加字段。`download`、`later`、`skip` 和 `upgrade` 需要 `sha256`。`upgrade` 和 `revert` 都要 `confirm=true`。共用推送后台不应登录这些管理接口。

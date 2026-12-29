@@ -1,0 +1,23 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+)
+
+type localFeed struct{}
+
+func (localFeed) RoundTrip(r *http.Request) (*http.Response,error) {
+	if r.Method!="GET" || r.URL.String()!="https://otahelp.npcteam.com/73desk/v1/"+edition+"/beta/latest.json" ||
+		r.Header.Get("Authorization")!="" {
+		return nil,fmt.Errorf("测试拒绝意外请求")
+	}
+	b,err:=os.ReadFile(filepath.Join(os.Getenv("DESK_TEST_FEED"),"latest.json"))
+	if err!=nil{return nil,err}
+	return &http.Response{Request:r,Header:make(http.Header),StatusCode:200,Body:io.NopCloser(bytes.NewReader(b)),ContentLength:int64(len(b))},nil
+}
+func init(){http.DefaultTransport=localFeed{}}

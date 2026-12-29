@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "73Desk 与邮迹 · HOTA v1",
-    "version": "1.0.0-draft.2",
+    "version": "1.0.0-draft.3",
     "description": "NPCTeam 更新中心，唯一域名 otahelp.npcteam.com。GET 和推送描述程序使用的协议，后台管理操作仍为设计草案。73Desk 的 Go 版清单使用 schema 5，单个包包含 Windows 和 Linux 两套程序。"
   },
   "servers": [{"url":"/api/hota-admin/v1","description":"规划中的管理后台，同源相对路径"}],
@@ -623,7 +623,7 @@
         "tags": ["更新分发"],
         "operationId": "getDeskManifest",
         "summary": "73Desk从固定更新源下载签名清单",
-        "description": "与推送使用同一份 latest.json，最大 64 KiB。",
+        "description": "与推送使用同一份 latest.json，最大 64 KiB。无需下载令牌。",
         "x-status": "client-contract",
         "servers": [{"url":"https://otahelp.npcteam.com","description":"NPCTeam 更新中心"}],
         "security": [],
@@ -645,7 +645,7 @@
         "tags": ["更新分发"],
         "operationId": "getDeskPackage",
         "summary": "73Desk从固定更新源下载程序包",
-        "description": "返回原始文件，不转码。最大 64 MiB。",
+        "description": "返回原始文件，不转码。最大 64 MiB。无需下载令牌。",
         "x-status": "client-contract",
         "servers": [{"url":"https://otahelp.npcteam.com","description":"NPCTeam 更新中心"}],
         "security": [],

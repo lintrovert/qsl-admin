@@ -2,8 +2,8 @@ package main
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"os"
-	process "os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -60,21 +60,46 @@ func TestTransfer(t *testing.T) {
 		}
 	}
 }
-func TestMigration(t *testing.T) {
-	php := os.Getenv("QSL_ADMIN_PHP")
-	if php == "" {
-		t.Skip("设置 QSL_ADMIN_PHP 后验证 PHP 密文")
+
+// 密文和密码哈希由 legacy/php 分支用合成账号生成。测试不需要 PHP 或外部站点。
+func legacyFixture(dir string) {
+	must(os.MkdirAll(dir, 0700))
+	var fixture map[string]string
+	raw, err := os.ReadFile(filepath.Join("testdata", "php-v4.json"))
+	must(err)
+	must(json.Unmarshal(raw, &fixture))
+	for _, name := range []string{"bailian", "smtp", "directory"} {
+		k := sha256.Sum256([]byte("73Desk synthetic migration fixture / " + name))
+		writeFileNew(filepath.Join(dir, name+".key"), k[:])
 	}
+	db := openDB(filepath.Join(dir, "manager.sqlite"), false)
+	defer db.Close()
+	for _, name := range []string{"schema.sql", "print-schema.sql", "002-member-recovery.sql", "003-recovery-email.sql", "004-scan.sql"} {
+		sql, err := files.ReadFile("sql/" + name)
+		must(err)
+		exec(db, string(sql))
+	}
+	exec(db, "PRAGMA user_version=4")
+	exec(db, "INSERT INTO users(username,display_name,password_hash,role) VALUES('tester','迁移测试员',?,'admin')", fixture["password_hash"])
+	exec(db, "INSERT INTO stations(callsign,name,created_at) VALUES('TEST1A','测试台',?)", ts())
+	exec(db, "INSERT INTO cards(station_id,peer_call,direction,card_date,qso_date,quantity,status,code,created_at,updated_at,request_key) VALUES(1,'TEST3B','in','2025-11-21','2025-11-21',2,'received','TEST3B-20251121-0001',?,?,?)", ts(), ts(), random(16))
+	exec(db, "INSERT INTO label_issues(peer_call,card_date,serial,revision,code,state) VALUES('TEST3B','2025-11-21',1,1,'TEST3B-20251121-0001','issued')")
+	exec(db, "INSERT INTO card_qsos(card_id,qso_date,mode) VALUES(1,'2025-11-21','CW')")
+	for _, name := range []string{"bailian", "smtp", "qrz_com"} {
+		save(db, name, fixture[name])
+	}
+	save(db, "site_url", "https://radio.example.invalid/desk/")
+}
+func TestMigration(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "php")
 	dst := filepath.Join(dir, "新库")
 	t.Setenv("QSL_ADMIN_DATA_DIR", src)
 	t.Setenv("QSL_ADMIN_QRZ_USER", "")
 	t.Setenv("QSL_ADMIN_QRZ_PASSWORD", "")
-	cmd := process.Command(php, "../tests/php-fixture.php", "isolated")
-	if out, e := cmd.CombinedOutput(); e != nil {
-		t.Fatal(e, string(out))
-	}
+	t.Setenv("QSL_ADMIN_SCAN_ENDPOINT", "")
+	t.Setenv("QSL_ADMIN_SCAN_MODEL", "")
+	legacyFixture(src)
 	db := filepath.Join(src, "manager.sqlite")
 	hash := sha256.Sum256(readRegular(db, 5<<20))
 	migrate(src, dst)

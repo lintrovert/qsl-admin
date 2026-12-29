@@ -4,9 +4,9 @@
 
 73Desk 面向代管一个或多个业余无线电台的 QSL 管理员。它把实物卡片、通联、标签和寄送记录归到具体台站，个人用户可以申请卡片、查进度和确认签收。
 
-当前为 **1.0.0-beta.1**，数据结构 v5。Go 1.27 和 Gin 提供 HTTP 服务，Vue 3、TypeScript、Vite 和 Naive UI 构建界面。发行程序已内嵌前端，运行时不需要 PHP、Node.js 或额外 Web 服务器。PHP 版已结束维护，原源码、老版测试和旧说明独立归档在 [legacy/php](legacy/php/README.md)。
+当前为 **1.0.0-beta.2**，数据结构 v5。Go 1.27 和 Gin 提供 HTTP 服务，Vue 3、TypeScript、Vite 和 Naive UI 构建界面。发行程序已内嵌前端，运行时不需要 PHP、Node.js 或额外 Web 服务器。PHP 版已结束维护，原源码、老版测试和旧说明独立归档在 [PHP 末版及完整历史](https://github.com/lintrovert/qsl-admin/tree/legacy/php)。
 
-[迁移与备份](docs/migration.md) · [部署与 HTTPS](docs/hosting.md) · [HOTA 更新](docs/hota.md) · [测试](docs/testing.md) · [开发待办](TODO.md)
+[下载 73Desk 1.0.0-beta.2](https://github.com/lintrovert/qsl-admin/releases/tag/v1.0.0-beta.2) · [迁移与备份](docs/migration.md) · [部署与 HTTPS](docs/hosting.md) · [HOTA 更新](docs/hota.md) · [测试](docs/testing.md) · [开发待办](TODO.md)
 
 ## 启动
 

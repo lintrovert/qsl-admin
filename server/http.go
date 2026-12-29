@@ -238,7 +238,18 @@ func (s *desk) routes() http.Handler {
 		g.Next()
 	})
 	r.GET("/api/health", func(g *gin.Context) {
-		g.JSON(200, M{"ok": true, "app": "73desk", "version": version, "edition": edition})
+		info := M{"ok": true, "app": "73desk", "version": version, "edition": edition}
+		if nonce := os.Getenv(startupEnv); nonce != "" && g.GetHeader(startupHeader) == nonce && os.Getenv("DESK_SUPERVISED") == "1" {
+			s.gate.RLock()
+			defer s.gate.RUnlock()
+			site := s.siteInfo()
+			if yes(site, "configured") && !yes(site, "active") {
+				g.Status(http.StatusServiceUnavailable)
+				return
+			}
+			info["identity"] = buildStamp
+		}
+		g.JSON(200, info)
 	})
 	s.databaseRoutes(r)
 	s.authRoutes(r)

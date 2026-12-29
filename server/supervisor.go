@@ -5,8 +5,9 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"io"
 	"net"
-
+	"net/http"
 	"os"
 	process "os/exec"
 	"path/filepath"
@@ -53,7 +54,11 @@ func (s *desk) prepareProgram(hash string, fresh bool) (file, v, notes string, v
 	must(process.CommandContext(ctx, file, "-check", "-data", s.dir).Run())
 	return file, str(meta, "version"), str(meta, "notes"), true
 }
-func healthOK(addr, v string) bool {
+
+const startupHeader = "X-73Desk-Startup"
+const startupEnv = "DESK_STARTUP_NONCE"
+
+func healthOK(addr, v, nonce string) bool {
 	host, port, e := net.SplitHostPort(addr)
 	if e != nil {
 		return false
@@ -61,26 +66,53 @@ func healthOK(addr, v string) bool {
 	if host == "" || host == "0.0.0.0" || host == "::" {
 		host = "127.0.0.1"
 	}
-	client := clientHTTP(900 * time.Millisecond)
-	url := "http://" + net.JoinHostPort(host, port) + "/api/health"
-	for n := 0; n < 2; n++ {
-		res, e := client.Get(url)
-		if e != nil {
+	client := clientHTTP(2 * time.Second)
+	client.Transport = &http.Transport{DisableKeepAlives: true}
+	base := "http://" + net.JoinHostPort(host, port)
+	for _, path := range []string{"/api/health", "/api/me", "/"} {
+		req, err := http.NewRequest(http.MethodGet, base+path, nil)
+		if err != nil {
 			return false
+		}
+		if path == "/api/health" {
+			req.Header.Set(startupHeader, nonce)
+		}
+		res, err := client.Do(req)
+		if err != nil {
+			return false
+		}
+		raw, err := io.ReadAll(io.LimitReader(res.Body, 512<<10))
+		res.Body.Close()
+		if err != nil || res.StatusCode != 200 {
+			return false
+		}
+		if path == "/" {
+			return bytes.Contains(raw, []byte(`id="app"`))
 		}
 		var m M
-		e = json.NewDecoder(res.Body).Decode(&m)
-		res.Body.Close()
-		if e != nil || res.StatusCode != 200 || m["app"] != "73desk" || m["edition"] != edition || m["version"] != v {
+		if json.Unmarshal(raw, &m) != nil {
 			return false
 		}
-		time.Sleep(140 * time.Millisecond)
+		if path == "/api/health" {
+			if !yes(m, "ok") || m["app"] != "73desk" || m["identity"] != string(stampFor(hostPlatform, v)) {
+				return false
+			}
+		} else {
+			m = fields(m["data"])
+			if yes(m, "demo") {
+				return false
+			}
+		}
+		if m["edition"] != edition || m["version"] != v {
+			return false
+		}
 	}
 	return true
 }
 func (s *desk) launch(file, addr, v string) (success bool, exit error) {
 	cmd := process.Command(file, "-data", s.dir, "-addr", addr)
-	cmd.Env = append(os.Environ(), "DESK_SUPERVISED=1")
+	nonce := random(24)
+	cmd.Env = append(os.Environ(), "DESK_SUPERVISED=1", startupEnv+"="+nonce)
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -89,20 +121,27 @@ func (s *desk) launch(file, addr, v string) (success bool, exit error) {
 	}
 	ended := make(chan error, 1)
 	go func() { ended <- cmd.Wait() }()
-	timer := time.NewTimer(24 * time.Second)
+	timer := time.NewTimer(115 * time.Second)
 	defer timer.Stop()
-	stable := false
+	successes := 0
+	ticker := time.NewTicker(180 * time.Millisecond)
+	defer ticker.Stop()
 	for {
 		select {
 		case err := <-ended:
-			return stable, err
+			return false, err
 		case <-timer.C:
 			_ = cmd.Process.Kill()
 			return false, <-ended
-		case <-time.After(280 * time.Millisecond):
-			if healthOK(addr, v) {
-				stable = true
+		case <-ticker.C:
+			if !healthOK(addr, v, nonce) {
+				successes = 0
+				continue
+			}
+			successes++
+			if successes >= 3 {
 				timer.Stop()
+				ticker.Stop()
 				return true, <-ended
 			}
 		}
