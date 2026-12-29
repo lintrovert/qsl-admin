@@ -83,7 +83,7 @@
 - 设置数据目录时使用 `-data` 或 `DESK_DATA_DIR`。不要将数据目录置于可静态下载的目录，也不要将证书、私钥和数据库加入源码或发行包。
 - `QSL_ADMIN_PORT`、`QSL_ADMIN_TRUSTED_PROXIES`、`QSL_ADMIN_QRZ_USER`、`QSL_ADMIN_QRZ_PASSWORD` 和 `QSL_ADMIN_SCAN_*` 的用法见[部署说明](docs/hosting.md)。使用后台保存的 API Key 与站点密钥需一起备份。
 - 系统更新只信任 NPCTeam 更新中心 `otahelp.npcteam.com` 下本程序的发行路径。站点必须显式配置 `QSL_ADMIN_HOTA_PUBLIC_KEY`。只接收 `POST /api/hota/push`，同一份签名 `latest.json` 用于拉取和推送。自动安装需要本地管理员单独授权。
-- 两个程序共用的发布管理后台仍为待开发项，详见[推送管理设计](docs/hota-management.md)和 [OpenAPI 3.1](docs/hota-management.openapi.json)。
+- 73Desk 与邮迹共用的 `hota-center` 0.1.0-beta.1 已完成独立后台和本机联调。中心可上传程序包、填写日志、确认发布及查询站点回执。本站不提供中心管理路由，也不会通过 GitHub Release 自动推送。生产接入需另行部署和核验公钥。见[管理与分发接口](docs/hota-management.md)、[OpenAPI 3.1](docs/hota-management.openapi.json)及 [TODO](TODO.md)。
 
 ## 从源码构建
 

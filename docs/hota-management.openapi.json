@@ -2,15 +2,15 @@
   "openapi": "3.1.0",
   "info": {
     "title": "73Desk 与邮迹 · HOTA v1",
-    "version": "1.0.0-draft.3",
-    "description": "NPCTeam 更新中心，唯一域名 otahelp.npcteam.com。GET 和推送描述程序使用的协议，后台管理操作仍为设计草案。73Desk 的 Go 版清单使用 schema 5，单个包包含 Windows 和 Linux 两套程序。"
+    "version": "1.0.0",
+    "description": "NPCTeam 更新中心，唯一域名 otahelp.npcteam.com。管理接口由独立 hota-center 0.1.0-beta.1 实现。分发 GET 与站点 POST 共用一份签名清单。73Desk 的 Go 版清单使用 schema 5，单个包包含 Windows 和 Linux 两套程序。"
   },
-  "servers": [{"url":"/api/hota-admin/v1","description":"规划中的管理后台，同源相对路径"}],
+  "servers": [{"url":"/api/hota-admin/v1","description":"独立更新中心的管理后台，同源相对路径"}],
   "security": [{"managementToken":[]}],
   "tags": [
-    {"name":"程序与站点","description":"规划中的授权目录与订阅管理"},
-    {"name":"版本与发布","description":"规划中的草稿、更新包、日志、预览和发布"},
-    {"name":"任务与审计","description":"规划中的结果、重试、取消和操作审计"},
+    {"name":"程序与站点","description":"独立更新中心的授权目录与订阅管理"},
+    {"name":"版本与发布","description":"独立更新中心的草稿、更新包、日志、预览和发布"},
+    {"name":"任务与审计","description":"独立更新中心的结果、重试、取消和操作审计"},
     {"name":"更新分发","description":"已有客户端协议。GET 由发布源提供，POST 由安装站点接收。"}
   ],
   "paths": {
@@ -19,7 +19,7 @@
         "tags": ["程序与站点"],
         "operationId": "listApps",
         "summary": "列出可访问的程序和更新源",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "read",
         "description": "仅在授权的程序和发行版范围内操作。",
         "responses": {
@@ -51,7 +51,7 @@
         "tags": ["程序与站点"],
         "operationId": "listTargets",
         "summary": "筛选订阅站点",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "read",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -79,7 +79,7 @@
         "tags": ["程序与站点"],
         "operationId": "createTarget",
         "summary": "登记已核准的站点，初始停用",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "targets",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/Key"}],
@@ -108,7 +108,7 @@
         "tags": ["程序与站点"],
         "operationId": "getTarget",
         "summary": "读取站点及其修订号",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "read",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/targetId"}],
@@ -131,7 +131,7 @@
         "tags": ["程序与站点"],
         "operationId": "changeTarget",
         "summary": "修改名称、通道或启停状态",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "targets",
         "description": "更新地址、程序、平台或发行版时应停用原登记并创建新站点。改通道须先确认站点已经选中该通道。",
         "parameters": [
@@ -164,7 +164,7 @@
         "tags": ["程序与站点"],
         "operationId": "removeTarget",
         "summary": "注销站点并保留审计记录",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "targets",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -193,7 +193,7 @@
         "tags": ["版本与发布"],
         "operationId": "listReleases",
         "summary": "按程序、域名、版本、平台、通道或状态查找发布记录",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "read",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -222,7 +222,7 @@
         "tags": ["版本与发布"],
         "operationId": "createRelease",
         "summary": "创建版本草稿",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "edit",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/Key"}],
@@ -251,7 +251,7 @@
         "tags": ["版本与发布"],
         "operationId": "getRelease",
         "summary": "读取版本、日志、包信息和修订号",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "read",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/releaseId"}],
@@ -274,7 +274,7 @@
         "tags": ["版本与发布"],
         "operationId": "editNotes",
         "summary": "填写或修改草稿更新日志",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "edit",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -307,7 +307,7 @@
         "tags": ["版本与发布"],
         "operationId": "discardDraft",
         "summary": "作废未发布的草稿",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "edit",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -336,7 +336,7 @@
         "tags": ["版本与发布"],
         "operationId": "uploadPackage",
         "summary": "上传或替换单个程序包并核对摘要",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "edit",
         "description": "只接收草稿对应发行工具生成的包。73Desk 最大 64 MiB，邮迹最大 64 MiB。按原始文件计算摘要，不信任上传文件名。",
         "parameters": [
@@ -380,7 +380,7 @@
         "tags": ["版本与发布"],
         "operationId": "previewRelease",
         "summary": "预览并冻结本次选择，不签名、不投递",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "publish",
         "description": "十分钟有效。绑定当前草稿、密钥引用、通道最新版本及站点修订。",
         "parameters": [
@@ -411,7 +411,7 @@
         "tags": ["版本与发布"],
         "operationId": "listPreviewTargets",
         "summary": "核对入选目标和排除原因",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "publish",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -437,7 +437,7 @@
         "tags": ["版本与发布"],
         "operationId": "publishRelease",
         "summary": "确认预览并一键发布推送",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "publish",
         "description": "锁定版本并核验预览。签名后先上传程序包，再更新清单，最后投递同一份清单。",
         "parameters": [
@@ -468,7 +468,7 @@
         "tags": ["任务与审计"],
         "operationId": "listJobs",
         "summary": "查询发布与重试任务",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "read",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -494,7 +494,7 @@
         "tags": ["任务与审计"],
         "operationId": "getJob",
         "summary": "读取任务进度和计数",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "read",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/jobId"}],
@@ -515,7 +515,7 @@
         "tags": ["任务与审计"],
         "operationId": "listDeliveries",
         "summary": "逐站点查看投递结果",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "read",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -542,7 +542,7 @@
         "tags": ["任务与审计"],
         "operationId": "retryDeliveries",
         "summary": "只重试允许重发的失败项",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "publish",
         "description": "创建子任务，复用原清单，不重新签名。已发布新版本、清单过期或目标停用时禁止重发。",
         "parameters": [{"$ref":"#/components/parameters/jobId"},{"$ref":"#/components/parameters/Key"}],
@@ -567,7 +567,7 @@
         "tags": ["任务与审计"],
         "operationId": "cancelJob",
         "summary": "停止任务中尚未执行的步骤",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "publish",
         "description": "停止尚未执行的工作。不能撤销已发布的清单、已投递的请求或站点上的安装。",
         "parameters": [{"$ref":"#/components/parameters/jobId"},{"$ref":"#/components/parameters/Key"}],
@@ -592,7 +592,7 @@
         "tags": ["任务与审计"],
         "operationId": "listAudit",
         "summary": "查看脱敏的操作审计",
-        "x-status": "planned",
+        "x-status": "implemented",
         "x-permission": "audit",
         "description": "仅在授权的程序和发行版范围内操作。",
         "parameters": [
@@ -740,7 +740,7 @@
   },
   "components": {
     "securitySchemes": {
-      "managementToken": {"type":"http","scheme":"bearer","description":"管理服务签发或认可的短期访问令牌。仅用于管理 API。"}
+      "managementToken": {"type":"http","scheme":"bearer","description":"本机操作员配置中带到期时间的管理令牌，服务端保存 SHA-256。仅用于管理 API。"}
     },
     "parameters": {
       "Key": {
