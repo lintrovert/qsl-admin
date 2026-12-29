@@ -1,0 +1,5302 @@
+{
+  "checked_at": "2026-12-03",
+  "sources": [
+    {
+      "name": "IARU · QSL Bureaus",
+      "url": "https://www.iaru.org/reference/qsl-bureau-2/"
+    },
+    {
+      "name": "ARRL · Incoming QSL Service",
+      "url": "https://www.arrl.org/incoming-qsl-service/"
+    },
+    {
+      "name": "ARRL · Outgoing QSL Service (2025-04-29), p. 4",
+      "url": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+    },
+    {
+      "name": "JARL · International QSL Bureau",
+      "url": "https://www.jarl.org/English/0-2b.htm"
+    },
+    {
+      "name": "JARL · QSL 転送サービス",
+      "url": "https://www.jarl.org/Japanese/5_Nyukai/qsl_buro.htm"
+    }
+  ],
+  "bureaus": [
+    {
+      "id": "3A",
+      "name": "Association des Radio-Amateurs de Monaco",
+      "entity": "Monaco",
+      "recipient": "Association des Radio-Amateurs de Monaco",
+      "address": "Box 2\nMC-98001 Monaco Cedex\nMONACO",
+      "prefixes": [
+        "3A"
+      ],
+      "patterns": [
+        "^3A[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "摩纳哥",
+      "contact": ""
+    },
+    {
+      "id": "3B",
+      "name": "Mauritius QSL Bureau",
+      "entity": "Mauritius",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "3B"
+      ],
+      "patterns": [
+        "^3B[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "毛里求斯",
+      "contact": ""
+    },
+    {
+      "id": "3C",
+      "name": "Equatorial Guinea QSL Service",
+      "entity": "Equatorial Guinea",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "3C"
+      ],
+      "patterns": [
+        "^(?!3C0)3C[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "赤道几内亚",
+      "contact": ""
+    },
+    {
+      "id": "3C0",
+      "name": "Annobón Island (Pagalu) QSL Service",
+      "entity": "Annobón Island (Pagalu)",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "3C0"
+      ],
+      "patterns": [
+        "^3C0[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "安诺本岛",
+      "contact": ""
+    },
+    {
+      "id": "3D2",
+      "name": "Fiji Association of Radio Amateurs",
+      "entity": "Fiji",
+      "recipient": "Fiji Association of Radio Amateurs",
+      "address": "P.O. Box 10842, Laucala Beach Estate, Via Suva, Fiji",
+      "prefixes": [
+        "3D2"
+      ],
+      "patterns": [
+        "^3D2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "斐济",
+      "contact": ""
+    },
+    {
+      "id": "3DA",
+      "name": "Eswatini QSL Bureau",
+      "entity": "Eswatini",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "3DA"
+      ],
+      "patterns": [
+        "^3DA[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "斯威士兰",
+      "contact": ""
+    },
+    {
+      "id": "3V",
+      "name": "Scouts Tunisiens — Amateur Radio Club Station",
+      "entity": "Tunisia",
+      "recipient": "Scouts Tunisiens — Amateur Radio Club Station",
+      "address": "PO Box 339\nTunis El-Mahrajene 1082\nTUNISIA",
+      "prefixes": [
+        "3V",
+        "TS"
+      ],
+      "patterns": [
+        "^3V[0-9][A-Z0-9]*[A-Z]$",
+        "^TS[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "突尼斯",
+      "contact": ""
+    },
+    {
+      "id": "3W",
+      "name": "Vietnam QSL Service",
+      "entity": "Vietnam",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "3W"
+      ],
+      "patterns": [
+        "^3W[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "越南",
+      "contact": ""
+    },
+    {
+      "id": "3X",
+      "name": "Guinea QSL Service",
+      "entity": "Guinea",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "3X"
+      ],
+      "patterns": [
+        "^3X[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "几内亚",
+      "contact": ""
+    },
+    {
+      "id": "4J",
+      "name": "Azerbaijan QSL Bureau",
+      "entity": "Azerbaijan",
+      "recipient": "Rashad Iskandarli",
+      "address": "P.O. Box 600321\n60333 Frankfurt am Main\nGERMANY",
+      "prefixes": [
+        "4J",
+        "4K"
+      ],
+      "patterns": [
+        "^4J[0-9][A-Z0-9]*[A-Z]$",
+        "^4K[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "verify",
+      "notes": "有指定 QSL Manager 的 4J/4K 呼号应寄给该经理。 IARU 列有地址，但 ARRL 的 2025 无局表与此不一致。交寄前请向目的局核实。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿塞拜疆",
+      "contact": "Rashad Iskandarli"
+    },
+    {
+      "id": "4L",
+      "name": "National Association Radioamateurs of Georgia [NARG]",
+      "entity": "Georgia",
+      "recipient": "National Association Radioamateurs of Georgia [NARG]",
+      "address": "c/o Irakli Kordzakhia\nBox 12 (SADGURI)\n0102 Tbilisi\nGEORGIA",
+      "prefixes": [
+        "4L"
+      ],
+      "patterns": [
+        "^4L[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "verify",
+      "notes": "IARU 列有地址，但 ARRL 的 2025 无局表与此不一致。交寄前请向目的局核实。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "格鲁吉亚",
+      "contact": "Irakli Kordzakhia"
+    },
+    {
+      "id": "4P",
+      "name": "Radio Society of Sri Lanka · RSSL Incoming QSL Bureau",
+      "entity": "Sri Lanka",
+      "recipient": "RSSL",
+      "address": "Box 907, Colombo\nSRI LANKA",
+      "prefixes": [
+        "4P-4S"
+      ],
+      "patterns": [
+        "^4[P-S][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "斯里兰卡协会公布的入卡地址及负责人已核对。",
+      "source": "https://rssl.lk/qsl-bureau/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/",
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "斯里兰卡",
+      "contact": "Uthpala, 4S7UV"
+    },
+    {
+      "id": "4U1ITU",
+      "name": "International Amateur Radio Club",
+      "entity": "International Amateur Radio Club, Geneva",
+      "recipient": "International Amateur Radio Club",
+      "address": "Box 6\nCH-1211 Geneva 20\nSWITZERLAND",
+      "prefixes": [
+        "4U1ITU"
+      ],
+      "patterns": [
+        "^4U1ITU$"
+      ],
+      "status": "active",
+      "notes": "这个投递点仅接受该完整呼号。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "日内瓦国际电联俱乐部",
+      "contact": ""
+    },
+    {
+      "id": "4W",
+      "name": "Timor-Leste QSL Service",
+      "entity": "Timor-Leste",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "4W"
+      ],
+      "patterns": [
+        "^4W[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "东帝汶",
+      "contact": ""
+    },
+    {
+      "id": "4X",
+      "name": "IARC QSL Bureau",
+      "entity": "Israel",
+      "recipient": "IARC QSL Bureau",
+      "address": "Box 17600, Tel Aviv 61176\nISRAEL",
+      "prefixes": [
+        "4X",
+        "4Z"
+      ],
+      "patterns": [
+        "^4X[0-9][A-Z0-9]*[A-Z]$",
+        "^4Z[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "以色列",
+      "contact": ""
+    },
+    {
+      "id": "5A",
+      "name": "Libya QSL Service",
+      "entity": "Libya",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "5A"
+      ],
+      "patterns": [
+        "^5A[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "利比亚",
+      "contact": ""
+    },
+    {
+      "id": "5B",
+      "name": "Cyprus Amateur Radio Society",
+      "entity": "Cyprus",
+      "recipient": "Cyprus Amateur Radio Society",
+      "address": "P.O. Box 25017\n1306 Nicosia\nCYPRUS",
+      "prefixes": [
+        "5B"
+      ],
+      "patterns": [
+        "^5B[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "塞浦路斯",
+      "contact": ""
+    },
+    {
+      "id": "5H",
+      "name": "Tanzania Amateur Radio Club",
+      "entity": "Tanzania",
+      "recipient": "Tanzania Amateur Radio Club",
+      "address": "Box 21497, Dar-es-Salaam\nTANZANIA",
+      "prefixes": [
+        "5H"
+      ],
+      "patterns": [
+        "^5H[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "坦桑尼亚",
+      "contact": ""
+    },
+    {
+      "id": "5N",
+      "name": "Nigeria Amateur Radio Society",
+      "entity": "Nigeria",
+      "recipient": "Nigeria Amateur Radio Society",
+      "address": "PO Box 2873\nIlorin, Kwara State\nNIGERIA",
+      "prefixes": [
+        "5N-5O"
+      ],
+      "patterns": [
+        "^5[N-O][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "尼日利亚",
+      "contact": ""
+    },
+    {
+      "id": "5R",
+      "name": "Madagascar QSL Service",
+      "entity": "Madagascar",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "5R"
+      ],
+      "patterns": [
+        "^5R[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "马达加斯加",
+      "contact": ""
+    },
+    {
+      "id": "5T",
+      "name": "Mauritania QSL Service",
+      "entity": "Mauritania",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "5T"
+      ],
+      "patterns": [
+        "^5T[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "毛里塔尼亚",
+      "contact": ""
+    },
+    {
+      "id": "5U",
+      "name": "Niger QSL Service",
+      "entity": "Niger",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "5U"
+      ],
+      "patterns": [
+        "^5U[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "尼日尔",
+      "contact": ""
+    },
+    {
+      "id": "5V",
+      "name": "Togo QSL Service",
+      "entity": "Togo",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "5V"
+      ],
+      "patterns": [
+        "^5V[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "多哥",
+      "contact": ""
+    },
+    {
+      "id": "5W",
+      "name": "Western Samoa Amateur Radio Club",
+      "entity": "Samoa",
+      "recipient": "Western Samoa Amateur Radio Club",
+      "address": "Box 2015, Apia\nSAMOA",
+      "prefixes": [
+        "5W"
+      ],
+      "patterns": [
+        "^5W[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "萨摩亚",
+      "contact": ""
+    },
+    {
+      "id": "5X",
+      "name": "Uganda Amateur Radio Society",
+      "entity": "Uganda",
+      "recipient": "Uganda Amateur Radio Society",
+      "address": "Box 22761\nKampala\nUGANDA",
+      "prefixes": [
+        "5X"
+      ],
+      "patterns": [
+        "^5X[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "乌干达",
+      "contact": ""
+    },
+    {
+      "id": "5Y",
+      "name": "Amateur Radio Society of Kenya",
+      "entity": "Kenya",
+      "recipient": "Amateur Radio Society of Kenya",
+      "address": "Box 45681, Nairobi 00100\nKENYA",
+      "prefixes": [
+        "5Y-5Z"
+      ],
+      "patterns": [
+        "^5[Y-Z][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "肯尼亚",
+      "contact": ""
+    },
+    {
+      "id": "6V",
+      "name": "Association des Radio-Amateurs du Senegal",
+      "entity": "Senegal",
+      "recipient": "Association des Radio-Amateurs du Senegal",
+      "address": "Box 971, Dakar\nSENEGAL",
+      "prefixes": [
+        "6V-6W"
+      ],
+      "patterns": [
+        "^6[V-W][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "塞内加尔",
+      "contact": ""
+    },
+    {
+      "id": "6Y",
+      "name": "Jamaica Amateur Radio Association",
+      "entity": "Jamaica",
+      "recipient": "Jamaica Amateur Radio Association",
+      "address": "P.O. Box 214\nKingston 20\nJAMAICA",
+      "prefixes": [
+        "6Y"
+      ],
+      "patterns": [
+        "^6Y[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "牙买加",
+      "contact": ""
+    },
+    {
+      "id": "7O",
+      "name": "Yemen QSL Service",
+      "entity": "Yemen",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "7O"
+      ],
+      "patterns": [
+        "^7O[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "也门",
+      "contact": ""
+    },
+    {
+      "id": "7P",
+      "name": "Lesotho QSL Bureau",
+      "entity": "Lesotho",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "7P"
+      ],
+      "patterns": [
+        "^7P[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "莱索托",
+      "contact": ""
+    },
+    {
+      "id": "7Q",
+      "name": "Malawi QSL Service",
+      "entity": "Malawi",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "7Q"
+      ],
+      "patterns": [
+        "^7Q[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "马拉维",
+      "contact": ""
+    },
+    {
+      "id": "7T",
+      "name": "Amateurs Radio Algeriens",
+      "entity": "Algeria",
+      "recipient": "Amateurs Radio Algeriens",
+      "address": "Box 1, Alger Gare\nALGERIA",
+      "prefixes": [
+        "7T-7Y"
+      ],
+      "patterns": [
+        "^7[T-Y][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿尔及利亚",
+      "contact": ""
+    },
+    {
+      "id": "8P",
+      "name": "Amateur Radio Society of Barbados",
+      "entity": "Barbados",
+      "recipient": "Amateur Radio Society of Barbados",
+      "address": "Box 814E, Bridgetown\nBARBADOS",
+      "prefixes": [
+        "8P"
+      ],
+      "patterns": [
+        "^8P[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴巴多斯",
+      "contact": ""
+    },
+    {
+      "id": "8Q",
+      "name": "Maldives QSL Service",
+      "entity": "Maldives",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "8Q"
+      ],
+      "patterns": [
+        "^8Q[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "马尔代夫",
+      "contact": ""
+    },
+    {
+      "id": "8R",
+      "name": "Guyana Amateur Radio Association",
+      "entity": "Guyana",
+      "recipient": "Guyana Amateur Radio Association",
+      "address": "Box 101122, Georgetown\nGUYANA",
+      "prefixes": [
+        "8R"
+      ],
+      "patterns": [
+        "^8R[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "圭亚那",
+      "contact": ""
+    },
+    {
+      "id": "9A",
+      "name": "Hrvatski Radioamaterski Savez",
+      "entity": "Croatia",
+      "recipient": "Hrvatski Radioamaterski Savez",
+      "address": "Dalmatinska 12, HR-10000 Zagreb\nCROATIA",
+      "prefixes": [
+        "9A"
+      ],
+      "patterns": [
+        "^9A[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "克罗地亚",
+      "contact": ""
+    },
+    {
+      "id": "9G",
+      "name": "Ghana Amateur Radio Society",
+      "entity": "Ghana",
+      "recipient": "Ghana Amateur Radio Society",
+      "address": "Box 3936, Accra\nGHANA",
+      "prefixes": [
+        "9G"
+      ],
+      "patterns": [
+        "^9G[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "加纳",
+      "contact": ""
+    },
+    {
+      "id": "9H",
+      "name": "Malta Amateur Radio League",
+      "entity": "Malta",
+      "recipient": "Malta Amateur Radio League",
+      "address": "Mdina Road\nAttard ATD9036\nMALTA",
+      "prefixes": [
+        "9H"
+      ],
+      "patterns": [
+        "^9H[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "马耳他",
+      "contact": ""
+    },
+    {
+      "id": "9I",
+      "name": "Radio Society of Zambia",
+      "entity": "Zambia",
+      "recipient": "Radio Society of Zambia",
+      "address": "Box 20332, Kitwe\nZAMBIA",
+      "prefixes": [
+        "9I-9J"
+      ],
+      "patterns": [
+        "^9[I-J][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "赞比亚",
+      "contact": ""
+    },
+    {
+      "id": "9K",
+      "name": "Kuwait Amateur Radio Society",
+      "entity": "Kuwait",
+      "recipient": "Kuwait Amateur Radio Society",
+      "address": "Box 5240, Safat 13053\nKUWAIT",
+      "prefixes": [
+        "9K"
+      ],
+      "patterns": [
+        "^9K[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "科威特",
+      "contact": ""
+    },
+    {
+      "id": "9L",
+      "name": "Sierra Leone QSL Bureau",
+      "entity": "Sierra Leone",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "9L"
+      ],
+      "patterns": [
+        "^9L[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "塞拉利昂",
+      "contact": ""
+    },
+    {
+      "id": "9M",
+      "name": "Malaysian Amateur Radio Transmitters’ Society",
+      "entity": "Malaysia",
+      "recipient": "Malaysian Amateur Radio Transmitters’ Society",
+      "address": "GPO Box 10777\n50724 Kuala Lumpur\nMALAYSIA",
+      "prefixes": [
+        "9M",
+        "9W"
+      ],
+      "patterns": [
+        "^9M[0-9][A-Z0-9]*[A-Z]$",
+        "^9W[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "马来西亚",
+      "contact": ""
+    },
+    {
+      "id": "9N",
+      "name": "Nepal QSL Service",
+      "entity": "Nepal",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "9N"
+      ],
+      "patterns": [
+        "^9N[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "尼泊尔",
+      "contact": ""
+    },
+    {
+      "id": "9O",
+      "name": "Association des Radio Amateurs du Congo",
+      "entity": "Democratic Republic of Congo",
+      "recipient": "Association des Radio Amateurs du Congo",
+      "address": "PO Box 2049\nKinshasa 1\nDEMOCRATIC REPUBLIC OF CONGO",
+      "prefixes": [
+        "9O-9T"
+      ],
+      "patterns": [
+        "^9[O-T][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "刚果（金）",
+      "contact": ""
+    },
+    {
+      "id": "9U",
+      "name": "Burundi QSL Service",
+      "entity": "Burundi",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "9U"
+      ],
+      "patterns": [
+        "^9U[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "布隆迪",
+      "contact": ""
+    },
+    {
+      "id": "9V",
+      "name": "Singapore QSL Bureau",
+      "entity": "Singapore",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "9V"
+      ],
+      "patterns": [
+        "^9V[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "新加坡",
+      "contact": ""
+    },
+    {
+      "id": "9X",
+      "name": "Rwanda QSL Service",
+      "entity": "Rwanda",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "9X"
+      ],
+      "patterns": [
+        "^9X[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "卢旺达",
+      "contact": ""
+    },
+    {
+      "id": "9Y",
+      "name": "Trinidad and Tobago Amateur Radio Society",
+      "entity": "Trinidad and Tobago",
+      "recipient": "Trinidad and Tobago Amateur Radio Society",
+      "address": "Box 1167, Port of Spain\nTRINIDAD AND TOBAGO",
+      "prefixes": [
+        "9Y-9Z"
+      ],
+      "patterns": [
+        "^9[Y-Z][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "特立尼达和多巴哥",
+      "contact": ""
+    },
+    {
+      "id": "A2",
+      "name": "Botswana Amateur Radio Society",
+      "entity": "Botswana",
+      "recipient": "Botswana Amateur Radio Society",
+      "address": "",
+      "prefixes": [
+        "A2",
+        "8O"
+      ],
+      "patterns": [
+        "^A2[A-Z0-9]*[A-Z]$",
+        "^8O[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 标示暂停来卡。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "博茨瓦纳",
+      "contact": ""
+    },
+    {
+      "id": "A3",
+      "name": "Tonga QSL Bureau",
+      "entity": "Tonga",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "A3"
+      ],
+      "patterns": [
+        "^A3[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "汤加",
+      "contact": ""
+    },
+    {
+      "id": "A4",
+      "name": "Royal Omani Amateur Radio Society",
+      "entity": "Oman",
+      "recipient": "Royal Omani Amateur Radio Society",
+      "address": "Box 981, Muscat 113\nOMAN",
+      "prefixes": [
+        "A4"
+      ],
+      "patterns": [
+        "^A4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿曼",
+      "contact": ""
+    },
+    {
+      "id": "A5",
+      "name": "Bhutan QSL Service",
+      "entity": "Bhutan",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "A5"
+      ],
+      "patterns": [
+        "^A5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "不丹",
+      "contact": ""
+    },
+    {
+      "id": "A6",
+      "name": "United Arab Emirates QSL Service",
+      "entity": "United Arab Emirates",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "A6"
+      ],
+      "patterns": [
+        "^A6[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿拉伯联合酋长国",
+      "contact": ""
+    },
+    {
+      "id": "A7",
+      "name": "Qatar Amateur Radio Society",
+      "entity": "Qatar",
+      "recipient": "Qatar Amateur Radio Society",
+      "address": "Box 22122\nDoha\nQATAR",
+      "prefixes": [
+        "A7"
+      ],
+      "patterns": [
+        "^A7[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "卡塔尔",
+      "contact": ""
+    },
+    {
+      "id": "A9",
+      "name": "Bahrain QSL Bureau",
+      "entity": "Bahrain",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "A9"
+      ],
+      "patterns": [
+        "^A9[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴林",
+      "contact": ""
+    },
+    {
+      "id": "AP",
+      "name": "Pakistan Amateur Radio Society",
+      "entity": "Pakistan",
+      "recipient": "Pakistan Amateur Radio Society",
+      "address": "Box 1450 Islamabad 44000\nPAKISTAN",
+      "prefixes": [
+        "AP-AS"
+      ],
+      "patterns": [
+        "^A[P-S][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴基斯坦",
+      "contact": ""
+    },
+    {
+      "id": "ARI",
+      "name": "Associazione Radioamatori Italiani",
+      "entity": "Italy",
+      "recipient": "Associazione Radioamatori Italiani",
+      "address": "Via Scarlatti 30\n20124 Milano MI\nITALY",
+      "prefixes": [
+        "I"
+      ],
+      "patterns": [
+        "^I[A-Z]?[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "意大利",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W0",
+      "name": "ARRL W0 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "W0 QSL Bureau",
+      "address": "PO Box 907, Florissant, MO 63032\nUNITED STATES",
+      "prefixes": [
+        "W0",
+        "K0",
+        "N0",
+        "AA–AL / 0",
+        "K、N、W 双字母前缀 / 0"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])0[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 0 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W1",
+      "name": "ARRL W1 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "W1 QSL Bureau · YCCC",
+      "address": "PO Box 73, Marlborough, MA 01752-0073\nUNITED STATES",
+      "prefixes": [
+        "W1",
+        "K1",
+        "N1",
+        "AA–AL / 1",
+        "K、N、W 双字母前缀 / 1"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])1[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 1 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W2",
+      "name": "ARRL W2 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "ARRL 2nd District QSL Bureau · NJDXA",
+      "address": "P.O. Box 18, Morris Plains, NJ 07950\nUNITED STATES",
+      "prefixes": [
+        "W2",
+        "K2",
+        "N2",
+        "AA–AL / 2",
+        "K、N、W 双字母前缀 / 2"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])2[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 2 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W3",
+      "name": "ARRL W3 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "W3 Incoming QSL Bureau",
+      "address": "PO Box 190, Glenelg, MD 21737-0190\nUNITED STATES",
+      "prefixes": [
+        "W3",
+        "K3",
+        "N3",
+        "AA–AL / 3",
+        "K、N、W 双字母前缀 / 3"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])3[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 3 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W4",
+      "name": "ARRL W4 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "Sterling Park Amateur Radio Club",
+      "address": "P.O. Box 29, Sterling, VA 20167\nUNITED STATES",
+      "prefixes": [
+        "W4",
+        "K4",
+        "N4",
+        "AA–AL / 4",
+        "K、N、W 双字母前缀 / 4"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])4[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 4 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W5",
+      "name": "ARRL W5 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "W5 Incoming Bureau",
+      "address": "P.O. Box 1496, Henderson, TX 75653\nUNITED STATES",
+      "prefixes": [
+        "W5",
+        "K5",
+        "N5",
+        "AA–AL / 5",
+        "K、N、W 双字母前缀 / 5"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])5[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 5 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W6",
+      "name": "ARRL W6 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "6th District Incoming QSL Bureau",
+      "address": "P.O. Box 7488, Stockton, CA 95267-0488\nUNITED STATES",
+      "prefixes": [
+        "W6",
+        "K6",
+        "N6",
+        "AA–AL / 6",
+        "K、N、W 双字母前缀 / 6"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])6[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 6 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W7",
+      "name": "ARRL W7 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "Willamette Valley DX Club Inc. – 7th District QSL Bureau",
+      "address": "P.O. Box 1288\nBattle Ground, WA 98604-1288\nUNITED STATES",
+      "prefixes": [
+        "W7",
+        "K7",
+        "N7",
+        "AA–AL / 7",
+        "K、N、W 双字母前缀 / 7"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])7[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 7 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W8",
+      "name": "ARRL W8 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "8th Area QSL Bureau",
+      "address": "PO Box 307, West Chester, OH 45071-0307\nUNITED STATES",
+      "prefixes": [
+        "W8",
+        "K8",
+        "N8",
+        "AA–AL / 8",
+        "K、N、W 双字母前缀 / 8"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])8[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 8 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "ARRL-W9",
+      "name": "ARRL W9 Incoming QSL Bureau",
+      "entity": "United States",
+      "recipient": "Northern Illinois DX Association",
+      "address": "PO Box 125, Naperville, IL 60566\nUNITED STATES",
+      "prefixes": [
+        "W9",
+        "K9",
+        "N9",
+        "AA–AL / 9",
+        "K、N、W 双字母前缀 / 9"
+      ],
+      "patterns": [
+        "^(?![AKNW][HLP])(?!KG4[A-Z]{2}$)(?:[KNW][A-Z]?|A[A-L])9[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "美国第 9 呼号区来卡。按收卡台呼号中的数字分局。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国",
+      "contact": ""
+    },
+    {
+      "id": "C2",
+      "name": "Nauru QSL Bureau",
+      "entity": "Nauru",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "C2"
+      ],
+      "patterns": [
+        "^C2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "瑙鲁",
+      "contact": ""
+    },
+    {
+      "id": "C3",
+      "name": "URE — QSL Service",
+      "entity": "Andorra",
+      "recipient": "URE — QSL Service",
+      "address": "Avda. Monte Igueldo 102, 28053 Madrid, Spain",
+      "prefixes": [
+        "C3"
+      ],
+      "patterns": [
+        "^C3[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "安道尔转交西班牙 URE QSL Service。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "安道尔",
+      "contact": ""
+    },
+    {
+      "id": "C5",
+      "name": "Gambia QSL Bureau",
+      "entity": "Gambia",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "C5"
+      ],
+      "patterns": [
+        "^C5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "冈比亚",
+      "contact": ""
+    },
+    {
+      "id": "C6",
+      "name": "Bahamas QSL Bureau",
+      "entity": "Bahamas",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "C6"
+      ],
+      "patterns": [
+        "^C6[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴哈马",
+      "contact": ""
+    },
+    {
+      "id": "C8",
+      "name": "Liga dos Radio Emissores de Moçambique",
+      "entity": "Mozambique",
+      "recipient": "Liga dos Radio Emissores de Moçambique",
+      "address": "Box 25, Maputo\nMOZAMBIQUE",
+      "prefixes": [
+        "C8-C9"
+      ],
+      "patterns": [
+        "^C[8-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "莫桑比克",
+      "contact": ""
+    },
+    {
+      "id": "CA",
+      "name": "Radio Club de Chile",
+      "entity": "Chile",
+      "recipient": "Radio Club de Chile",
+      "address": "Casilla 13630, Sucursal Plaza de Armas, Santiago\nCHILE",
+      "prefixes": [
+        "CA-CE",
+        "XQ-XR"
+      ],
+      "patterns": [
+        "^C[A-E][0-9][A-Z0-9]*[A-Z]$",
+        "^X[Q-R][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "智利",
+      "contact": ""
+    },
+    {
+      "id": "CM",
+      "name": "Federación de Radioaficionados de Cuba",
+      "entity": "Cuba",
+      "recipient": "Federación de Radioaficionados de Cuba",
+      "address": "P.O. Box 6060, Habana 10600\nCUBA",
+      "prefixes": [
+        "CM",
+        "CO",
+        "T4"
+      ],
+      "patterns": [
+        "^CM[0-9][A-Z0-9]*[A-Z]$",
+        "^CO[0-9][A-Z0-9]*[A-Z]$",
+        "^T4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "古巴",
+      "contact": ""
+    },
+    {
+      "id": "CN",
+      "name": "Morocco QSL Bureau",
+      "entity": "Morocco",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "CN"
+      ],
+      "patterns": [
+        "^CN[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "摩洛哥",
+      "contact": ""
+    },
+    {
+      "id": "CP",
+      "name": "Radio Club Boliviano",
+      "entity": "Bolivia",
+      "recipient": "Radio Club Boliviano",
+      "address": "Box 2111, La Paz\nBOLIVIA",
+      "prefixes": [
+        "CP"
+      ],
+      "patterns": [
+        "^CP[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "玻利维亚",
+      "contact": ""
+    },
+    {
+      "id": "CQ",
+      "name": "Rep Rede dos Emissores Portugueses",
+      "entity": "Portugal",
+      "recipient": "Rep Rede dos Emissores Portugueses",
+      "address": "Avenida Yasser Arafat nº 4 A, 2700-375 Amadora\nPORTUGAL",
+      "prefixes": [
+        "CQ-CU"
+      ],
+      "patterns": [
+        "^C[Q-U][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "葡萄牙",
+      "contact": ""
+    },
+    {
+      "id": "CRAC",
+      "name": "Chinese Radio Amateurs Club",
+      "entity": "China",
+      "recipient": "Chinese Radio Amateurs Club",
+      "address": "P.O. Box 100029-73\nBeijing 100029\nP.R. CHINA",
+      "prefixes": [
+        "BA-BL",
+        "BR-BT",
+        "BY",
+        "BZ"
+      ],
+      "patterns": [
+        "^B[A-L][0-9][A-Z0-9]*[A-Z]$",
+        "^B[R-T][0-9][A-Z0-9]*[A-Z]$",
+        "^BY[0-9][A-Z0-9]*[A-Z]$",
+        "^BZ[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": true,
+      "entity_zh": "中国内地",
+      "contact": ""
+    },
+    {
+      "id": "CTARL",
+      "name": "Chinese Taipei Amateur Radio League",
+      "entity": "Taiwan",
+      "recipient": "Chinese Taipei Amateur Radio League",
+      "address": "Box 73, Taipei 100\nTAIWAN",
+      "prefixes": [
+        "BM-BQ",
+        "BU-BX"
+      ],
+      "patterns": [
+        "^B[M-Q][0-9][A-Z0-9]*[A-Z]$",
+        "^B[U-X][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "台湾",
+      "contact": ""
+    },
+    {
+      "id": "CV",
+      "name": "Radio Club Uruguayo",
+      "entity": "Uruguay",
+      "recipient": "Radio Club Uruguayo",
+      "address": "Box 37, Montevideo 11000\nURUGUAY",
+      "prefixes": [
+        "CV-CX"
+      ],
+      "patterns": [
+        "^C[V-X][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "乌拉圭",
+      "contact": ""
+    },
+    {
+      "id": "D2",
+      "name": "Angola QSL Service",
+      "entity": "Angola",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "D2"
+      ],
+      "patterns": [
+        "^D2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "安哥拉",
+      "contact": ""
+    },
+    {
+      "id": "D4",
+      "name": "Cape Verde QSL Bureau",
+      "entity": "Cape Verde",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "D4"
+      ],
+      "patterns": [
+        "^D4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "佛得角",
+      "contact": ""
+    },
+    {
+      "id": "DARC",
+      "name": "DARC QSL Bureau",
+      "entity": "Germany",
+      "recipient": "DARC QSL Bureau",
+      "address": "Lindenallee 4, D-34225 Baunatal\nGERMANY",
+      "prefixes": [
+        "DA-DR"
+      ],
+      "patterns": [
+        "^D[A-R][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+        "https://www.darc.de/geschaeftsstelle/willkommen/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "德国",
+      "contact": ""
+    },
+    {
+      "id": "DQB",
+      "name": "Dutch QSL Bureau",
+      "entity": "Netherlands",
+      "recipient": "Dutch QSL Bureau",
+      "address": "Box 330, NL-6800 AH Arnhem\nNETHERLANDS",
+      "prefixes": [
+        "PA-PI"
+      ],
+      "patterns": [
+        "^P[A-I][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "荷兰",
+      "contact": ""
+    },
+    {
+      "id": "DU",
+      "name": "PARA",
+      "entity": "Philippines",
+      "recipient": "PARA",
+      "address": "PO BOX 1932\nQuezon City Post Office\nNIA Road, Diliman\n1100 Quezon City\nPHILIPPINES",
+      "prefixes": [
+        "DU-DZ",
+        "4D-4I"
+      ],
+      "patterns": [
+        "^D[U-Z][0-9][A-Z0-9]*[A-Z]$",
+        "^4[D-I][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "菲律宾",
+      "contact": ""
+    },
+    {
+      "id": "E3",
+      "name": "Eritrea QSL Service",
+      "entity": "Eritrea",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "E3"
+      ],
+      "patterns": [
+        "^E3[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "厄立特里亚",
+      "contact": ""
+    },
+    {
+      "id": "E4",
+      "name": "Palestine QSL Service",
+      "entity": "Palestine",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "E4"
+      ],
+      "patterns": [
+        "^E4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴勒斯坦",
+      "contact": ""
+    },
+    {
+      "id": "E5",
+      "name": "Cook Islands QSL Service",
+      "entity": "Cook Islands",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "E5"
+      ],
+      "patterns": [
+        "^E5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "库克群岛",
+      "contact": ""
+    },
+    {
+      "id": "E7",
+      "name": "E7 QSL BUREAU",
+      "entity": "Bosnia and Herzegovina",
+      "recipient": "E7 QSL BUREAU",
+      "address": "P.O. BOX 61, BA — 71001 Sarajevo\nBOSNIA AND HERZEGOVINA",
+      "prefixes": [
+        "E7"
+      ],
+      "patterns": [
+        "^E7[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "波斯尼亚和黑塞哥维那",
+      "contact": ""
+    },
+    {
+      "id": "EI",
+      "name": "Irish Radio Transmitters Society",
+      "entity": "Ireland",
+      "recipient": "Irish Radio Transmitters Society",
+      "address": "Box 462, Dublin 9\nIRELAND",
+      "prefixes": [
+        "EI-EJ"
+      ],
+      "patterns": [
+        "^E[I-J][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "爱尔兰",
+      "contact": ""
+    },
+    {
+      "id": "EK",
+      "name": "EK QSL Bureau",
+      "entity": "Armenia",
+      "recipient": "EK QSL Bureau",
+      "address": "Box 22\nYerevan 375002\nARMENIA",
+      "prefixes": [
+        "EK"
+      ],
+      "patterns": [
+        "^EK[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "亚美尼亚",
+      "contact": ""
+    },
+    {
+      "id": "EL",
+      "name": "Liberia Radio Amateur Association",
+      "entity": "Liberia",
+      "recipient": "Liberia Radio Amateur Association",
+      "address": "Box 10-1477, 1000 Monrovia 10\nLIBERIA",
+      "prefixes": [
+        "EL",
+        "5L-5M"
+      ],
+      "patterns": [
+        "^EL[0-9][A-Z0-9]*[A-Z]$",
+        "^5[L-M][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "利比里亚",
+      "contact": ""
+    },
+    {
+      "id": "EP",
+      "name": "c/o Directorate General of Telecommunications",
+      "entity": "Iran",
+      "recipient": "c/o Directorate General of Telecommunications",
+      "address": "Box 11365-931, Tehran 16314\nIRAN",
+      "prefixes": [
+        "EP-EQ",
+        "9B-9D"
+      ],
+      "patterns": [
+        "^E[P-Q][0-9][A-Z0-9]*[A-Z]$",
+        "^9[B-D][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "伊朗",
+      "contact": ""
+    },
+    {
+      "id": "ER",
+      "name": "Moldova QSL Bureau",
+      "entity": "Moldova",
+      "recipient": "Petru Stupin",
+      "address": "Columna 171 ap. 18\nMD-2004 Chisinau\nMOLDOVA",
+      "prefixes": [
+        "ER"
+      ],
+      "patterns": [
+        "^ER[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "摩尔多瓦",
+      "contact": "Petru Stupin"
+    },
+    {
+      "id": "ES",
+      "name": "ERAU — ES QSL Bureau",
+      "entity": "Estonia",
+      "recipient": "ERAU — ES QSL Bureau",
+      "address": "Aive Ojamets, ES2YW, Sugise 4-9, Arukula 75201, Harjumaa, Estonia",
+      "prefixes": [
+        "ES"
+      ],
+      "patterns": [
+        "^ES[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "快递交寄前请从 IARU 条目取得收件电话及发件通知邮箱。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "爱沙尼亚",
+      "contact": "Aive Ojamets, ES2YW"
+    },
+    {
+      "id": "ET",
+      "name": "Ethiopia QSL Service",
+      "entity": "Ethiopia",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "ET"
+      ],
+      "patterns": [
+        "^ET[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "埃塞俄比亚",
+      "contact": ""
+    },
+    {
+      "id": "EU",
+      "name": "Belarussian Federation of Radioamateurs and Radiosportsmen [BFRR]",
+      "entity": "Belarus",
+      "recipient": "Belarussian Federation of Radioamateurs and Radiosportsmen [BFRR]",
+      "address": "PO Box 469, Minsk 220050, Belarus",
+      "prefixes": [
+        "EU-EW"
+      ],
+      "patterns": [
+        "^E[U-W][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "白俄罗斯",
+      "contact": ""
+    },
+    {
+      "id": "EX",
+      "name": "Amateur Radio Union of Kyrgyzstan",
+      "entity": "Kyrgyzstan",
+      "recipient": "Amateur Radio Union of Kyrgyzstan",
+      "address": "Box 745\n720017 Bishkek\nKYRGYZSTAN",
+      "prefixes": [
+        "EX"
+      ],
+      "patterns": [
+        "^EX[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "吉尔吉斯斯坦",
+      "contact": ""
+    },
+    {
+      "id": "EY",
+      "name": "Tajik Amateur Radio League",
+      "entity": "Tajikistan",
+      "recipient": "Tajik Amateur Radio League",
+      "address": "c/o Nodir Tursoon-Zadeh, Box 303, Dushanbe 734001\nTAJIKISTAN",
+      "prefixes": [
+        "EY"
+      ],
+      "patterns": [
+        "^EY[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "塔吉克斯坦",
+      "contact": "Nodir Tursoon-Zadeh"
+    },
+    {
+      "id": "EZ",
+      "name": "Liga Radiolyubiteley Turkmenistana",
+      "entity": "Turkmenistan",
+      "recipient": "Liga Radiolyubiteley Turkmenistana",
+      "address": "Box 555, Ashgabat 744020\nTURKMENISTAN",
+      "prefixes": [
+        "EZ"
+      ],
+      "patterns": [
+        "^EZ[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "土库曼斯坦",
+      "contact": ""
+    },
+    {
+      "id": "FK",
+      "name": "Association des Radio-Amateurs de Nouvelle-Caledonie",
+      "entity": "New Caledonia",
+      "recipient": "Association des Radio-Amateurs de Nouvelle-Caledonie",
+      "address": "Box 3956, Noumea 98847\nNEW CALEDONIA",
+      "prefixes": [
+        "FK"
+      ],
+      "patterns": [
+        "^FK[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "新喀里多尼亚",
+      "contact": ""
+    },
+    {
+      "id": "FO",
+      "name": "Club Oceanien de Radio et d’Astronomie",
+      "entity": "French Polynesia",
+      "recipient": "Club Oceanien de Radio et d’Astronomie",
+      "address": "Box 5006, Pirae 98716, Tahiti\nFRENCH POLYNESIA",
+      "prefixes": [
+        "FO"
+      ],
+      "patterns": [
+        "^FO[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "法属波利尼西亚",
+      "contact": ""
+    },
+    {
+      "id": "H4",
+      "name": "Solomon Islands QSL Bureau",
+      "entity": "Solomon Islands",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "H4"
+      ],
+      "patterns": [
+        "^H4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "所罗门群岛",
+      "contact": ""
+    },
+    {
+      "id": "HARTS",
+      "name": "Hong Kong Amateur Radio Transmitting Society",
+      "entity": "Hong Kong",
+      "recipient": "Hong Kong Amateur Radio Transmitting Society",
+      "address": "Box 541\nHONG KONG",
+      "prefixes": [
+        "VR2"
+      ],
+      "patterns": [
+        "^VR2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "香港",
+      "contact": ""
+    },
+    {
+      "id": "HB",
+      "name": "USKA QSL Service",
+      "entity": "Switzerland",
+      "recipient": "USKA QSL Service",
+      "address": "Pfeffingerstrasse 1, CH-4132 Reinach BL, Switzerland",
+      "prefixes": [
+        "HB"
+      ],
+      "patterns": [
+        "^(?!HB0)HB[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "瑞士",
+      "contact": ""
+    },
+    {
+      "id": "HB0",
+      "name": "Amateurfunk Verein Liechtenstein",
+      "entity": "Liechtenstein",
+      "recipient": "Amateurfunk Verein Liechtenstein",
+      "address": "Box 222, LI-9495 Triesen, Liechtenstein",
+      "prefixes": [
+        "HB0"
+      ],
+      "patterns": [
+        "^HB0[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "列支敦士登",
+      "contact": ""
+    },
+    {
+      "id": "HC",
+      "name": "Guayaquil Radio Club",
+      "entity": "Ecuador",
+      "recipient": "Guayaquil Radio Club",
+      "address": "Box 09-01-5757, Guayaquil\nECUADOR",
+      "prefixes": [
+        "HC-HD"
+      ],
+      "patterns": [
+        "^H[C-D][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "厄瓜多尔",
+      "contact": ""
+    },
+    {
+      "id": "HH",
+      "name": "Haiti QSL Bureau",
+      "entity": "Haiti",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "HH",
+        "4V"
+      ],
+      "patterns": [
+        "^HH[0-9][A-Z0-9]*[A-Z]$",
+        "^4V[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "海地",
+      "contact": ""
+    },
+    {
+      "id": "HI",
+      "name": "Radio Club Dominican",
+      "entity": "Dominican Republic",
+      "recipient": "Radio Club Dominican",
+      "address": "Box 1157, Santo Domingo\nDOMINICAN REPUBLIC",
+      "prefixes": [
+        "HI"
+      ],
+      "patterns": [
+        "^HI[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "多米尼加共和国",
+      "contact": ""
+    },
+    {
+      "id": "HJ",
+      "name": "Liga Colombiana de Radioaficionados",
+      "entity": "Colombia",
+      "recipient": "Liga Colombiana de Radioaficionados",
+      "address": "Box 584, Santafe de Bogota\nCOLOMBIA",
+      "prefixes": [
+        "HJ-HK",
+        "5J-5K"
+      ],
+      "patterns": [
+        "^H[J-K][0-9][A-Z0-9]*[A-Z]$",
+        "^5[J-K][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "哥伦比亚",
+      "contact": ""
+    },
+    {
+      "id": "HL9",
+      "name": "American Amateur Radio Club of Korea",
+      "entity": "U.S. personnel in the Republic of Korea",
+      "recipient": "American Amateur Radio Club of Korea",
+      "address": "Dependent Mail Section, Box 153\nAPO AP 96206\nUNITED STATES",
+      "prefixes": [
+        "HL9"
+      ],
+      "patterns": [
+        "^HL9[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "仅适用于在韩国的美方人员所持 HL9 呼号。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "驻韩美方人员",
+      "contact": ""
+    },
+    {
+      "id": "HO",
+      "name": "Liga Panamena de Radioaficionados [LPRA]",
+      "entity": "Panama",
+      "recipient": "Liga Panamena de Radioaficionados [LPRA]",
+      "address": "Apartado 0834-175, Panama",
+      "prefixes": [
+        "HO-HP",
+        "H3",
+        "3E-3F"
+      ],
+      "patterns": [
+        "^H[O-P][0-9][A-Z0-9]*[A-Z]$",
+        "^H3[A-Z0-9]*[A-Z]$",
+        "^3[E-F][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴拿马",
+      "contact": ""
+    },
+    {
+      "id": "HQ",
+      "name": "Radio Club de Honduras",
+      "entity": "Honduras",
+      "recipient": "Radio Club de Honduras",
+      "address": "Box 273, San Pedro Sula\nHONDURAS",
+      "prefixes": [
+        "HQ-HR"
+      ],
+      "patterns": [
+        "^H[Q-R][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "洪都拉斯",
+      "contact": ""
+    },
+    {
+      "id": "HS",
+      "name": "Radio Amateur Society of Thailand (RAST)",
+      "entity": "Thailand",
+      "recipient": "Radio Amateur Society of Thailand (RAST)",
+      "address": "C/O Mr. Chalermpol Muangamphun\nBox 2008, GPO\nBangkok 10501\nTHAILAND",
+      "prefixes": [
+        "HS",
+        "E2"
+      ],
+      "patterns": [
+        "^HS[0-9][A-Z0-9]*[A-Z]$",
+        "^E2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "邮寄时务必保留 C/O Mr. Chalermpol Muangamphun，以便清关。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "泰国",
+      "contact": "Chalermpol Muangamphun"
+    },
+    {
+      "id": "HV",
+      "name": "Vatican City State QSL Bureau",
+      "entity": "Vatican City State",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "HV"
+      ],
+      "patterns": [
+        "^HV[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "梵蒂冈",
+      "contact": ""
+    },
+    {
+      "id": "J2",
+      "name": "Association des Radioamateurs de Djibouti",
+      "entity": "Djibouti",
+      "recipient": "Association des Radioamateurs de Djibouti",
+      "address": "Box 1076\nDJIBOUTI",
+      "prefixes": [
+        "J2"
+      ],
+      "patterns": [
+        "^J2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "吉布提",
+      "contact": ""
+    },
+    {
+      "id": "J3",
+      "name": "Grenada Amateur Radio Club",
+      "entity": "Grenada",
+      "recipient": "Grenada Amateur Radio Club",
+      "address": "Box 737, St. George’s\nGRENADA",
+      "prefixes": [
+        "J3"
+      ],
+      "patterns": [
+        "^J3[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "格林纳达",
+      "contact": ""
+    },
+    {
+      "id": "J5",
+      "name": "Guinea-Bissau QSL Service",
+      "entity": "Guinea-Bissau",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "J5"
+      ],
+      "patterns": [
+        "^J5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "几内亚比绍",
+      "contact": ""
+    },
+    {
+      "id": "J7",
+      "name": "Dominica Amateur Radio Club",
+      "entity": "Dominica",
+      "recipient": "Dominica Amateur Radio Club",
+      "address": "Box 613, Roseau\nDOMINICA",
+      "prefixes": [
+        "J7"
+      ],
+      "patterns": [
+        "^J7[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "多米尼克",
+      "contact": ""
+    },
+    {
+      "id": "J8",
+      "name": "Saint Vincent and the Grenadines QSL Service",
+      "entity": "Saint Vincent and the Grenadines",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "J8"
+      ],
+      "patterns": [
+        "^J8[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "圣文森特和格林纳丁斯",
+      "contact": ""
+    },
+    {
+      "id": "JARL",
+      "name": "Japan Amateur Radio League · JARL QSL Bureau",
+      "entity": "Japan",
+      "recipient": "JARL QSL Bureau",
+      "address": "7th Floor Matsue-Ekinan Bldg.\n469-2 Asahi-cho, Matsue-shi\nShimane 690-0003\nJAPAN",
+      "prefixes": [
+        "JA-JS",
+        "7J-7N",
+        "8J-8N"
+      ],
+      "patterns": [
+        "^J[A-S][0-9][A-Z0-9]*[A-Z]$",
+        "^7[J-N][0-9][A-Z0-9]*[A-Z]$",
+        "^8[J-N][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "国际投递按 JARL 英文地址填写。日本国内邮政专号为 690-8559，快递邮编为 690-0003。 该局的国内投递对象为会员。",
+      "source": "https://www.jarl.org/English/0-2b.htm",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/",
+        "https://www.jarl.org/Japanese/5_Nyukai/qsl_buro.htm",
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "日本",
+      "contact": ""
+    },
+    {
+      "id": "JT",
+      "name": "MRSF QSL Bureau",
+      "entity": "Mongolia",
+      "recipient": "MRSF QSL Bureau",
+      "address": "PO Box 573, Ulaanbaatar 16092\nMONGOLIA",
+      "prefixes": [
+        "JT-JV"
+      ],
+      "patterns": [
+        "^J[T-V][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "蒙古",
+      "contact": ""
+    },
+    {
+      "id": "JY",
+      "name": "Royal Jordanian Radio Amateur Society",
+      "entity": "Jordan",
+      "recipient": "Royal Jordanian Radio Amateur Society",
+      "address": "Box 2353\nAmman 11181\nJORDAN",
+      "prefixes": [
+        "JY"
+      ],
+      "patterns": [
+        "^JY[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "约旦",
+      "contact": ""
+    },
+    {
+      "id": "KARL",
+      "name": "Korean Amateur Radio League",
+      "entity": "Republic of Korea",
+      "recipient": "Korean Amateur Radio League",
+      "address": "Box 162, CPO, Seoul 100-601\nREPUBLIC OF KOREA",
+      "prefixes": [
+        "HL",
+        "DS-DT",
+        "6K",
+        "6L",
+        "6M",
+        "D7",
+        "D9"
+      ],
+      "patterns": [
+        "^(?!HL9)HL[0-9][A-Z0-9]*[A-Z]$",
+        "^(?!HL9)D[S-T][0-9][A-Z0-9]*[A-Z]$",
+        "^6[K-M][0-9][A-Z0-9]*[A-Z]$",
+        "^D[79][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://karl.or.kr/bbs/board.php?bo_table=info&wr_id=16"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "韩国",
+      "contact": ""
+    },
+    {
+      "id": "KG4",
+      "name": "Guantánamo Bay QSL service",
+      "entity": "Guantánamo Bay",
+      "recipient": "SPARC",
+      "address": "Call Box 599\nSterling, VA 20167\nUNITED STATES",
+      "prefixes": [
+        "KG4"
+      ],
+      "patterns": [
+        "^KG4[A-Z]{2}$"
+      ],
+      "status": "verify",
+      "notes": "IARU 与 ARRL 无局表对 KG4 两字母后缀的收卡服务记载不同，请先向协会核实。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/incoming-qsl-service/",
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+        "https://www.arrl.org/vanity-call-signs"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "关塔那摩湾",
+      "contact": ""
+    },
+    {
+      "id": "KH0",
+      "name": "Northern Mariana Islands QSL Service",
+      "entity": "Northern Mariana Islands",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "KH0"
+      ],
+      "patterns": [
+        "^KH0[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "北马里亚纳群岛",
+      "contact": ""
+    },
+    {
+      "id": "KH1",
+      "name": "Baker & Howland Islands QSL Service",
+      "entity": "Baker & Howland Islands",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "KH1"
+      ],
+      "patterns": [
+        "^KH1[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "贝克岛和豪兰岛",
+      "contact": ""
+    },
+    {
+      "id": "KH2",
+      "name": "Guam QSL Bureau",
+      "entity": "Guam",
+      "recipient": "Guam-Marianas Amateur Radio Club",
+      "address": "P.O. Box 9727\nTamuning, Guam 96931\nUNITED STATES",
+      "prefixes": [
+        "KH2",
+        "AH2",
+        "NH2",
+        "WH2"
+      ],
+      "patterns": [
+        "^[AKNW]H2[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/",
+        "https://www.arrl.org/vanity-call-signs"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "关岛",
+      "contact": ""
+    },
+    {
+      "id": "KH3",
+      "name": "Johnston Atoll QSL Bureau",
+      "entity": "Johnston Atoll",
+      "recipient": "Johnston Atoll QSL Bureau",
+      "address": "Box 73\nAPO AP 96558\nUNITED STATES",
+      "prefixes": [
+        "KH3"
+      ],
+      "patterns": [
+        "^[AKNW]H3[A-Z]{1,3}$"
+      ],
+      "status": "verify",
+      "notes": "IARU 列有军邮地址，ARRL 现行来卡页未列该服务。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/incoming-qsl-service/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "约翰斯顿环礁",
+      "contact": ""
+    },
+    {
+      "id": "KH4",
+      "name": "Midway Island QSL Service",
+      "entity": "Midway Island",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "KH4"
+      ],
+      "patterns": [
+        "^KH4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "中途岛",
+      "contact": ""
+    },
+    {
+      "id": "KH5",
+      "name": "Palmyra & Jarvis Islands QSL Service",
+      "entity": "Palmyra & Jarvis Islands",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "KH5"
+      ],
+      "patterns": [
+        "^KH5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "帕尔米拉环礁和贾维斯岛",
+      "contact": ""
+    },
+    {
+      "id": "KH6",
+      "name": "KH6 Hawaii QSL Bureau",
+      "entity": "Hawaii",
+      "recipient": "KH6 QSL Bureau",
+      "address": "c/o Edward K. (“Ned”) Conklin, KH7JJ\n2969 Kalakaua Avenue #1004\nHonolulu, HI 96815\nUNITED STATES",
+      "prefixes": [
+        "KH6-KH7",
+        "AH6-AH7",
+        "NH6-NH7",
+        "WH6-WH7"
+      ],
+      "patterns": [
+        "^(?![AKNW]H7K$)[AKNW]H[67][A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "夏威夷 KH6、KH7 等属地呼号。KH7K 独立列入无局目录。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/",
+        "https://www.arrl.org/vanity-call-signs"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "夏威夷",
+      "contact": "Edward K. (Ned) Conklin, KH7JJ"
+    },
+    {
+      "id": "KH7K",
+      "name": "Kure Atoll QSL Service",
+      "entity": "Kure Atoll",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "KH7K"
+      ],
+      "patterns": [
+        "^KH7K$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "库雷环礁",
+      "contact": ""
+    },
+    {
+      "id": "KH9",
+      "name": "Wake Island QSL Service",
+      "entity": "Wake Island",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "KH9"
+      ],
+      "patterns": [
+        "^KH9[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "威克岛",
+      "contact": ""
+    },
+    {
+      "id": "KL",
+      "name": "Alaska QSL Bureau",
+      "entity": "Alaska",
+      "recipient": "Alaska QSL Bureau",
+      "address": "P.O. Box 520343\nBig Lake, AK 99652\nUNITED STATES",
+      "prefixes": [
+        "KL",
+        "AL",
+        "NL",
+        "WL"
+      ],
+      "patterns": [
+        "^[AKNW]L[0-9][A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/",
+        "https://www.arrl.org/vanity-call-signs"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿拉斯加",
+      "contact": ""
+    },
+    {
+      "id": "KP1",
+      "name": "Navassa Island QSL Service",
+      "entity": "Navassa Island",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "KP1"
+      ],
+      "patterns": [
+        "^KP1[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "纳瓦萨岛",
+      "contact": ""
+    },
+    {
+      "id": "KP2",
+      "name": "U.S. Virgin Islands QSL Bureau via W2",
+      "entity": "U.S. Virgin Islands",
+      "recipient": "W2 Incoming QSL Bureau",
+      "address": "P.O. Box 18\nMorris Plains, NJ 07950-0018\nUNITED STATES",
+      "prefixes": [
+        "KP2",
+        "NP2",
+        "WP2"
+      ],
+      "patterns": [
+        "^[KNW]P2[A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "由美国第二区局代收。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/",
+        "https://www.arrl.org/vanity-call-signs"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美属维尔京群岛",
+      "contact": ""
+    },
+    {
+      "id": "KP3",
+      "name": "Puerto Rico QSL Bureau",
+      "entity": "Puerto Rico",
+      "recipient": "Nestor T Correa, WP4PRD",
+      "address": "P.O. Box 1257\nHatillo, PR 00659\nUNITED STATES",
+      "prefixes": [
+        "KP3-KP4",
+        "NP3-NP4",
+        "WP3-WP4"
+      ],
+      "patterns": [
+        "^[KNW]P[34][A-Z]{1,3}$"
+      ],
+      "status": "active",
+      "notes": "使用 ARRL 来卡服务页的现址。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/",
+        "https://www.arrl.org/vanity-call-signs"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "波多黎各",
+      "contact": "Nestor T Correa, WP4PRD"
+    },
+    {
+      "id": "KP5",
+      "name": "Desecheo Island QSL Service",
+      "entity": "Desecheo Island",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "KP5"
+      ],
+      "patterns": [
+        "^KP5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "德塞切奥岛",
+      "contact": ""
+    },
+    {
+      "id": "LABRE",
+      "name": "Liga de Amadores Brasileiros de Radio Emissão — LABRE",
+      "entity": "Brazil",
+      "recipient": "Liga de Amadores Brasileiros de Radio Emissão — LABRE",
+      "address": "PO Box 004\n70275-970 Brasilia DF\nBRAZIL",
+      "prefixes": [
+        "PP-PY",
+        "ZV-ZZ"
+      ],
+      "patterns": [
+        "^P[P-Y][0-9][A-Z0-9]*[A-Z]$",
+        "^Z[V-Z][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴西",
+      "contact": ""
+    },
+    {
+      "id": "LX",
+      "name": "Radioamateurs du Luxembourg (RL), QSL Bureau",
+      "entity": "Luxembourg",
+      "recipient": "Radioamateurs du Luxembourg (RL), QSL Bureau",
+      "address": "Box 1352, L-1013, Luxembourg",
+      "prefixes": [
+        "LX"
+      ],
+      "patterns": [
+        "^LX[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "卢森堡",
+      "contact": ""
+    },
+    {
+      "id": "LY",
+      "name": "Lietuvos Radijo Megeju Draugija",
+      "entity": "Lithuania",
+      "recipient": "Lietuvos Radijo Megeju Draugija",
+      "address": "Gelvonu g. 33-76\nVilnius LT-07137\nLITHUANIA",
+      "prefixes": [
+        "LY"
+      ],
+      "patterns": [
+        "^LY[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "立陶宛",
+      "contact": ""
+    },
+    {
+      "id": "LZ",
+      "name": "Bulgarian Federation of Radio Amateurs",
+      "entity": "Bulgaria",
+      "recipient": "Bulgarian Federation of Radio Amateurs",
+      "address": "Box 830, 1000 Sofia\nBULGARIA",
+      "prefixes": [
+        "LZ"
+      ],
+      "patterns": [
+        "^LZ[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "保加利亚",
+      "contact": ""
+    },
+    {
+      "id": "MRASZ",
+      "name": "MRASZ QSL Bureau",
+      "entity": "Hungary",
+      "recipient": "MRASZ QSL Bureau",
+      "address": "Mr. Attila Holop HA2NA, Esztergom,\nGizella királyné utca 28., H-2500, Hungary",
+      "prefixes": [
+        "HA",
+        "HG"
+      ],
+      "patterns": [
+        "^HA[0-9][A-Z0-9]*[A-Z]$",
+        "^HG[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "匈牙利",
+      "contact": "Attila Holop, HA2NA"
+    },
+    {
+      "id": "NRRL",
+      "name": "Norsk Radio Relae Liga, QSL Bureau",
+      "entity": "Norway",
+      "recipient": "Norsk Radio Relae Liga, QSL Bureau",
+      "address": "P.O. Box 20, Haugenstua, N-0915 Oslo, Norway",
+      "prefixes": [
+        "LA-LN",
+        "JW-JX",
+        "3Y"
+      ],
+      "patterns": [
+        "^L[A-N][0-9][A-Z0-9]*[A-Z]$",
+        "^J[W-X][0-9][A-Z0-9]*[A-Z]$",
+        "^3Y[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "寄件前请核对 NRRL 的清关说明，交寄后立即将运单号发给协会。 该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://nrrl.no/important-notice-about-sending-qsls-to-nrrl/",
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "挪威",
+      "contact": ""
+    },
+    {
+      "id": "NZART",
+      "name": "NZART QSL Bureau",
+      "entity": "New Zealand",
+      "recipient": "NZART QSL Bureau",
+      "address": "P.O. Box 857, Wanganui Mail Centre, Wanganui 4540\nNEW ZEALAND",
+      "prefixes": [
+        "ZL-ZM"
+      ],
+      "patterns": [
+        "^Z[L-M][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "新西兰",
+      "contact": ""
+    },
+    {
+      "id": "OA",
+      "name": "Radio Club Peruano",
+      "entity": "Peru",
+      "recipient": "Radio Club Peruano",
+      "address": "Box 538, Lima 100\nPERU",
+      "prefixes": [
+        "OA-OC",
+        "4T"
+      ],
+      "patterns": [
+        "^O[A-C][0-9][A-Z0-9]*[A-Z]$",
+        "^4T[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "秘鲁",
+      "contact": ""
+    },
+    {
+      "id": "OD",
+      "name": "Radio Amateurs of Lebanon (RAL)",
+      "entity": "Lebanon",
+      "recipient": "Radio Amateurs of Lebanon (RAL)",
+      "address": "P.O. Box 11-8888\nBeirut\nLEBANON",
+      "prefixes": [
+        "OD"
+      ],
+      "patterns": [
+        "^OD[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "黎巴嫩",
+      "contact": ""
+    },
+    {
+      "id": "OE",
+      "name": "OeVSV",
+      "entity": "Austria",
+      "recipient": "OeVSV",
+      "address": "Industriezentrum NÖ-Süd, Strasse 14, Objekt 31\nA-2351 Wr. Neudorf\nAUSTRIA",
+      "prefixes": [
+        "OE"
+      ],
+      "patterns": [
+        "^OE[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "奥地利",
+      "contact": ""
+    },
+    {
+      "id": "OF",
+      "name": "SRAL QSL Bureau",
+      "entity": "Finland",
+      "recipient": "SRAL QSL Bureau",
+      "address": "Box 73, FIN-11111 Riihimaki\nFINLAND",
+      "prefixes": [
+        "OF-OJ"
+      ],
+      "patterns": [
+        "^O[F-J][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "芬兰",
+      "contact": ""
+    },
+    {
+      "id": "OK",
+      "name": "Cesky radioklub CRC",
+      "entity": "Czech Republic",
+      "recipient": "Cesky radioklub CRC",
+      "address": "U Pergamenky 3, 17000 Praha, Czech Republic",
+      "prefixes": [
+        "OK-OL"
+      ],
+      "patterns": [
+        "^O[K-L][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "捷克",
+      "contact": ""
+    },
+    {
+      "id": "OM",
+      "name": "Slovak Amateur Radio Association (SARA)",
+      "entity": "Slovakia",
+      "recipient": "Slovak Amateur Radio Association (SARA)",
+      "address": "PO Box 14, 900 31\nStupava, Slovakia",
+      "prefixes": [
+        "OM"
+      ],
+      "patterns": [
+        "^OM[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "斯洛伐克",
+      "contact": ""
+    },
+    {
+      "id": "ORARI",
+      "name": "ORARI National QSL Bureau",
+      "entity": "Indonesia",
+      "recipient": "ORARI National QSL Bureau",
+      "address": "Box 1234, Jakarta 10012\nINDONESIA",
+      "prefixes": [
+        "YB-YE",
+        "8A-8I"
+      ],
+      "patterns": [
+        "^Y[B-E][0-9][A-Z0-9]*[A-Z]$",
+        "^8[A-I][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "印度尼西亚",
+      "contact": ""
+    },
+    {
+      "id": "OU",
+      "name": "Experimenterende Danske Radioamatoerer",
+      "entity": "Denmark",
+      "recipient": "Experimenterende Danske Radioamatoerer",
+      "address": "Klokkestoebervej 11, DK-5230 Odense M\nDENMARK",
+      "prefixes": [
+        "OU-OZ"
+      ],
+      "patterns": [
+        "^(?!OY)O[U-Z][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "丹麦",
+      "contact": ""
+    },
+    {
+      "id": "OY",
+      "name": "Faroe Islands QSL Bureau",
+      "entity": "Faroe Islands",
+      "recipient": "Regin Nicolajsen",
+      "address": "Gerðsivegur 10, FO240 Skopun\nFAROE ISLANDS",
+      "prefixes": [
+        "OY"
+      ],
+      "patterns": [
+        "^OY[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "法罗群岛",
+      "contact": "Regin Nicolajsen"
+    },
+    {
+      "id": "P2",
+      "name": "Papua New Guinea QSL Service",
+      "entity": "Papua New Guinea",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "P2"
+      ],
+      "patterns": [
+        "^P2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴布亚新几内亚",
+      "contact": ""
+    },
+    {
+      "id": "P4",
+      "name": "Aruba Amateur Radio Club",
+      "entity": "Aruba",
+      "recipient": "Aruba Amateur Radio Club",
+      "address": "c/o Emily Thiel, P43E\nBox 614\nARUBA",
+      "prefixes": [
+        "P4"
+      ],
+      "patterns": [
+        "^P4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "收件人行保留 IARU 指定的经手人。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿鲁巴",
+      "contact": "Emily Thiel, P43E"
+    },
+    {
+      "id": "P5",
+      "name": "North Korea QSL Service",
+      "entity": "North Korea",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "P5"
+      ],
+      "patterns": [
+        "^P5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "朝鲜",
+      "contact": ""
+    },
+    {
+      "id": "PJ",
+      "name": "VERONA",
+      "entity": "Curaçao",
+      "recipient": "VERONA",
+      "address": "Box 3383, Curacao\nCURAÇAO",
+      "prefixes": [
+        "PJ"
+      ],
+      "patterns": [
+        "^PJ[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "库拉索",
+      "contact": ""
+    },
+    {
+      "id": "PZ",
+      "name": "Suriname QSL Bureau",
+      "entity": "Suriname",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "PZ"
+      ],
+      "patterns": [
+        "^PZ[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "苏里南",
+      "contact": ""
+    },
+    {
+      "id": "PZK",
+      "name": "PZK QSL Bureau",
+      "entity": "Poland",
+      "recipient": "PZK QSL Bureau",
+      "address": "ul. Owsiana 6, 87-134 Czarnowo\nPOLAND",
+      "prefixes": [
+        "SN-SR",
+        "HF",
+        "3Z"
+      ],
+      "patterns": [
+        "^S[N-R][0-9][A-Z0-9]*[A-Z]$",
+        "^HF[0-9][A-Z0-9]*[A-Z]$",
+        "^3Z[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "寄自欧盟以外时，按 PZK 的官方提示及实际申报要求填写 CN22/CN23。交寄前查看 IARU 条目。 该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "波兰",
+      "contact": ""
+    },
+    {
+      "id": "R",
+      "name": "Soyuz Radiolyubitelei Rossii",
+      "entity": "Russia",
+      "recipient": "Soyuz Radiolyubitelei Rossii",
+      "address": "Box 88, Moscow 119311\nRUSSIA",
+      "prefixes": [
+        "R",
+        "UA-UI"
+      ],
+      "patterns": [
+        "^R[A-Z]?[0-9][A-Z0-9]*[A-Z]$",
+        "^U[A-I][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "俄罗斯",
+      "contact": ""
+    },
+    {
+      "id": "RAAG",
+      "name": "Radio Amateur Association of Greece",
+      "entity": "Greece",
+      "recipient": "Radio Amateur Association of Greece",
+      "address": "P.O. Box 42001, GR-121 01 Peristeri, Athens\nGREECE",
+      "prefixes": [
+        "SV-SZ",
+        "J4"
+      ],
+      "patterns": [
+        "^S[V-Z][0-9][A-Z0-9]*[A-Z]$",
+        "^J4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "希腊",
+      "contact": ""
+    },
+    {
+      "id": "RAC",
+      "name": "RAC National Incoming QSL Bureau",
+      "entity": "Canada",
+      "recipient": "RAC National Incoming QSL Bureau",
+      "address": "P.O. Box 83, RPO Streetsville\nMississauga, ON L5M 2B7\nCANADA",
+      "prefixes": [
+        "VA-VG",
+        "VO",
+        "VX-VY",
+        "CF-CK",
+        "CY-CZ",
+        "XJ-XO"
+      ],
+      "patterns": [
+        "^V[A-G][0-9][A-Z0-9]*[A-Z]$",
+        "^VO[0-9][A-Z0-9]*[A-Z]$",
+        "^V[X-Y][0-9][A-Z0-9]*[A-Z]$",
+        "^C[F-K][0-9][A-Z0-9]*[A-Z]$",
+        "^C[Y-Z][0-9][A-Z0-9]*[A-Z]$",
+        "^X[J-O][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "RAC 总收卡局。名录列出的经理为 Ed Spingola, VA3TPV。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.rac.ca/qsl-bureau/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "加拿大",
+      "contact": "Ed Spingola, VA3TPV"
+    },
+    {
+      "id": "RCA",
+      "name": "Radio Club Argentino",
+      "entity": "Argentina",
+      "recipient": "Radio Club Argentino",
+      "address": "Casilla de Correo 1, C1148AAB, Ciudad Autónoma de Buenos Aires\nARGENTINA",
+      "prefixes": [
+        "LO-LW",
+        "AY-AZ",
+        "L2-L9"
+      ],
+      "patterns": [
+        "^L[O-W][0-9][A-Z0-9]*[A-Z]$",
+        "^A[Y-Z][0-9][A-Z0-9]*[A-Z]$",
+        "^L[2-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "阿根廷局要求可追踪寄送并将单号通知协会，包裹限重 2 kg。交寄前核对协会现行说明。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.lu4aa.org/wp/lu_incoming_bureau/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿根廷",
+      "contact": ""
+    },
+    {
+      "id": "REF",
+      "name": "REF-Union Service QSL",
+      "entity": "France",
+      "recipient": "REF-Union Service QSL",
+      "address": "BP 77429, 37074 TOURS CEDEX 2\nFRANCE",
+      "prefixes": [
+        "F",
+        "HW-HY",
+        "TK",
+        "TM",
+        "TO-TQ"
+      ],
+      "patterns": [
+        "^F[0-9][A-Z0-9]*[A-Z]$",
+        "^H[W-Y][0-9][A-Z0-9]*[A-Z]$",
+        "^TK[0-9][A-Z0-9]*[A-Z]$",
+        "^TM[0-9][A-Z0-9]*[A-Z]$",
+        "^T[O-Q][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "法国",
+      "contact": ""
+    },
+    {
+      "id": "RSGB",
+      "name": "DARC QSL-Service GmbH (for RSGB)",
+      "entity": "United Kingdom",
+      "recipient": "DARC QSL-Service GmbH (for RSGB)",
+      "address": "Lindenallee 4, 34225 Baunatal, Germany",
+      "prefixes": [
+        "G",
+        "M",
+        "2A-2Z"
+      ],
+      "patterns": [
+        "^G[A-Z]?[0-9][A-Z0-9]*[A-Z]$",
+        "^M[A-Z]?[0-9][A-Z0-9]*[A-Z]$",
+        "^2[A-Z][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "RSGB 的国际来卡寄至德国 DARC 代收地址。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "英国",
+      "contact": ""
+    },
+    {
+      "id": "S0",
+      "name": "Western Sahara QSL Service",
+      "entity": "Western Sahara",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "S0"
+      ],
+      "patterns": [
+        "^S0[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "西撒哈拉",
+      "contact": ""
+    },
+    {
+      "id": "S2",
+      "name": "Bangladesh Amateur Radio League",
+      "entity": "Bangladesh",
+      "recipient": "Bangladesh Amateur Radio League",
+      "address": "Box 3512, GPO, Dhaka\nBANGLADESH",
+      "prefixes": [
+        "S2-S3"
+      ],
+      "patterns": [
+        "^S[2-3][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "孟加拉国",
+      "contact": ""
+    },
+    {
+      "id": "S5",
+      "name": "Zveza Radioamaterjev Slovenije (ZRS) QSL Bureau",
+      "entity": "Slovenia",
+      "recipient": "Zveza Radioamaterjev Slovenije (ZRS) QSL Bureau",
+      "address": "Bezjakova ulica 151, Pekre\nSI-2341 Limbus\nSLOVENIA",
+      "prefixes": [
+        "S5"
+      ],
+      "patterns": [
+        "^S5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "斯洛文尼亚",
+      "contact": ""
+    },
+    {
+      "id": "S7",
+      "name": "Seychelles QSL Service",
+      "entity": "Seychelles",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "S7"
+      ],
+      "patterns": [
+        "^S7[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "塞舌尔",
+      "contact": ""
+    },
+    {
+      "id": "SA",
+      "name": "Foreningen Sveriges Sandareamatorer",
+      "entity": "Sweden",
+      "recipient": "Foreningen Sveriges Sandareamatorer",
+      "address": "Box 45\nSE-19121 Sollentuna\nSWEDEN",
+      "prefixes": [
+        "SA-SM",
+        "7S",
+        "8S"
+      ],
+      "patterns": [
+        "^S[A-M][0-9][A-Z0-9]*[A-Z]$",
+        "^7S[0-9][A-Z0-9]*[A-Z]$",
+        "^8S[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "瑞典",
+      "contact": ""
+    },
+    {
+      "id": "ST",
+      "name": "Sudan QSL Bureau",
+      "entity": "Sudan",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "ST"
+      ],
+      "patterns": [
+        "^ST[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "苏丹",
+      "contact": ""
+    },
+    {
+      "id": "SU",
+      "name": "Egypt QSL Bureau",
+      "entity": "Egypt",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "SU"
+      ],
+      "patterns": [
+        "^SU[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "埃及",
+      "contact": ""
+    },
+    {
+      "id": "SWL",
+      "name": "U.S. SWL QSL Bureau",
+      "entity": "United States – SWL",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "SWL"
+      ],
+      "patterns": [],
+      "status": "verify",
+      "notes": "ARRL 来卡局公布的 SWL 地址待定。",
+      "source": "https://www.arrl.org/incoming-qsl-service/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "美国收听台",
+      "contact": ""
+    },
+    {
+      "id": "T2",
+      "name": "Tuvalu QSL Service",
+      "entity": "Tuvalu",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "T2"
+      ],
+      "patterns": [
+        "^T2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "图瓦卢",
+      "contact": ""
+    },
+    {
+      "id": "T3",
+      "name": "Kiribati QSL Service",
+      "entity": "Kiribati",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "T3"
+      ],
+      "patterns": [
+        "^T3[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "基里巴斯",
+      "contact": ""
+    },
+    {
+      "id": "T5",
+      "name": "Somalia QSL Service",
+      "entity": "Somalia",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "T5"
+      ],
+      "patterns": [
+        "^T5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "索马里",
+      "contact": ""
+    },
+    {
+      "id": "T7",
+      "name": "Associazione Radioamatori della Repubblica di San Marino",
+      "entity": "San Marino",
+      "recipient": "Associazione Radioamatori della Repubblica di San Marino",
+      "address": "Box 77, RSM-47890 San Marino\nSAN MARINO",
+      "prefixes": [
+        "T7"
+      ],
+      "patterns": [
+        "^T7[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "圣马力诺",
+      "contact": ""
+    },
+    {
+      "id": "T8",
+      "name": "Palau QSL Service",
+      "entity": "Palau",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "T8"
+      ],
+      "patterns": [
+        "^T8[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "帕劳",
+      "contact": ""
+    },
+    {
+      "id": "TF",
+      "name": "Islenzkir Radioamatorar",
+      "entity": "Iceland",
+      "recipient": "Islenzkir Radioamatorar",
+      "address": "Box 1058, IS-121 Reykjavik\nICELAND",
+      "prefixes": [
+        "TF"
+      ],
+      "patterns": [
+        "^TF[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "冰岛",
+      "contact": ""
+    },
+    {
+      "id": "TG",
+      "name": "Club de Radioaficionados de Guatemala",
+      "entity": "Guatemala",
+      "recipient": "Club de Radioaficionados de Guatemala",
+      "address": "Apartado Postal 115, Ciudad de Guatemala 01901\nGUATEMALA",
+      "prefixes": [
+        "TG",
+        "TD"
+      ],
+      "patterns": [
+        "^TG[0-9][A-Z0-9]*[A-Z]$",
+        "^TD[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "危地马拉",
+      "contact": ""
+    },
+    {
+      "id": "TI",
+      "name": "Radio Club de Costa Rica",
+      "entity": "Costa Rica",
+      "recipient": "Radio Club de Costa Rica",
+      "address": "Box 2412, San Jose 1000\nCOSTA RICA",
+      "prefixes": [
+        "TI",
+        "TE"
+      ],
+      "patterns": [
+        "^TI[0-9][A-Z0-9]*[A-Z]$",
+        "^TE[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "哥斯达黎加",
+      "contact": ""
+    },
+    {
+      "id": "TJ",
+      "name": "Cameroon QSL Service",
+      "entity": "Cameroon",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "TJ"
+      ],
+      "patterns": [
+        "^TJ[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "喀麦隆",
+      "contact": ""
+    },
+    {
+      "id": "TL",
+      "name": "Central African Republic QSL Service",
+      "entity": "Central African Republic",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "TL"
+      ],
+      "patterns": [
+        "^TL[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "中非共和国",
+      "contact": ""
+    },
+    {
+      "id": "TN",
+      "name": "Republic of the Congo QSL Service",
+      "entity": "Republic of the Congo",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "TN"
+      ],
+      "patterns": [
+        "^TN[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "刚果（布）",
+      "contact": ""
+    },
+    {
+      "id": "TR",
+      "name": "Association Gabonaise des Radio-Amateurs",
+      "entity": "Gabon",
+      "recipient": "Association Gabonaise des Radio-Amateurs",
+      "address": "Box 1826\nLibreville\nGABON",
+      "prefixes": [
+        "TR"
+      ],
+      "patterns": [
+        "^TR[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "加蓬",
+      "contact": ""
+    },
+    {
+      "id": "TRAC",
+      "name": "TRAC",
+      "entity": "Turkey",
+      "recipient": "TRAC",
+      "address": "P.K. 73\nTR-07055 Güllük, Antalya\nTURKEY",
+      "prefixes": [
+        "TA-TC",
+        "YM"
+      ],
+      "patterns": [
+        "^T[A-C][0-9][A-Z0-9]*[A-Z]$",
+        "^YM[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "土耳其",
+      "contact": ""
+    },
+    {
+      "id": "TT",
+      "name": "Chad QSL Service",
+      "entity": "Chad",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "TT"
+      ],
+      "patterns": [
+        "^TT[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "乍得",
+      "contact": ""
+    },
+    {
+      "id": "TU",
+      "name": "ARAI",
+      "entity": "Côte d’Ivoire",
+      "recipient": "ARAI",
+      "address": "01 P.O. Box 2946, Abidjan 01\nCÔTE D’IVOIRE",
+      "prefixes": [
+        "TU"
+      ],
+      "patterns": [
+        "^TU[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "verify",
+      "notes": "IARU 列有地址，但 ARRL 的 2025 无局表与此不一致。交寄前请向目的局核实。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "科特迪瓦",
+      "contact": ""
+    },
+    {
+      "id": "TY",
+      "name": "Benin QSL Service",
+      "entity": "Benin",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "TY"
+      ],
+      "patterns": [
+        "^TY[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "贝宁",
+      "contact": ""
+    },
+    {
+      "id": "TZ",
+      "name": "Club des Radioamateurs et Affilies du Mali [CRAM]",
+      "entity": "Mali",
+      "recipient": "Club des Radioamateurs et Affilies du Mali [CRAM]",
+      "address": "c/o Hamadoun Yattara, TZ6HY\nB.P. 9A Kati\nMALI",
+      "prefixes": [
+        "TZ"
+      ],
+      "patterns": [
+        "^TZ[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "马里",
+      "contact": "Hamadoun Yattara, TZ6HY"
+    },
+    {
+      "id": "UBA",
+      "name": "UBA QSL BUREAU",
+      "entity": "Belgium",
+      "recipient": "UBA QSL BUREAU",
+      "address": "Jose Duyct, Molenakker 56, B-8740 Egem\nBELGIUM",
+      "prefixes": [
+        "ON-OT"
+      ],
+      "patterns": [
+        "^O[N-T][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "比利时",
+      "contact": "Jose Duyct"
+    },
+    {
+      "id": "UJ",
+      "name": "Uzbekistan QSL Bureau",
+      "entity": "Uzbekistan",
+      "recipient": "Uzbekistan QSL Bureau",
+      "address": "P.O. Box “0”\nTashkent 100000\nUZBEKISTAN",
+      "prefixes": [
+        "UJ-UM"
+      ],
+      "patterns": [
+        "^U[J-M][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "乌兹别克斯坦",
+      "contact": ""
+    },
+    {
+      "id": "UN",
+      "name": "KFRR National QSL Bureau",
+      "entity": "Kazakhstan",
+      "recipient": "KFRR",
+      "address": "P.O. Box 88\n010009 Astana\nKAZAKHSTAN",
+      "prefixes": [
+        "UN-UQ"
+      ],
+      "patterns": [
+        "^U[N-Q][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "按哈萨克斯坦协会公布的国家卡局专用邮寄地址投递。",
+      "source": "https://kfrr.kz/?lang=ru&page_id=84",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "哈萨克斯坦",
+      "contact": ""
+    },
+    {
+      "id": "UR",
+      "name": "Ukrainian Amateur Radio League",
+      "entity": "Ukraine",
+      "recipient": "Ukrainian Amateur Radio League",
+      "address": "Box 56, 01001 Kyiv 1\nUKRAINE",
+      "prefixes": [
+        "UR-UZ",
+        "EM-EO"
+      ],
+      "patterns": [
+        "^U[R-Z][0-9][A-Z0-9]*[A-Z]$",
+        "^E[M-O][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "乌克兰",
+      "contact": ""
+    },
+    {
+      "id": "URE",
+      "name": "Unión de Radioaficionados Españoles",
+      "entity": "Spain",
+      "recipient": "Unión de Radioaficionados Españoles",
+      "address": "Box 55055, E-28053 Madrid\nSPAIN",
+      "prefixes": [
+        "EA-EH",
+        "AM-AO"
+      ],
+      "patterns": [
+        "^E[A-H][0-9][A-Z0-9]*[A-Z]$",
+        "^A[M-O][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "西班牙",
+      "contact": ""
+    },
+    {
+      "id": "V2",
+      "name": "Antigua and Barbuda Radio Club V21ARC",
+      "entity": "Antigua and Barbuda",
+      "recipient": "Antigua and Barbuda Radio Club V21ARC",
+      "address": "c/o Jeff Martin, Box 965, St. John’s\nANTIGUA AND BARBUDA",
+      "prefixes": [
+        "V2"
+      ],
+      "patterns": [
+        "^V2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "安提瓜和巴布达",
+      "contact": "Jeff Martin"
+    },
+    {
+      "id": "V3",
+      "name": "Belize QSL Bureau",
+      "entity": "Belize",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "V3"
+      ],
+      "patterns": [
+        "^V3[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "伯利兹",
+      "contact": ""
+    },
+    {
+      "id": "V4",
+      "name": "Saint Kitts and Nevis QSL Bureau",
+      "entity": "Saint Kitts and Nevis",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "V4"
+      ],
+      "patterns": [
+        "^V4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "圣基茨和尼维斯",
+      "contact": ""
+    },
+    {
+      "id": "V5",
+      "name": "Namibian Amateur Radio League",
+      "entity": "Namibia",
+      "recipient": "Namibian Amateur Radio League",
+      "address": "Box 1100, Windhoek 9000\nNAMIBIA",
+      "prefixes": [
+        "V5"
+      ],
+      "patterns": [
+        "^V5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "纳米比亚",
+      "contact": ""
+    },
+    {
+      "id": "V6",
+      "name": "Federated States of Micronesia QSL Service",
+      "entity": "Federated States of Micronesia",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "V6"
+      ],
+      "patterns": [
+        "^V6[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "密克罗尼西亚联邦",
+      "contact": ""
+    },
+    {
+      "id": "V7",
+      "name": "Marshall Islands QSL Bureau",
+      "entity": "Marshall Islands",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "V7"
+      ],
+      "patterns": [
+        "^V7[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "马绍尔群岛",
+      "contact": ""
+    },
+    {
+      "id": "V8",
+      "name": "Brunei Darussalam Amateur Radio Association",
+      "entity": "Brunei",
+      "recipient": "Brunei Darussalam Amateur Radio Association",
+      "address": "Box 73, Gadong, Bandar Seri Begawan 3100\nBRUNEI",
+      "prefixes": [
+        "V8"
+      ],
+      "patterns": [
+        "^V8[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "文莱",
+      "contact": ""
+    },
+    {
+      "id": "VP2E",
+      "name": "Anguilla QSL Bureau",
+      "entity": "Anguilla",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "VP2E"
+      ],
+      "patterns": [
+        "^VP2E[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "安圭拉",
+      "contact": ""
+    },
+    {
+      "id": "VP2M",
+      "name": "Montserrat QSL Bureau",
+      "entity": "Montserrat",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "VP2M"
+      ],
+      "patterns": [
+        "^VP2M[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "蒙特塞拉特",
+      "contact": ""
+    },
+    {
+      "id": "VP2V",
+      "name": "BVIRL QSL Bureau",
+      "entity": "British Virgin Islands",
+      "recipient": "BVIRL QSL Bureau",
+      "address": "P.O. Box 409\nCruz Bay, St. John 0083\nU.S. VIRGIN ISLANDS",
+      "prefixes": [
+        "VP2V"
+      ],
+      "patterns": [
+        "^VP2V[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "verify",
+      "notes": "IARU 列出的代收邮编只有四位。交寄前核对完整邮编。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "英属维尔京群岛",
+      "contact": ""
+    },
+    {
+      "id": "VP5",
+      "name": "Turks and Caicos Amateur Radio Society",
+      "entity": "Turks and Caicos Islands",
+      "recipient": "Turks and Caicos Amateur Radio Society",
+      "address": "c/o J. Millspaugh, VP5JM, Box 218, Providenciales\nTURKS AND CAICOS ISLANDS",
+      "prefixes": [
+        "VP5"
+      ],
+      "patterns": [
+        "^VP5[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "特克斯和凯科斯群岛",
+      "contact": "J. Millspaugh, VP5JM"
+    },
+    {
+      "id": "VP8",
+      "name": "Falkland Amateur Radio Association",
+      "entity": "Falkland Islands",
+      "recipient": "Falkland Amateur Radio Association",
+      "address": "Box 400, Stanley\nFALKLAND ISLANDS",
+      "prefixes": [
+        "VP8"
+      ],
+      "patterns": [
+        "^VP8[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "福克兰群岛",
+      "contact": ""
+    },
+    {
+      "id": "VP9",
+      "name": "Bermuda QSL Bureau",
+      "entity": "Bermuda",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "VP9"
+      ],
+      "patterns": [
+        "^VP9[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "百慕大于 2024-12-31 停止接收局寄卡片。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "百慕大",
+      "contact": ""
+    },
+    {
+      "id": "VQ9",
+      "name": "Chagos / Diego Garcia QSL Service",
+      "entity": "Chagos / Diego Garcia",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "VQ9"
+      ],
+      "patterns": [
+        "^VQ9[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "查戈斯群岛／迪戈加西亚岛",
+      "contact": ""
+    },
+    {
+      "id": "VT",
+      "name": "India QSL Bureau",
+      "entity": "India",
+      "recipient": "India QSL Bureau",
+      "address": "c/o Linux Learning Centre Private Limited\n635, 6th Main Road\nNext to Bank of India, Hanumanthnagar\nBengaluru 560019\nINDIA",
+      "prefixes": [
+        "VT-VW"
+      ],
+      "patterns": [
+        "^V[T-W][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "印度",
+      "contact": ""
+    },
+    {
+      "id": "WIA",
+      "name": "WIA National Inwards QSL Bureau",
+      "entity": "Australia",
+      "recipient": "National Inwards QSL Bureau",
+      "address": "P.O. Box 2040\nBayswater, Victoria 3153\nAUSTRALIA",
+      "prefixes": [
+        "VH-VN",
+        "AX"
+      ],
+      "patterns": [
+        "^V[H-N][0-9][A-Z0-9]*[A-Z]$",
+        "^AX[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.wia.org.au/members/qsl/about/",
+      "additional_sources": [
+        "https://www.iaru.org/reference/qsl-bureau-2/"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "澳大利亚",
+      "contact": ""
+    },
+    {
+      "id": "XA",
+      "name": "Federación Mexicana de Radio Experimentadores",
+      "entity": "Mexico",
+      "recipient": "Federación Mexicana de Radio Experimentadores",
+      "address": "Box 907\n06000 Mexico D.F.\nMEXICO",
+      "prefixes": [
+        "XA-XI",
+        "4A-4C",
+        "6D-6J"
+      ],
+      "patterns": [
+        "^X[A-I][0-9][A-Z0-9]*[A-Z]$",
+        "^4[A-C][0-9][A-Z0-9]*[A-Z]$",
+        "^6[D-J][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "墨西哥",
+      "contact": ""
+    },
+    {
+      "id": "XT",
+      "name": "Association des Radioamateurs du Burkina Faso",
+      "entity": "Burkina Faso",
+      "recipient": "Association des Radioamateurs du Burkina Faso",
+      "address": "c/o Y. Kaba, XT2KY, ONATEL, Box 01, Ouagadougou 10000\nBURKINA FASO",
+      "prefixes": [
+        "XT"
+      ],
+      "patterns": [
+        "^XT[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "布基纳法索",
+      "contact": "Y. Kaba, XT2KY"
+    },
+    {
+      "id": "XU",
+      "name": "Cambodia QSL Service",
+      "entity": "Cambodia",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "XU"
+      ],
+      "patterns": [
+        "^XU[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "柬埔寨",
+      "contact": ""
+    },
+    {
+      "id": "XW",
+      "name": "Laos QSL Service",
+      "entity": "Laos",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "XW"
+      ],
+      "patterns": [
+        "^XW[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "老挝",
+      "contact": ""
+    },
+    {
+      "id": "XX9",
+      "name": "Associacao dos Radioamadores de Macau",
+      "entity": "Macau",
+      "recipient": "Associacao dos Radioamadores de Macau",
+      "address": "P.O. Box 6018\nMACAU",
+      "prefixes": [
+        "XX9"
+      ],
+      "patterns": [
+        "^XX9[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "澳门",
+      "contact": ""
+    },
+    {
+      "id": "XY",
+      "name": "Myanmar QSL Bureau",
+      "entity": "Myanmar",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "XY-XZ"
+      ],
+      "patterns": [
+        "^X[Y-Z][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "缅甸",
+      "contact": ""
+    },
+    {
+      "id": "YA",
+      "name": "Afghanistan QSL Service",
+      "entity": "Afghanistan",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "YA"
+      ],
+      "patterns": [
+        "^YA[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿富汗",
+      "contact": ""
+    },
+    {
+      "id": "YI",
+      "name": "Iraqi Association for Radio Amateurs",
+      "entity": "Iraq",
+      "recipient": "Iraqi Association for Radio Amateurs",
+      "address": "Box 55072\nBaghdad 12001\nIRAQ",
+      "prefixes": [
+        "YI",
+        "HN"
+      ],
+      "patterns": [
+        "^YI[0-9][A-Z0-9]*[A-Z]$",
+        "^HN[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "伊拉克",
+      "contact": ""
+    },
+    {
+      "id": "YJ",
+      "name": "Vanuatu Amateur Radio Society",
+      "entity": "Vanuatu",
+      "recipient": "Vanuatu Amateur Radio Society",
+      "address": "Box 665, Port Vila\nVANUATU",
+      "prefixes": [
+        "YJ"
+      ],
+      "patterns": [
+        "^YJ[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "瓦努阿图",
+      "contact": ""
+    },
+    {
+      "id": "YK",
+      "name": "Technical Institute of Radio",
+      "entity": "Syria",
+      "recipient": "Technical Institute of Radio",
+      "address": "Box 245, Damascus\nSYRIA",
+      "prefixes": [
+        "YK",
+        "6C"
+      ],
+      "patterns": [
+        "^YK[0-9][A-Z0-9]*[A-Z]$",
+        "^6C[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "叙利亚",
+      "contact": ""
+    },
+    {
+      "id": "YL",
+      "name": "Latvijas Radio Amatieru Liga",
+      "entity": "Latvia",
+      "recipient": "Latvijas Radio Amatieru Liga",
+      "address": "Dzirnavu iela 7-3\nRiga LV-1010\nLATVIA",
+      "prefixes": [
+        "YL"
+      ],
+      "patterns": [
+        "^YL[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "拉脱维亚",
+      "contact": ""
+    },
+    {
+      "id": "YN",
+      "name": "Club de Radio-Experimentadores de Nicaragua",
+      "entity": "Nicaragua",
+      "recipient": "Club de Radio-Experimentadores de Nicaragua",
+      "address": "Box 925, Managua\nNICARAGUA",
+      "prefixes": [
+        "YN",
+        "HT"
+      ],
+      "patterns": [
+        "^YN[0-9][A-Z0-9]*[A-Z]$",
+        "^HT[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "尼加拉瓜",
+      "contact": ""
+    },
+    {
+      "id": "YO",
+      "name": "Federatia Romana de Radioamatorism",
+      "entity": "Romania",
+      "recipient": "Federatia Romana de Radioamatorism",
+      "address": "Box 22-50, RO-014780 Bucharest\nROMANIA",
+      "prefixes": [
+        "YO-YR"
+      ],
+      "patterns": [
+        "^Y[O-R][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "罗马尼亚",
+      "contact": ""
+    },
+    {
+      "id": "YS",
+      "name": "Club de Radio Aficionados de El Salvador",
+      "entity": "El Salvador",
+      "recipient": "Club de Radio Aficionados de El Salvador",
+      "address": "Box 517, San Salvador\nEL SALVADOR",
+      "prefixes": [
+        "YS"
+      ],
+      "patterns": [
+        "^YS[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "萨尔瓦多",
+      "contact": ""
+    },
+    {
+      "id": "YT",
+      "name": "SRS",
+      "entity": "Serbia",
+      "recipient": "SRS",
+      "address": "P.O. Box 534, 11102 Belgrade, Serbia",
+      "prefixes": [
+        "YT-YU"
+      ],
+      "patterns": [
+        "^Y[T-U][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "塞尔维亚",
+      "contact": ""
+    },
+    {
+      "id": "YV",
+      "name": "Radio Club Venezolano",
+      "entity": "Venezuela",
+      "recipient": "Radio Club Venezolano",
+      "address": "Box 20285, Caracas 1020-A\nVENEZUELA",
+      "prefixes": [
+        "YV-YY",
+        "4M"
+      ],
+      "patterns": [
+        "^Y[V-Y][0-9][A-Z0-9]*[A-Z]$",
+        "^4M[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "委内瑞拉",
+      "contact": ""
+    },
+    {
+      "id": "Z2",
+      "name": "Zimbabwe QSL Bureau",
+      "entity": "Zimbabwe",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "Z2"
+      ],
+      "patterns": [
+        "^Z2[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "津巴布韦",
+      "contact": ""
+    },
+    {
+      "id": "Z3",
+      "name": "Radioamaterski Sojuz na Makedonija [RSM]",
+      "entity": "North Macedonia",
+      "recipient": "Radioamaterski Sojuz na Makedonija [RSM]",
+      "address": "P.O. Box 477\n1000 Skopje\nNORTH MACEDONIA",
+      "prefixes": [
+        "Z3"
+      ],
+      "patterns": [
+        "^Z3[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "北马其顿",
+      "contact": ""
+    },
+    {
+      "id": "ZA",
+      "name": "Albania QSL Bureau",
+      "entity": "Albania",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "ZA"
+      ],
+      "patterns": [
+        "^ZA[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "closed",
+      "notes": "IARU 公布该局闭局。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "阿尔巴尼亚",
+      "contact": ""
+    },
+    {
+      "id": "ZB",
+      "name": "Gibraltar Amateur Radio Society",
+      "entity": "Gibraltar",
+      "recipient": "Gibraltar Amateur Radio Society",
+      "address": "Box 292\nGIBRALTAR",
+      "prefixes": [
+        "ZB"
+      ],
+      "patterns": [
+        "^ZB[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "直布罗陀",
+      "contact": ""
+    },
+    {
+      "id": "ZC4",
+      "name": "ZC4 QSL Service",
+      "entity": "UK Sovereign Base Areas on Cyprus",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "ZC4"
+      ],
+      "patterns": [
+        "^ZC4[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "IARU 明确说明 ZC4 没有卡局，勿按 5B 塞浦路斯投寄。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "英国驻塞浦路斯主权基地",
+      "contact": ""
+    },
+    {
+      "id": "ZF",
+      "name": "Cayman Amateur Radio Society",
+      "entity": "Cayman Islands",
+      "recipient": "Cayman Amateur Radio Society",
+      "address": "Box 1029 GT, KY1-1102, Grand Cayman\nCAYMAN ISLANDS",
+      "prefixes": [
+        "ZF"
+      ],
+      "patterns": [
+        "^ZF[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "开曼群岛",
+      "contact": ""
+    },
+    {
+      "id": "ZK3",
+      "name": "Tokelau QSL Service",
+      "entity": "Tokelau",
+      "recipient": "",
+      "address": "",
+      "prefixes": [
+        "ZK3"
+      ],
+      "patterns": [
+        "^ZK3[A-Z0-9]*[A-Z]$"
+      ],
+      "status": "unavailable",
+      "notes": "ARRL 的无收卡局名单列有该目的地，资料版本为 2025-04-29。",
+      "source": "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "托克劳",
+      "contact": ""
+    },
+    {
+      "id": "ZP",
+      "name": "Radio Club Paraguayo",
+      "entity": "Paraguay",
+      "recipient": "Radio Club Paraguayo",
+      "address": "Box 512, Asunción 1209\nPARAGUAY",
+      "prefixes": [
+        "ZP"
+      ],
+      "patterns": [
+        "^ZP[0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "巴拉圭",
+      "contact": ""
+    },
+    {
+      "id": "ZR",
+      "name": "South African Radio League",
+      "entity": "South Africa",
+      "recipient": "South African Radio League",
+      "address": "Box 1721, Strubensvallei 1735\nSOUTH AFRICA",
+      "prefixes": [
+        "ZR-ZU"
+      ],
+      "patterns": [
+        "^Z[R-U][0-9][A-Z0-9]*[A-Z]$"
+      ],
+      "status": "active",
+      "notes": "该局的国内投递对象为会员。",
+      "source": "https://www.iaru.org/reference/qsl-bureau-2/",
+      "additional_sources": [
+        "https://www.arrl.org/files/file/QSL/OUTGOING_QSL_SERVICE_2025.pdf"
+      ],
+      "checked_at": "2026-12-03",
+      "domestic": false,
+      "entity_zh": "南非",
+      "contact": ""
+    }
+  ],
+  "scope_note": "目录覆盖 IARU 列出的收卡局、停运局及其公布的特殊转交点，并补充 ARRL 无收卡局名单。状态表示所引来源的公布情况；未公布个人负责人的条目使用协会指定收件组织。"
+}

@@ -1,0 +1,8 @@
+{
+ "compilerOptions": {
+   "target":"ES2022","module":"ESNext","moduleResolution":"bundler","strict":true,
+   "types":["vite/client","node"],"lib":["ES2022","DOM","DOM.Iterable"],
+   "skipLibCheck":true,"noEmit":true,"resolveJsonModule":true,"esModuleInterop":true
+ },
+ "include":["src/**/*.ts","src/**/*.vue","vite.config.ts"]
+}

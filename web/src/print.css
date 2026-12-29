@@ -1,0 +1,107 @@
+#print-view {
+  position: fixed;
+  inset: 0;
+  background: #e7ebed;
+  display: flex;
+  align-items: safe center;
+  flex-direction: column;
+  overflow: auto;
+  z-index: 4000;
+  gap: 20px;
+  padding-bottom: 40px;
+}
+.print-options {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background: white;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 4%;
+  justify-content: center;
+  z-index: 1;
+}
+.print-options select {
+  width: auto;
+}
+.paper {
+  background: white;
+  color: black;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19mm;
+  grid-template-rows: 1fr 10mm auto;
+  align-items: center;
+  justify-items: center;
+  gap: 1mm 2mm;
+  padding: 4mm;
+  box-sizing: border-box;
+  font:
+    3.1mm/1.25 Arial,
+    'Microsoft YaHei',
+    sans-serif;
+  flex: none;
+  box-shadow: 0 3px 16px #15292c22;
+  break-after: page;
+}
+.paper:last-child {
+  break-after: auto;
+}
+.paper section {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.paper section b {
+  font-size: 5mm;
+}
+.paper img {
+  width: 19mm;
+}
+.paper p {
+  margin: 1mm 0 0;
+}
+.paper strong {
+  font: 700 3.2mm monospace;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.paper svg,
+.paper strong {
+  grid-column: 1/-1;
+}
+.paper svg {
+  height: 100%;
+  width: 100%;
+}
+.paper .address {
+  white-space: pre-wrap;
+  font-size: 3.6mm;
+  margin-top: 1mm;
+}
+@media print {
+  html,
+  body {
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+  body > *:not(#print-view),
+  #print-view > p,
+  #print-view .print-options {
+    display: none !important;
+  }
+  #print-view {
+    display: block;
+    position: static;
+    padding: 0;
+    overflow: visible;
+    background: white;
+  }
+  .paper {
+    box-shadow: none;
+    page-break-inside: avoid;
+  }
+}
