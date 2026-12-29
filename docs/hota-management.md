@@ -2,7 +2,7 @@
 
 **开发状态**　两套站点已采用统一 HOTA v1 发布协议。独立网页后台、订阅库、签名服务和投递队列列在 [TODO](../TODO.md)，尚未部署。本文定义首版管理接口，供两个程序共同接入。现有发行人员可先用[离线打包与投递说明](hota.md)。
 
-[OpenAPI 3.1 定义](hota-management.openapi.json)收录 21 个管理操作和 5 个分发操作。`x-status=planned` 表示管理接口草案，`client-contract` 表示客户端采用的分发协议。更新源域名预留，示例站点使用 `.invalid`。文中的 ID、时间、摘要和版本仅供联调参考。
+[OpenAPI 3.1 定义](hota-management.openapi.json)收录 21 个管理操作和 5 个分发操作。`x-status=planned` 表示管理接口草案，`client-contract` 表示客户端采用的分发协议。唯一更新源为 NPCTeam 更新中心 otahelp.npcteam.com，示例站点使用 `.invalid`。文中的 ID、时间、摘要和版本仅供联调参考。
 
 ## 一次发布怎么操作
 
@@ -18,8 +18,8 @@
 
 | 程序 | 固定 `app` 和 `domain` | `edition` | 包与专用字段 |
 | --- | --- | --- | --- |
-| 73Desk · 电波有信 | `73desk` · `deckota.npcteam.com` | 由更新中心分配 | `.73desk`，最大 16 MiB。填写数据库结构版本 `schema`，不提交平台 |
-| 邮迹 · 求戳信管理系统 | `postmark-ledger` · `letterota.npcteam.com` | 由更新中心分配 | `.zip`，最大 64 MiB。填写 `platform`、`build`、`minimum_build` |
+| 73Desk · 电波有信 | `73desk` · `otahelp.npcteam.com` | 由更新中心分配 | `.73desk`，最大 16 MiB。填写数据库结构版本 `schema`，不提交平台 |
+| 邮迹 · 求戳信管理系统 | `postmark-ledger` · `otahelp.npcteam.com` | 由更新中心分配 | `.zip`，最大 64 MiB。填写 `platform`、`build`、`minimum_build` |
 
 - 发布范围为 `app + domain + edition + channel`，邮迹再加 `platform`。平台取 `linux-amd64` 或 `windows-amd64`。分别维护对应的最新清单、历史版本和发布锁。程序目录由服务端配置，客户端不能提交新的更新源或任意下载地址。
 - 在同一范围内，`version` 唯一且按数字段递增。`release` 使用 `x.y.z`，`beta` 使用 `x.y.z-beta.n`。发布时间不得倒退。邮迹的构建号同时递增，最低兼容构建不得大于新构建。已发布版本的包、日志和签名不可修改，纠错发布新版本。
@@ -32,10 +32,10 @@
 
 | 方法 | 主机和路径 | 调用方与结果 |
 | --- | --- | --- |
-| GET | `deckota.npcteam.com/73desk/v1/{edition}/{channel}/latest.json` | 73Desk 检查版本，返回签名 JSON |
-| GET | `deckota.npcteam.com/73desk/v1/{edition}/{channel}/{sha256}.73desk` | 73Desk 下载原始程序包 |
-| GET | `letterota.npcteam.com/postmark-ledger/v1/{edition}/{channel}/{platform}/latest.json` | 邮迹检查版本，返回签名 JSON |
-| GET | `letterota.npcteam.com/postmark-ledger/v1/{edition}/{channel}/{platform}/{sha256}.zip` | 邮迹下载原始程序包 |
+| GET | `otahelp.npcteam.com/73desk/v1/{edition}/{channel}/latest.json` | 73Desk 检查版本，返回签名 JSON |
+| GET | `otahelp.npcteam.com/73desk/v1/{edition}/{channel}/{sha256}.73desk` | 73Desk 下载原始程序包 |
+| GET | `otahelp.npcteam.com/postmark-ledger/v1/{edition}/{channel}/{platform}/latest.json` | 邮迹检查版本，返回签名 JSON |
+| GET | `otahelp.npcteam.com/postmark-ledger/v1/{edition}/{channel}/{platform}/{sha256}.zip` | 邮迹下载原始程序包 |
 | POST | `{base_url}api/hota/push` | 发布端原样发送上述对应的 `latest.json`，`Content-Type: application/json`，最多 64 KiB |
 
 所有下载使用 HTTPS，要求 `200` 且不跟随重定向。两边的推送、拉取和安装均信任各自程序的 RSA 公钥。清单外层只有标准 Base64 的 `payload` 和 `signature`，签名对象为内层 UTF-8 原文字节，算法为 RSA-SHA256（PKCS#1 v1.5）。不另发通知文件或使用备用推送入口。投递不附管理员登录凭据、下载令牌或管理 API 令牌。
@@ -69,7 +69,7 @@
   "base_url": "https://radio.example.invalid/desk/",
   "scope": {
     "app": "73desk",
-    "domain": "deckota.npcteam.com",
+    "domain": "otahelp.npcteam.com",
     "edition": "<发行版标识>",
     "channel": "beta"
   }
@@ -95,7 +95,7 @@
 ```json
 {
   "app": "73desk",
-  "domain": "deckota.npcteam.com",
+  "domain": "otahelp.npcteam.com",
   "edition": "<发行版标识>",
   "channel": "beta",
   "version": "0.3.0-beta.1",

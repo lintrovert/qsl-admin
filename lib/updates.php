@@ -89,7 +89,7 @@ function updatesPage(PDO $db): void
     titleBlock('系统更新','73Desk · 当前版本 '.$active['version'],linkTo('accounts','账号管理'));
     if (aiDemo()) {notice('演示环境禁止升级。');return;}
     echo '<script src="'.deskAsset('updates.js').'" defer></script>';
-    if (!is_readable(hotaPublicKey())) notice('已预留更新源 '.HOTA_ORIGIN.'。请先在服务器安装发布公钥 hota-publisher.pub，本站不会信任未签名的更新。','warn');
+    if (!is_readable(hotaPublicKey())) notice('已预留更新源 '.HOTA_ORIGIN.'。请显式设置 QSL_ADMIN_HOTA_PUBLIC_KEY 为本程序发布公钥的绝对路径。','warn');
     if ($state['message']) notice($state['message'],$state['failed']?'warn':'');
     echo '<div class="split"><div class="stack">';
     panel('HOTA 在线更新',HOTA_CHANNELS[$state['channel']].' · '.($state['checked']?'上次检查 '.date('Y-m-d H:i',$state['checked']):'尚未检查'));

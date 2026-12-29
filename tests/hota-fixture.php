@@ -6,7 +6,7 @@ if (!getenv('DESK_HOTA_FIXTURE') || function_exists('curl_exec') || !in_array(PH
 } else {
     function curl_init(string $url): object
     {
-        if (!preg_match('~^https://deckota\.npcteam\.com(/73desk/v1/[a-z]+/(?:beta|release)/(?:latest\.json|[a-f0-9]{64}\.73desk))$~D',$url,$m)) {
+        if (!preg_match('~^https://otahelp\.npcteam\.com(/73desk/v1/[a-z]+/(?:beta|release)/(?:latest\.json|[a-f0-9]{64}\.73desk))$~D',$url,$m)) {
             throw new RuntimeException('更新地址不符合约定');
         }
         return (object)['file'=>getenv('DESK_HOTA_FIXTURE').$m[1],'status'=>200];

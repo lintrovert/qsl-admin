@@ -3,7 +3,7 @@
   "info": {
     "title": "73Desk 与邮迹 · HOTA v1",
     "version": "1.0.0-draft.1",
-    "description": "更新分发部分描述两套客户端支持的协议。更新源域名预留。管理接口为待实现的设计草案，管理服务不在任一客户端中。所有管理请求按程序和发行版授权。"
+    "description": "更新分发部分描述两套客户端支持的协议。唯一更新源为 NPCTeam 更新中心 otahelp.npcteam.com。管理接口为待实现的设计草案，管理服务不在任一客户端中。所有管理请求按程序和发行版授权。"
   },
   "servers": [{"url":"/api/hota-admin/v1","description":"规划中的管理后台，同源相对路径"}],
   "security": [{"managementToken":[]}],
@@ -625,7 +625,7 @@
         "summary": "73Desk从固定更新源下载签名清单",
         "description": "与推送使用同一份 latest.json，最大 64 KiB。",
         "x-status": "client-contract",
-        "servers": [{"url":"https://deckota.npcteam.com","description":"预留更新源"}],
+        "servers": [{"url":"https://otahelp.npcteam.com","description":"NPCTeam 更新中心"}],
         "security": [],
         "parameters": [
           {"name":"edition","schema":{"$ref":"#/components/schemas/Edition"},"in":"path","required":true},
@@ -647,7 +647,7 @@
         "summary": "73Desk从固定更新源下载程序包",
         "description": "返回原始文件，不转码。最大 16 MiB。",
         "x-status": "client-contract",
-        "servers": [{"url":"https://deckota.npcteam.com","description":"预留更新源"}],
+        "servers": [{"url":"https://otahelp.npcteam.com","description":"NPCTeam 更新中心"}],
         "security": [],
         "parameters": [
           {"name":"edition","schema":{"$ref":"#/components/schemas/Edition"},"in":"path","required":true},
@@ -670,7 +670,7 @@
         "summary": "邮迹从固定更新源下载签名清单",
         "description": "与推送使用同一份 latest.json，最大 64 KiB。无需下载令牌。",
         "x-status": "client-contract",
-        "servers": [{"url":"https://letterota.npcteam.com","description":"预留更新源"}],
+        "servers": [{"url":"https://otahelp.npcteam.com","description":"NPCTeam 更新中心"}],
         "security": [],
         "parameters": [
           {"name":"edition","schema":{"$ref":"#/components/schemas/Edition"},"in":"path","required":true},
@@ -693,7 +693,7 @@
         "summary": "邮迹从固定更新源下载程序包",
         "description": "返回原始文件，不转码。最大 64 MiB。无需下载令牌。",
         "x-status": "client-contract",
-        "servers": [{"url":"https://letterota.npcteam.com","description":"预留更新源"}],
+        "servers": [{"url":"https://otahelp.npcteam.com","description":"NPCTeam 更新中心"}],
         "security": [],
         "parameters": [
           {"name":"edition","schema":{"$ref":"#/components/schemas/Edition"},"in":"path","required":true},
@@ -800,7 +800,7 @@
       },
       "HttpsUrl": {"type":"string","format":"uri","pattern":"^https://","maxLength":2048},
       "App": {"type":"string","enum":["73desk","postmark-ledger"]},
-      "Domain": {"type":"string","enum":["deckota.npcteam.com","letterota.npcteam.com"]},
+      "Domain": {"type":"string","enum":["otahelp.npcteam.com"]},
       "Edition": {"type":"string","pattern":"^[a-z]+$","description":"更新中心分配的发行版标识，示例值为 example。"},
       "Channel": {"type":"string","enum":["release","beta"]},
       "Platform": {"type":"string","enum":["linux-amd64","windows-amd64"]},
@@ -826,7 +826,7 @@
         "examples": [
           {
             "app": "73desk",
-            "domain": "deckota.npcteam.com",
+            "domain": "otahelp.npcteam.com",
             "editions": ["example"],
             "platforms": [],
             "channels": ["release","beta"],
@@ -835,7 +835,7 @@
           },
           {
             "app": "postmark-ledger",
-            "domain": "letterota.npcteam.com",
+            "domain": "otahelp.npcteam.com",
             "editions": ["example"],
             "platforms": ["linux-amd64","windows-amd64"],
             "channels": ["release","beta"],
@@ -879,7 +879,7 @@
         "additionalProperties": false,
         "properties": {
           "app": {"type":"string","const":"73desk"},
-          "domain": {"type":"string","const":"deckota.npcteam.com"},
+          "domain": {"type":"string","const":"otahelp.npcteam.com"},
           "edition": {"$ref":"#/components/schemas/Edition"},
           "channel": {"$ref":"#/components/schemas/Channel"}
         },
@@ -890,7 +890,7 @@
         "additionalProperties": false,
         "properties": {
           "app": {"type":"string","const":"73desk"},
-          "domain": {"type":"string","const":"deckota.npcteam.com"},
+          "domain": {"type":"string","const":"otahelp.npcteam.com"},
           "edition": {"$ref":"#/components/schemas/Edition"},
           "channel": {"$ref":"#/components/schemas/Channel"},
           "version": {"$ref":"#/components/schemas/Version"},
@@ -907,7 +907,7 @@
         "properties": {
           "format": {"type":"integer","const":1},
           "app": {"type":"string","const":"73desk"},
-          "domain": {"type":"string","const":"deckota.npcteam.com"},
+          "domain": {"type":"string","const":"otahelp.npcteam.com"},
           "edition": {"$ref":"#/components/schemas/Edition"},
           "channel": {"$ref":"#/components/schemas/Channel"},
           "version": {"$ref":"#/components/schemas/Version"},
@@ -926,7 +926,7 @@
           {
             "format": 1,
             "app": "73desk",
-            "domain": "deckota.npcteam.com",
+            "domain": "otahelp.npcteam.com",
             "edition": "example",
             "channel": "beta",
             "version": "0.3.0-beta.1",
@@ -944,7 +944,7 @@
         "additionalProperties": false,
         "properties": {
           "app": {"type":"string","const":"postmark-ledger"},
-          "domain": {"type":"string","const":"letterota.npcteam.com"},
+          "domain": {"type":"string","const":"otahelp.npcteam.com"},
           "edition": {"$ref":"#/components/schemas/Edition"},
           "channel": {"$ref":"#/components/schemas/Channel"},
           "platform": {"$ref":"#/components/schemas/Platform"}
@@ -956,7 +956,7 @@
         "additionalProperties": false,
         "properties": {
           "app": {"type":"string","const":"postmark-ledger"},
-          "domain": {"type":"string","const":"letterota.npcteam.com"},
+          "domain": {"type":"string","const":"otahelp.npcteam.com"},
           "edition": {"$ref":"#/components/schemas/Edition"},
           "channel": {"$ref":"#/components/schemas/Channel"},
           "platform": {"$ref":"#/components/schemas/Platform"},
@@ -975,7 +975,7 @@
         "properties": {
           "format": {"type":"integer","const":1},
           "app": {"type":"string","const":"postmark-ledger"},
-          "domain": {"type":"string","const":"letterota.npcteam.com"},
+          "domain": {"type":"string","const":"otahelp.npcteam.com"},
           "edition": {"$ref":"#/components/schemas/Edition"},
           "channel": {"$ref":"#/components/schemas/Channel"},
           "platform": {"$ref":"#/components/schemas/Platform"},
@@ -1011,7 +1011,7 @@
           {
             "format": 1,
             "app": "postmark-ledger",
-            "domain": "letterota.npcteam.com",
+            "domain": "otahelp.npcteam.com",
             "edition": "example",
             "channel": "release",
             "version": "2.1.0",
@@ -1045,7 +1045,7 @@
           {
             "name": "演示台站",
             "base_url": "https://radio.example.invalid/desk/",
-            "scope": {"app":"73desk","domain":"deckota.npcteam.com","edition":"example","channel":"beta"}
+            "scope": {"app":"73desk","domain":"otahelp.npcteam.com","edition":"example","channel":"beta"}
           }
         ]
       },
@@ -1072,7 +1072,7 @@
           {
             "name": "演示台站",
             "base_url": "https://radio.example.invalid/desk/",
-            "scope": {"app":"73desk","domain":"deckota.npcteam.com","edition":"example","channel":"beta"},
+            "scope": {"app":"73desk","domain":"otahelp.npcteam.com","edition":"example","channel":"beta"},
             "id": "t_01",
             "enabled": true,
             "revision": 2
@@ -1095,7 +1095,7 @@
         "examples": [
           {
             "app": "73desk",
-            "domain": "deckota.npcteam.com",
+            "domain": "otahelp.npcteam.com",
             "edition": "example",
             "channel": "beta",
             "version": "0.3.0-beta.1",
@@ -1150,7 +1150,7 @@
             "id": "r_01",
             "spec": {
               "app": "73desk",
-              "domain": "deckota.npcteam.com",
+              "domain": "otahelp.npcteam.com",
               "edition": "example",
               "channel": "beta",
               "version": "0.3.0-beta.1",
@@ -1209,7 +1209,7 @@
               "id": "r_01",
               "spec": {
                 "app": "73desk",
-                "domain": "deckota.npcteam.com",
+                "domain": "otahelp.npcteam.com",
                 "edition": "example",
                 "channel": "beta",
                 "version": "0.3.0-beta.1",
@@ -1228,8 +1228,8 @@
             "eligible": 1,
             "excluded": 0,
             "expires": 1798503000,
-            "manifest_url": "https://deckota.npcteam.com/73desk/v1/example/beta/latest.json",
-            "package_url": "https://deckota.npcteam.com/73desk/v1/example/beta/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.73desk"
+            "manifest_url": "https://otahelp.npcteam.com/73desk/v1/example/beta/latest.json",
+            "package_url": "https://otahelp.npcteam.com/73desk/v1/example/beta/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.73desk"
           }
         ]
       },

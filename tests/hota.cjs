@@ -15,7 +15,7 @@ async function main() {
   const scratch=await fs.mkdtemp(path.join(os.tmpdir(),'73desk-hota-'));
   const site=path.join(scratch,'site'),publisher=path.join(scratch,'keys'),feed=path.join(scratch,'feed');
   const env={...process.env,QSL_ADMIN_DATA_DIR:site,QSL_ADMIN_SESSION_NAME:'test_hota',QSL_ADMIN_SCAN_ENABLED:'0',
-    QSL_ADMIN_SCAN_MODEL:'',QSL_ADMIN_SCAN_ENDPOINT:'',QSL_ADMIN_SCAN_API_KEY:'',QSL_ADMIN_HOTA_PUBLIC_KEY:'',DESK_HOTA_FIXTURE:feed};
+    QSL_ADMIN_SCAN_MODEL:'',QSL_ADMIN_SCAN_ENDPOINT:'',QSL_ADMIN_SCAN_API_KEY:'',QSL_ADMIN_HOTA_PUBLIC_KEY:path.join(site,'trusted-publisher.pub'),DESK_HOTA_FIXTURE:feed};
   const options={cwd:root,env,windowsHide:true};
   const run=(...args)=>execFileSync(php,args,{...options,encoding:'utf8'});
   const edition=run('-r','require "lib/runtime.php"; echo DESK_EDITION;');
@@ -90,7 +90,7 @@ async function main() {
     assert.deepEqual(Object.keys(signed).sort(),['payload','signature']);
     assert.equal(verify('sha256',payload,await fs.readFile(path.join(publisher,'hota-publisher.pub')),Buffer.from(signed.signature,'base64')),true);
     assert.deepEqual(Object.keys(meta).sort(),['app','bytes','channel','domain','edition','expires','format','notes','published','schema','sha256','version']);
-    assert.deepEqual([meta.format,meta.app,meta.domain,meta.edition,meta.channel,meta.version],[1,'73desk','deckota.npcteam.com',edition,channel,version]);
+    assert.deepEqual([meta.format,meta.app,meta.domain,meta.edition,meta.channel,meta.version],[1,'73desk','otahelp.npcteam.com',edition,channel,version]);
     assert.equal(meta.bytes,bytes.length);
     assert.equal(meta.sha256,createHash('sha256').update(bytes).digest('hex'));
     assert.equal(meta.notes,await fs.readFile(notes,'utf8'));
@@ -121,7 +121,7 @@ async function main() {
     await action('check',{},422);
     assert.equal(state().channel,'release');assert.equal(state().policy,'manual');
     run('bin/release.php','keys',publisher);
-    await fs.copyFile(path.join(publisher,'hota-publisher.pub'),path.join(site,'hota-publisher.pub'));
+    await fs.copyFile(path.join(publisher,'hota-publisher.pub'),path.join(site,'trusted-publisher.pub'));
     await fs.writeFile(notes,'新增站点入口\n<script>not-html</script>');
     const first=await publish('release','1.0.0');
     const original=await fs.readFile(first.latest);
@@ -136,7 +136,7 @@ async function main() {
     await push(original,415,'text/plain');
     await push('',400);
     await push(Buffer.alloc(65537),400);
-    for (const other of [{app:'postmark-ledger'},{domain:'letterota.npcteam.com'},{channel:'beta'},{edition:'unknown'},{url:'https://untrusted.example.invalid'},
+    for (const other of [{app:'postmark-ledger',domain:'otahelp.npcteam.com'},{domain:'not-a-publisher.example.invalid'},{channel:'beta'},{edition:'unknown'},{url:'https://untrusted.example.invalid'},
       {format:2},{schema:undefined},{version:'1.0.0 '},{sha256:' '+first.meta.sha256},{platform:'linux-amd64'}]) {
       const message=Buffer.from(JSON.stringify({...first.meta,...other}));
       const signed={payload:message.toString('base64'),signature:sign('sha256',message,await fs.readFile(priv)).toString('base64')};

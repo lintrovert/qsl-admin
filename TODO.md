@@ -1,3 +1,7 @@
+# PHP 版维护记录
+
+PHP 版已结束维护。以下内容保留为归档时的记录，后续开发和验收以仓库根目录的 TODO 为准。
+
 # 73Desk · 开发待办
 
 勾选表示本仓库已有对应实现或测试。未勾选项附有验收条件。[安装和使用](README.md) · [站点与证书](docs/hosting.md) · [HOTA 客户端与发布工具](docs/hota.md)
@@ -8,8 +12,8 @@
 
 | 程序 | 固定更新源 | 发行版 | 平台 | 通道 |
 | --- | --- | --- | --- | --- |
-| 73Desk · 电波有信 (`73desk`) | `deckota.npcteam.com` | 由更新中心分配 | 不分平台 | `release`、`beta` |
-| 邮迹 · 求戳信管理系统 (`postmark-ledger`) | `letterota.npcteam.com` | 由更新中心分配 | `linux-amd64`、`windows-amd64` | `release`、`beta` |
+| 73Desk · 电波有信 (`73desk`) | `otahelp.npcteam.com` | 由更新中心分配 | 不分平台 | `release`、`beta` |
+| 邮迹 · 求戳信管理系统 (`postmark-ledger`) | `otahelp.npcteam.com` | 由更新中心分配 | `linux-amd64`、`windows-amd64` | `release`、`beta` |
 
 ### 发布流程与验收
 

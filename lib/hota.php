@@ -39,7 +39,8 @@ function hotaLock(callable $work): mixed
 
 function hotaPublicKey(): string
 {
-    return getenv('QSL_ADMIN_HOTA_PUBLIC_KEY')?:dataDirectory().'/hota-publisher.pub';
+    $file=trim((string)getenv('QSL_ADMIN_HOTA_PUBLIC_KEY'));
+    return (str_starts_with($file,'/') || preg_match('~^[a-zA-Z]:[\\\\/]~',$file))?$file:'';
 }
 
 function hotaFeed(string $channel): string

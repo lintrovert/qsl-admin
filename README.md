@@ -1,4 +1,6 @@
-# 73Desk · 电波有信
+# 73Desk · 电波有信 · PHP 存档版
+
+> 本轮为 PHP 版最后一次维护。旧版只供离线查阅、迁移核对和应急恢复，日常使用请从仓库根目录启动新版。两代程序不可共用写入中的数据库，勿将本目录作为站点根目录。
 
 **73Desk – Intelligent QSL Management System**
 
@@ -52,7 +54,7 @@ php bin/gateway.php --serve
 
 ## HOTA 在线更新
 
-1. 在服务器安装对应发行版的发布公钥，保持网关或独立后台任务运行。73Desk 固定使用预留更新源 `deckota.npcteam.com`。仓库未附生产公钥、可用更新源。
+1. 在服务器安装对应发行版的发布公钥，保持网关或独立后台任务运行。73Desk 固定使用NPCTeam 更新中心 `otahelp.npcteam.com`。仓库未附生产公钥、可用更新源。
 2. 管理员进入「账号管理 → [系统更新](http://127.0.0.1:8093/index.php?view=updates)」。默认选择 Release 和手动检查，也可切到 Beta。点击「检查更新」后查阅日志，选择仅下载、一键升级、24 小时后提醒或跳过。安装前重新验签、核对包摘要并备份数据库。
 3. 定期提醒和自动升级每 6 小时检查。自动升级须勾选授权。接收签名推送另有独立开关，默认关闭。只有自动模式会在收到合格新版本时主动入队。检查或安装失败可查看最近操作，数据库结构兼容时支持回退。
 4. 开启推送后，将页面显示的完整接收地址交给可信发布方。两套程序只使用 `POST /api/hota/push`，请求正文与下载的 RSA 签名 `latest.json` 完全相同。旧查询参数入口已移除。更新源主机与安装站点地址分别配置，站点地址不能修改发布源。
@@ -159,7 +161,7 @@ PHP 内置服务器适合本机体验。部署为多人使用的站点时，将 
 | `var/sessions/` | 登录会话 |
 | `var/site_tls.key`、`var/certificates/` | 内置 SSL 配置解密文件、自动证书及续期账户。限制访问并纳入私有备份 |
 | `var/hota/`、`var/hota-publisher.pub` | 已安装的程序版本、更新包、数据库快照和更新验签公钥。随数据库一起恢复 |
-| `QSL_ADMIN_HOTA_PUBLIC_KEY` | 可指定站点信任的 RSA 公钥文件绝对路径，默认使用数据目录中的 `hota-publisher.pub`。私钥仅留在发行端 |
+| `QSL_ADMIN_HOTA_PUBLIC_KEY` | 须显式指定本站 RSA 公钥文件绝对路径，未指定时关闭更新。私钥仅留在发行端 |
 | `QSL_ADMIN_PORT`、`QSL_ADMIN_CADDY` | 本地 HTTP 后端端口与 Caddy 可执行文件绝对路径 |
 | `QSL_ADMIN_TRUSTED_PROXIES` | 除回环外允许转发 HTTPS 协议的代理 IP，多个 IP 用英文逗号分隔 |
 | `var/directory.key` | 在管理页保存 QRZ.COM 查询账号时生成，用于解密该配置 |
