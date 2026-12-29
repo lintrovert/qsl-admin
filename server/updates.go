@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/x509"
 	"encoding/json"
 	"io"
 	"mime"
@@ -20,9 +21,27 @@ type updateState struct {
 }
 
 func (s *desk) updateDir() string { return filepath.Join(s.dir, "hota-go", edition) }
-func (s *desk) updatesReady() bool {
-	return !s.demo && os.Getenv("DESK_SUPERVISED") == "1" && s.publisher() != nil
+
+// 只向管理员返回可信公钥的 SPKI 摘要和各项状态，不返回文件路径、凭据或密钥原文。
+type updateAccess struct {
+	fingerprint string
+	supervised  bool
+	ready       bool
 }
+
+func (s *desk) updateAccess() updateAccess {
+	a := updateAccess{supervised: os.Getenv("DESK_SUPERVISED") == "1"}
+	if !s.demo {
+		if key := s.publisher(); key != nil {
+			if der, err := x509.MarshalPKIXPublicKey(key); err == nil {
+				a.fingerprint = digest(der)
+			}
+		}
+	}
+	a.ready = !s.demo && a.supervised && a.fingerprint != ""
+	return a
+}
+func (s *desk) updatesReady() bool { return s.updateAccess().ready }
 func (s *desk) updatePrefs() M {
 	p := config(s.db, "desk_updates")
 	if !allowed(str(p, "channel"), "beta", "release") {
@@ -30,6 +49,23 @@ func (s *desk) updatePrefs() M {
 	}
 	if !allowed(str(p, "policy"), "manual", "notify", "auto") {
 		p["policy"] = "manual"
+	}
+	// 升级自旧版时只保留当前协议可解析的候选和进度，避免旧清单阻断登录。
+	ch := str(p, "channel")
+	if latest := fields(p["latest"]); len(latest) != 0 && !checkVersion(str(latest, "version"), ch) {
+		for _, key := range []string{"latest", "raw", "downloaded", "skip", "later", "checked", "failed"} {
+			delete(p, key)
+		}
+		if str(p, "queue") != "revert" {
+			delete(p, "queue")
+		}
+		p["message"] = "上次清单属于旧版本格式，请重新检查更新。"
+	}
+	highest := fields(p["highest"])
+	for channel, value := range highest {
+		if !checkVersion(str(fields(value), "version"), channel) {
+			delete(highest, channel)
+		}
 	}
 	return p
 }
@@ -45,9 +81,17 @@ func (s *desk) updatesView() M {
 	p := s.updatePrefs()
 	delete(p, "raw")
 	p["version"] = version
+	p["display_version"] = "V." + version
 	p["edition"] = edition
 	p["domain"] = feedDomain
-	p["ready"] = s.updatesReady()
+	access := s.updateAccess()
+	p["ready"] = access.ready
+	p["supervised"] = access.supervised
+	p["publisher_fingerprint"] = access.fingerprint
+	p["publisher_source"] = "builtin"
+	p["push_ready"] = access.ready && yes(p, "accept_push")
+	p["app"] = "73desk"
+	p["schema"] = schemaVersion
 	p["url"] = s.baseURL()
 	p["result"] = s.slotInfo()
 	x := fields(p["latest"])

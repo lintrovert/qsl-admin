@@ -4,13 +4,13 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto"
-	"crypto/rand"
+
 	"crypto/rsa"
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
-	"encoding/pem"
+
 	"fmt"
 	"io"
 	"os"
@@ -19,7 +19,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"time"
+
 	"unicode"
 	"unicode/utf8"
 )
@@ -35,23 +35,21 @@ func feed(ch string) string {
 	return "https://" + feedDomain + "/73desk/v1/" + edition + "/" + ch + "/"
 }
 
-var versionRx = regexp.MustCompile(`^(0|[1-9][0-9]{0,6})\.(0|[1-9][0-9]{0,6})\.(0|[1-9][0-9]{0,6})(?:-beta\.([1-9][0-9]{0,6}))?$`)
+var versionRx = regexp.MustCompile(`^(0|[1-9][0-9]{0,6})\.(0|[1-9][0-9]{0,6})\.(0|[1-9][0-9]{0,6})\.(beta|release)$`)
 var shaRx = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
 func checkVersion(ver, ch string) bool {
 	m := versionRx.FindStringSubmatch(ver)
-	return m != nil && (ch == "beta" && m[4] != "" || ch == "release" && m[4] == "")
+	return m != nil && m[4] == ch
 }
 func cmp(a, b string) int {
 	parse := func(v string) []int {
 		p := versionRx.FindStringSubmatch(v)
 		require(p != nil, "版本格式有误。")
 		parts := []int{}
-		for i := 1; i <= 4; i++ {
+		// 版本先比较三个数字。通道必须单独匹配，不能靠更换后缀升级。
+		for i := 1; i <= 3; i++ {
 			n, _ := strconv.Atoi(p[i])
-			if i == 4 && n == 0 {
-				n = 10000000
-			}
 			parts = append(parts, n)
 		}
 		return parts
@@ -67,30 +65,21 @@ func cmp(a, b string) int {
 	}
 	return 0
 }
-func (s *desk) publisher() *rsa.PublicKey {
-	name := strings.TrimSpace(os.Getenv("QSL_ADMIN_HOTA_PUBLIC_KEY"))
-	if !filepath.IsAbs(name) {
-		return nil
-	}
-	info, err := os.Lstat(name)
-	if err != nil || !info.Mode().IsRegular() || info.Size() > 16384 {
-		return nil
-	}
-	data, e := os.ReadFile(name)
-	if e != nil {
-		return nil
-	}
-	block, rest := pem.Decode(data)
-	if block == nil || block.Type != "PUBLIC KEY" || len(bytes.TrimSpace(rest)) != 0 {
-		return nil
-	}
-	pk, e := x509.ParsePKIXPublicKey(block.Bytes)
+
+// 发行版身份、SPKI 和指纹随源码编译。启动和验签均只使用此公钥。
+func sourcePublisher() *rsa.PublicKey {
+	require(publisherEdition == edition, "发行版与公钥归属不一致。")
+	der, e := base64.StdEncoding.Strict().DecodeString(publisherSPKI)
+	require(e == nil && digest(der) == publisherSHA256, "内置发布公钥指纹不符。")
+	pk, e := x509.ParsePKIXPublicKey(der)
 	key, ok := pk.(*rsa.PublicKey)
-	if e != nil || !ok || key.N.BitLen() < 2048 || key.N.BitLen() > 8192 {
-		return nil
-	}
+	require(e == nil && ok && key.N.BitLen() == 3072, "内置发布公钥无效。")
 	return key
 }
+
+var releasePublisher = sourcePublisher()
+
+func (s *desk) publisher() *rsa.PublicKey { return releasePublisher }
 func signedObject(raw []byte, keys string) M {
 	msg := "签名清单格式无效。"
 	require(len(raw) > 0 && len(raw) <= 65536 && utf8.Valid(raw), msg)
@@ -175,39 +164,7 @@ func unpack(pkg []byte, meta M) []byte {
 	require(len(local) > 0, "缺少本平台程序。")
 	return local
 }
-func releaseCLI(args []string) {
-	if len(args) == 2 && args[0] == "keys" {
-		dir := args[1]
-		require(!fileExists(dir), "请使用全新的离线密钥目录。")
-		must(os.MkdirAll(dir, 0700))
-		private, e := rsa.GenerateKey(rand.Reader, 3072)
-		must(e)
-		priv, e := x509.MarshalPKCS8PrivateKey(private)
-		must(e)
-		pub, e := x509.MarshalPKIXPublicKey(&private.PublicKey)
-		must(e)
-		writeFileNew(filepath.Join(dir, "publisher.pem"), pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: priv}))
-		writeFileNew(filepath.Join(dir, "hota-publisher.pub"), pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pub}))
-		fmt.Println("仅向站点分发 hota-publisher.pub，离线保管 publisher.pem。")
-		return
-	}
-	require(len(args) == 7 && args[0] == "pack", "用法 73desk hota keys 离线目录 或 hota pack 通道 版本 说明文件 私钥 输出目录 双平台程序目录")
-	ch, v, notes, keyFile, output, input := args[1], args[2], args[3], args[4], args[5], args[6]
-	require(checkVersion(v, ch) && v == version, "请使用与版本和通道一致的发布程序。")
-	keyFile, e := filepath.Abs(keyFile)
-	must(e)
-	for _, p := range []string{input, output} {
-		root, e := filepath.Abs(p)
-		must(e)
-		rel, e := filepath.Rel(root, keyFile)
-		require(e != nil || !filepath.IsLocal(rel), "私钥不能放入程序目录或发布目录。")
-	}
-	note := validateNotes(strings.TrimSpace(string(readRegular(notes, 40000))))
-	block, _ := pem.Decode(readRegular(keyFile, 16384))
-	require(block != nil && block.Type == "PRIVATE KEY", "请选择 PKCS#8 私钥。")
-	p, e := x509.ParsePKCS8PrivateKey(block.Bytes)
-	k, ok := p.(*rsa.PrivateKey)
-	require(e == nil && ok && k.N.BitLen() >= 2048 && k.N.BitLen() <= 8192, "请选择受支持的 RSA 密钥。")
+func buildUpdateBundle(input, v string) []byte {
 	var data bytes.Buffer
 	z := zip.NewWriter(&data)
 	for _, platform := range []string{"windows-amd64", "linux-amd64"} {
@@ -221,17 +178,28 @@ func releaseCLI(args []string) {
 	}
 	must(z.Close())
 	require(data.Len() <= maxUpdate, "安装包超过 64 MiB。")
-	sha := digest(data.Bytes())
-	published := time.Now().Unix()
-	meta := M{"format": 1, "app": "73desk", "domain": feedDomain, "edition": edition, "schema": schemaVersion, "channel": ch, "version": v, "notes": note, "sha256": sha, "bytes": data.Len(), "published": published, "expires": published + 90*86400}
-	_ = unpack(data.Bytes(), meta)
-	payload := []byte(jsonText(meta))
-	hash := sha256.Sum256(payload)
-	signature, e := rsa.SignPKCS1v15(rand.Reader, k, crypto.SHA256, hash[:])
+	return data.Bytes()
+}
+
+// 供更新中心审核。此路径既不接收签名私钥，也不产生可投递的 latest.json。
+func prepareRelease(channel, notes, output, input string) {
+	require(checkVersion(version, channel), "通道必须与构建版本一致。")
+	note := validateNotes(strings.TrimSpace(string(readRegular(notes, 40000))))
+	data := buildUpdateBundle(input, version)
+	sha := digest(data)
+	_ = unpack(data, M{"bytes": len(data), "sha256": sha, "version": version})
+	spec := M{"app": "73desk", "domain": feedDomain, "edition": edition, "channel": channel, "version": version, "schema": schemaVersion, "notes": note}
+	body, e := json.MarshalIndent(spec, "", "  ")
 	must(e)
-	out := filepath.Join(output, "73desk", "v1", edition, ch)
-	must(os.MkdirAll(out, 0755))
-	writeFileNew(filepath.Join(out, sha+".73desk"), data.Bytes())
-	writeFileNew(filepath.Join(out, "latest.json"), []byte(jsonText(M{"payload": payload, "signature": signature})))
-	fmt.Println("签名完成", edition, v, "请先上传程序包，再发布和推送同一份 latest.json。")
+	body = append(body, '\n')
+	must(os.Mkdir(output, 0700))
+	writeFileNew(filepath.Join(output, sha+".73desk"), data)
+	writeFileNew(filepath.Join(output, "spec.json"), body)
+	writeFileNew(filepath.Join(output, "SHA256SUMS.txt"), []byte(sha+"  "+sha+".73desk\n"+digest(body)+"  spec.json\n"))
+	fmt.Println("更新中心待审核包已生成", edition, version, len(data), sha)
+}
+
+func releaseCLI(args []string) {
+	require(len(args) == 5 && args[0] == "prepare", "用法 73desk hota prepare 通道 说明文件 新输出目录 双平台程序目录。发布签名由更新中心处理。")
+	prepareRelease(args[1], args[2], args[3], args[4])
 }

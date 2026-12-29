@@ -176,7 +176,7 @@ export async function session() {
   state.setup = m.setup
   state.demo = m.demo
   state.edition = m.edition
-  state.version = m.version
+  state.version = m.display_version || m.version
   state.csrf = m.csrf || ''
   state.local = m.local
   state.url = m.url

@@ -1,13 +1,25 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { api, state, baseAddress, prettyTime, type Row, useWork } from './core'
-import { CloudDownload, RefreshCw, RotateCcw } from '@lucide/vue'
+import { api, state, baseAddress, prettyTime, type Row, useWork, notify } from './core'
+import { CloudDownload, RefreshCw, RotateCcw, Copy, CheckCircle2, CircleAlert } from '@lucide/vue'
 const details = ref<Row>(),
+  savedPush = ref(false),
   consent = ref(false),
   { run, busy, error } = useWork()
+async function copyFingerprint() {
+  const fp = details.value?.publisher_fingerprint
+  if (!fp) return
+  try {
+    await navigator.clipboard.writeText(fp)
+    notify('公钥指纹已复制')
+  } catch {
+    notify('请选中指纹后手动复制。', true)
+  }
+}
 onMounted(() =>
   run(async () => {
     details.value = await api('updates')
+    savedPush.value = !!details.value?.accept_push
   })
 )
 function action(task: string) {
@@ -25,6 +37,7 @@ function action(task: string) {
       confirm: ['upgrade', 'revert'].includes(task)
     })
     consent.value = false
+    savedPush.value = !!details.value?.accept_push
     state.update = (await api('me')).update || ''
   }, '更新操作已提交。')
 }
@@ -34,12 +47,52 @@ function action(task: string) {
     <section class="panel pad stack">
       <div class="spread">
         <h2>73Desk</h2>
-        <span class="pill approved">{{ details.version }}</span>
+        <span class="pill approved">{{ details.display_version || details.version }}</span>
       </div>
       <p class="sub">NPCTeam 更新中心 · {{ details.domain }}</p>
-      <div v-if="!details.ready" class="hint warn">
-        未开启更新。请在服务器通过 QSL_ADMIN_HOTA_PUBLIC_KEY 显式指定 73Desk 的 RSA
-        发布公钥绝对路径，再重启程序。
+      <div class="update-access">
+        <div class="spread">
+          <strong>服务器配置</strong>
+          <span class="pill" :class="details.ready ? 'approved' : 'cancelled'">
+            {{ state.demo ? '演示模式' : details.ready ? '本机已就绪' : '待配置' }}
+          </span>
+        </div>
+        <div
+          v-for="item in [
+            { name: '发布公钥', ok: !!details.publisher_fingerprint, yes: '已载入', no: '未载入' },
+            { name: '托管启动', ok: details.supervised, yes: '已启动', no: '未启动' },
+            {
+              name: '签名通知',
+              ok: details.push_ready,
+              yes: '已允许接收',
+              no: savedPush ? '等待服务器配置' : '未启用'
+            }
+          ]"
+          :key="item.name"
+          class="spread"
+        >
+          <span>{{ item.name }}</span>
+          <span class="update-status" :class="{ good: item.ok }">
+            <CheckCircle2 v-if="item.ok" :size="15" />
+            <CircleAlert v-else :size="15" />
+            {{ item.ok ? item.yes : item.no }}
+          </span>
+        </div>
+        <template v-if="details.publisher_fingerprint">
+          <div class="spread">
+            <small>内置公钥指纹 · SHA-256</small>
+            <button class="text-btn" @click="copyFingerprint">
+              <Copy :size="14" />
+              复制指纹
+            </button>
+          </div>
+          <code class="mono wrap-text">{{ details.publisher_fingerprint }}</code>
+          <small>请与更新中心对应发行版的指纹核对。更换验签公钥需重新编译程序。</small>
+        </template>
+      </div>
+      <div v-if="!details.ready && !state.demo" class="hint warn wrap-text">
+        <p v-if="!details.publisher_fingerprint">当前程序没有有效的内置验签公钥，请核对发行版及程序来源。</p>
+        <p v-if="!details.supervised">请通过 73Desk 基础程序启动托管进程。</p>
       </div>
       <div>
         <button class="btn dark" @click="action('check')" :disabled="!details.ready || busy">
@@ -49,7 +102,7 @@ function action(task: string) {
       </div>
       <p v-if="details.message" class="hint">{{ details.message }}</p>
       <section v-if="details.latest" class="stack qso-block">
-        <h2>{{ details.latest.version }} · {{ details.latest.channel }}</h2>
+        <h2>V.{{ details.latest.version }}</h2>
         <small>
           {{ prettyTime(details.latest.published) }} · {{ (details.latest.bytes / 1048576).toFixed(1) }} MiB
         </small>
@@ -79,7 +132,7 @@ function action(task: string) {
     <section class="panel pad stack">
       <h2>更新偏好</h2>
       <label>
-        通道
+        更新通道
         <select v-model="details.channel">
           <option value="release">Release · 正式版</option>
           <option value="beta">Beta · 测试版</option>
@@ -109,8 +162,37 @@ function action(task: string) {
       >
         保存更新偏好
       </button>
-      <small>接收通知不会自动授权安装。更新将影响全站。</small>
+      <small>保存后生效。接收通知不会自动授权安装。更新将影响全站。</small>
     </section>
   </div>
   <p class="error" v-if="error">{{ error }}</p>
 </template>
+<style scoped>
+.update-access {
+  display: grid;
+  min-width: 0;
+  gap: 11px;
+  border: 1px solid var(--line, #dce5e2);
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.update-access code {
+  display: block;
+  padding: 10px;
+  font-size: 12px;
+  background: #f3f6f5;
+  border-radius: 7px;
+  word-break: break-all;
+  user-select: all;
+}
+.update-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8b591f;
+}
+.update-status.good {
+  color: #21654e;
+}
+</style>

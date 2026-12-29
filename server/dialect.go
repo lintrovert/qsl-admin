@@ -135,7 +135,8 @@ func checkConnection(m M) M {
 func remoteDB(m M) *sql.DB {
 	driver := str(m, "driver")
 	host := net.JoinHostPort(str(m, "host"), str(m, "port"))
-	var dsn string
+	var db *sql.DB
+	var e error
 	switch driver {
 	case "mysql":
 		c := mysql.NewConfig()
@@ -148,17 +149,20 @@ func remoteDB(m M) *sql.DB {
 		c.ReadTimeout = 60 * time.Second
 		c.WriteTimeout = 60 * time.Second
 		c.ClientFoundRows = true
-		c.TLSConfig = pick(yes(m, "tls"), "true", "false")
-		c.Params = map[string]string{"charset": "utf8mb4"}
-		dsn = c.FormatDSN()
+		if err := configureMySQLTransport(c, yes(m, "tls")); err != nil {
+			fail(422, err.Error())
+		}
+		require(c.Apply(mysql.Charset("utf8mb4", "")) == nil, "无法配置 MySQL 字符集。")
+		connector, err := mysql.NewConnector(c)
+		require(err == nil, "无法配置 MySQL 驱动。")
+		db = sql.OpenDB(connector)
 	case "postgres":
 		u := url.URL{Scheme: "postgres", Host: host, Path: "/" + str(m, "database"), User: url.UserPassword(str(m, "username"), text(m["password"]))}
 		u.RawQuery = url.Values{"sslmode": {pick(yes(m, "tls"), "verify-full", "disable")}, "connect_timeout": {"6"}, "client_encoding": {"UTF8"}}.Encode()
-		dsn = u.String()
+		db, e = sql.Open(driver, u.String())
 	default:
 		fail(422, "未知数据库驱动。")
 	}
-	db, e := sql.Open(driver, dsn)
 	require(e == nil, "无法加载数据库驱动。")
 	db.SetMaxOpenConns(1)
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)

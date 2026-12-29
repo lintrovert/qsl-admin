@@ -4,9 +4,16 @@
 
 73Desk 面向代管一个或多个业余无线电台的 QSL 管理员。它把实物卡片、通联、标签和寄送记录归到具体台站，个人用户可以申请卡片、查进度和确认签收。
 
-当前为 **1.0.0-beta.3**，数据结构 v5。Go 1.27 和 Gin 提供 HTTP 服务，Vue 3、TypeScript、Vite 和 Naive UI 构建界面。发行程序已内嵌前端，运行时不需要 PHP、Node.js 或额外 Web 服务器。PHP 版已结束维护，原源码、老版测试和旧说明独立归档在 [PHP 末版及完整历史](https://github.com/lintrovert/qsl-admin/tree/legacy/php)。
+当前源码为 **V.0.1.4.beta**，数据结构 v5。Go 1.27 和 Gin 提供 HTTP 服务，Vue 3、TypeScript、Vite 和 Naive UI 构建界面。发行程序已内嵌前端，运行时不需要 PHP、Node.js 或额外 Web 服务器。PHP 版已结束维护，原源码、老版测试和旧说明独立归档在 [PHP 末版及完整历史](https://github.com/lintrovert/qsl-admin/tree/legacy/php)。
 
-[下载 73Desk 1.0.0-beta.3](https://github.com/lintrovert/qsl-admin/releases/tag/v1.0.0-beta.3) · [迁移与备份](docs/migration.md) · [部署与 HTTPS](docs/hosting.md) · [HOTA 更新](docs/hota.md) · [测试](docs/testing.md) · [开发待办](TODO.md)
+[历史发行包 1.0.0-beta.3](https://github.com/lintrovert/qsl-admin/releases/tag/v1.0.0-beta.3) · [迁移与备份](docs/migration.md) · [部署与 HTTPS](docs/hosting.md) · [HOTA 更新](docs/hota.md) · [测试](docs/testing.md) · [开发待办](TODO.md)
+
+## V.0.1.4.beta 更新内容
+
+- 程序内置 NPCTeam 更新中心的固定验签公钥。公开下载清单和程序包不需要令牌。默认手动检查，接收推送和自动安装需要管理员分别启用。
+- 版本改用 `0.1.4.beta`、`0.1.5.release` 格式，界面加 `V.`。版本变化只比较通道前的三段数字。旧版无法接收点分格式，首次切换需备份后手动更换基础程序，保留原数据路径。
+- 更新页可核对公钥指纹、托管状态和通知开关。模型设置区分密钥保存与实际使用状态。云 MySQL 可验证指定 CA 和实例指纹。
+- `73desk hota prepare` 支持生成双平台待审包，无需在制包机存放签名私钥。见[更新中心制包](docs/hota.md#为更新中心制包)。
 
 ## 1.0.0-beta.3 更新内容
 
@@ -82,8 +89,8 @@
 
 - 设置数据目录时使用 `-data` 或 `DESK_DATA_DIR`。不要将数据目录置于可静态下载的目录，也不要将证书、私钥和数据库加入源码或发行包。
 - `QSL_ADMIN_PORT`、`QSL_ADMIN_TRUSTED_PROXIES`、`QSL_ADMIN_QRZ_USER`、`QSL_ADMIN_QRZ_PASSWORD` 和 `QSL_ADMIN_SCAN_*` 的用法见[部署说明](docs/hosting.md)。使用后台保存的 API Key 与站点密钥需一起备份。
-- 系统更新只信任 NPCTeam 更新中心 `otahelp.npcteam.com` 下本程序的发行路径。站点必须显式配置 `QSL_ADMIN_HOTA_PUBLIC_KEY`。只接收 `POST /api/hota/push`，同一份签名 `latest.json` 用于拉取和推送。自动安装需要本地管理员单独授权。
-- 73Desk 与邮迹共用的 `hota-center` 0.1.0-beta.1 已完成独立后台和本机联调。中心可上传程序包、填写日志、确认发布及查询站点回执。本站不提供中心管理路由，也不会通过 GitHub Release 自动推送。生产接入需另行部署和核验公钥。见[管理与分发接口](docs/hota-management.md)、[OpenAPI 3.1](docs/hota-management.openapi.json)及 [TODO](TODO.md)。
+- 系统更新只信任 `otahelp.npcteam.com` 对应程序、发行版和通道的签名清单。程序将独立的 RSA 3072 位验签公钥固定在 `server/publisher.go` 中。环境变量、运行目录和管理页面均不能替换公钥。清单和程序包均可直接 GET，不读取或发送下载令牌。接收与自动安装分别授权，默认手动检查、关闭接收。
+- 73Desk 与邮迹共用的 `hota-center` 独立管理发布与投递。中心可上传程序包、填写日志、确认发布及查询站点回执。本站不提供中心管理路由，也不会通过 GitHub Release 自动推送。生产接入需另行部署和核验公钥。见[管理与分发接口](docs/hota-management.md)、[OpenAPI 3.1](docs/hota-management.openapi.json)及 [TODO](TODO.md)。
 
 ## 从源码构建
 

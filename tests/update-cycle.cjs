@@ -3,7 +3,12 @@ const assert = require("node:assert/strict");
 const { spawn, execFileSync } = require("node:child_process");
 const { once } = require("node:events");
 const { setTimeout: wait } = require("node:timers/promises");
-const { createHash, verify } = require("node:crypto");
+const {
+  createHash,
+  verify,
+  sign,
+  generateKeyPairSync,
+} = require("node:crypto");
 const fs = require("node:fs/promises");
 const net = require("node:net");
 const os = require("node:os");
@@ -13,14 +18,16 @@ const server = path.resolve(__dirname, "../server");
 async function main() {
   assert(binary && path.isAbsolute(binary));
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "73desk-cycle-")),
-    data = path.join(tmp, "data"),
-    keys = path.join(tmp, "keys");
-  const publisher = path.join(keys, "publisher.pem"),
-    pub = path.join(keys, "hota-publisher.pub");
+    data = path.join(tmp, "data");
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", {
+    modulusLength: 3072,
+  });
+  const der = publicKey.export({ type: "spki", format: "der" });
+  const publisherPath = path.join(tmp, "publisher.go");
   const env = {
     ...process.env,
     DESK_SUPERVISED: "",
-    QSL_ADMIN_HOTA_PUBLIC_KEY: pub,
+    QSL_ADMIN_HOTA_PUBLIC_KEY: "ignored-by-fixed-key-client",
     DESK_TEST_FEED: path.join(tmp, "feed"),
     QSL_ADMIN_SCAN_ENABLED: "0",
     QSL_ADMIN_SCAN_ENDPOINT: "",
@@ -40,13 +47,24 @@ async function main() {
     closed,
     logs = "";
   try {
-    execFileSync(binary, ["hota", "keys", keys], opts);
+    // 临时签名只在测试进程内进行。覆盖文件只写入对应公钥，不接触任何正式签名凭据。
+    await fs.writeFile(
+      publisherPath,
+      "package main\nconst publisherEdition = " +
+        JSON.stringify(edition) +
+        "\nconst publisherSPKI = " +
+        JSON.stringify(der.toString("base64")) +
+        "\nconst publisherSHA256 = " +
+        JSON.stringify(createHash("sha256").update(der).digest("hex")) +
+        "\n",
+    );
     await fs.mkdir(cache, { recursive: true });
     await fs.mkdir(env.DESK_TEST_FEED);
     const base = path.join(server, "main.go"),
       src = await fs.readFile(base, "utf8");
     // 仅在临时编译的进程里注入本地传输。生产程序没有可改写的发布域名或测试入口。
     const transport = {
+      [path.join(server, "publisher.go")]: publisherPath,
       [path.join(server, "offline_transport.go")]: path.resolve(
         __dirname,
         "offline-transport.go.txt",
@@ -121,35 +139,47 @@ async function main() {
       }
       execFileSync(
         local,
-        ["hota", "pack", "beta", version, notes, publisher, output, input],
+        ["hota", "prepare", "beta", notes, output, input],
         opts,
       );
-      const folder = path.join(output, "73desk", "v1", edition, "beta"),
-        raw = await fs.readFile(path.join(folder, "latest.json"));
-      const wrap = JSON.parse(raw),
-        bytes = Buffer.from(wrap.payload, "base64"),
-        meta = JSON.parse(bytes);
-      assert(
-        verify(
-          "sha256",
-          bytes,
-          await fs.readFile(pub),
-          Buffer.from(wrap.signature, "base64"),
-        ),
+      const spec = JSON.parse(
+        await fs.readFile(path.join(output, "spec.json"), "utf8"),
       );
+      const filename = (await fs.readdir(output)).find((n) =>
+        n.endsWith(".73desk"),
+      );
+      const pkg = await fs.readFile(path.join(output, filename));
+      const published = Math.floor(Date.now() / 1000);
+      const meta = {
+        ...spec,
+        format: 1,
+        published,
+        expires: published + 86400,
+        sha256: createHash("sha256").update(pkg).digest("hex"),
+        bytes: pkg.length,
+      };
+      assert.equal(filename, meta.sha256 + ".73desk");
+      const bytes = Buffer.from(JSON.stringify(meta));
+      const signature = sign("sha256", bytes, privateKey);
+      const raw = Buffer.from(
+        JSON.stringify({
+          payload: bytes.toString("base64"),
+          signature: signature.toString("base64"),
+        }),
+      );
+      assert(verify("sha256", bytes, publicKey, signature));
       assert.deepEqual(
         [meta.app, meta.domain, meta.edition, meta.schema, meta.version],
         ["73desk", "otahelp.npcteam.com", edition, 5, version],
       );
-      const filename = meta.sha256 + ".73desk",
-        pkg = await fs.readFile(path.join(folder, filename));
+
       assert.equal(meta.bytes, pkg.length);
       assert.equal(createHash("sha256").update(pkg).digest("hex"), meta.sha256);
       await fs.writeFile(path.join(cache, filename), pkg);
       return { raw, meta };
     }
-    const next = "1.1.0-beta.90",
-      bad = "1.1.0-beta.91";
+    const next = "1.1.90.beta",
+      bad = "1.1.91.beta";
     const good = await prepare(next, false),
       broken = await prepare(bad, true);
     const reserve = net.createServer().listen(0, "127.0.0.1");

@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
-const { spawn } = require("node:child_process");
+const { spawn, execFileSync } = require("node:child_process");
 const path = require("node:path");
 const os = require("node:os");
 const net = require("node:net");
@@ -130,6 +130,16 @@ async function test(fn, demo = false) {
     throw e;
   } finally {
     if (browser) await browser.close();
+    if (app.exitCode === null && !demo) {
+      try {
+        execFileSync(binary, ["-stop", "-data", temp], {
+          windowsHide: true,
+          stdio: "ignore",
+          cwd: temp,
+        });
+      } catch {}
+      await Promise.race([exit, wait(2500)]);
+    }
     if (app.exitCode === null) app.kill();
     await exit;
     if (

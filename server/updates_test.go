@@ -32,10 +32,13 @@ func testKey(t *testing.T, s *desk) *rsa.PrivateKey {
 	must(e)
 	f := filepath.Join(s.dir, "hota-publisher.pub")
 	writeFileNew(f, pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pub}))
-	if s.publisher() != nil {
+	if s.publisher() == nil || s.publisher().N.Cmp(k.N) == 0 {
 		t.Fatal("不能从目录自动信任密钥")
 	}
-	t.Setenv("QSL_ADMIN_HOTA_PUBLIC_KEY", f)
+	// 仅测试进程使用临时公钥；正式程序没有密钥写入口。
+	previous := releasePublisher
+	releasePublisher = &k.PublicKey
+	t.Cleanup(func() { releasePublisher = previous })
 	t.Setenv("DESK_SUPERVISED", "1")
 	return k
 }
@@ -66,7 +69,7 @@ func TestNPCTeamSoleOrigin(t *testing.T) {
 		send("POST", "/api/hota/push", "application/json; charset=utf-8", raw, code)
 	}
 	for _, channel := range []string{"release", "beta"} {
-		v := pick(channel == "release", "2.1.0", "2.1.0-beta.2")
+		v := pick(channel == "release", "2.1.0.release", "2.1.0.beta")
 		dir := "https://otahelp.npcteam.com/73desk/v1/" + edition + "/" + channel + "/"
 		if feed(channel) != dir {
 			t.Fatal("源路径错误")
@@ -167,7 +170,7 @@ func TestHOTARecovery(t *testing.T) {
 	if _, _, _, ok := s.prepareProgram(strings.Repeat("a", 64), true); ok {
 		t.Fatal("异常版本不应启动")
 	}
-	if cmp("2.0.0", "2.0.0-beta.1") <= 0 || cmp("2.0.0-beta.10", "2.0.0-beta.2") <= 0 {
+	if cmp("2.0.3.release", "2.0.3.beta") != 0 || cmp("2.0.10.beta", "2.0.2.beta") <= 0 {
 		t.Fatal("版本排序有误")
 	}
 }

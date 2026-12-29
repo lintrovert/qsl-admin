@@ -51,12 +51,21 @@ Go 版无需 PHP 或 Caddy。请先保存明确站点地址，然后在本机或
 | --- | --- |
 | `DESK_DATA_DIR` | 新版独立数据目录，命令行 `-data` 优先。旧版数据请使用 `-migrate-from` 显式迁移 |
 | `DESK_SESSION_NAME` | 区分同一浏览器下的不同站点，默认按发行版区分 |
+| `DESK_MYSQL_TLS_ENDPOINT` | 可选的单一受信 MySQL 实例，写为 `主机名:端口`。必须同时配置下列两项，后台数据库的 TLS 开关保持开启 |
+| `DESK_MYSQL_CA_FILE` | 专用于该云数据库的 PEM 信任证书文件绝对路径，不能放在网站目录 |
+| `DESK_MYSQL_CERT_SHA256` | 该实例服务器叶证书的 SHA-256 指纹。使用小写或大写十六进制，可含冒号 |
 | `QSL_ADMIN_PORT` | 本机默认端口，命令行 `-addr` 优先 |
 | `QSL_ADMIN_TRUSTED_PROXIES` | 附加可信代理 IP 列表 |
-| `QSL_ADMIN_HOTA_PUBLIC_KEY` | 此程序的 RSA 公钥绝对路径，见 [HOTA](hota.md) |
+| 发行版验签公钥 | 编译时固定，运行时不读取外部公钥文件。见[指纹与轮换说明](hota.md) |
 | `QSL_ADMIN_QRZ_USER`、`QSL_ADMIN_QRZ_PASSWORD` | 成对设置时覆盖 QRZ 后台账号。认证资料只用于主动查询 |
 | `QSL_ADMIN_SCAN_ENABLED`、`QSL_ADMIN_SCAN_API_KEY` | 尚无后台设置时，值为 `1` 且密钥齐全才启用原百炼环境配置 |
 | `QSL_ADMIN_SCAN_ENDPOINT`、`QSL_ADMIN_SCAN_MODEL` | 自定义识卡接口和模型。填写完整 Chat Completions URL，独立提供环境密钥。自定义接口不会获得后台保存的密钥 |
 | `QSL_ADMIN_SCAN_TIMEOUT` | 请求超时秒数，允许 5 至 120，默认 45 |
 
 程序不会读取项目根目录的 `.env` 文件。变更环境变量后重启服务。生产不应使用演示实例，演示模式只允许回环地址。
+
+### 无域名标记的云 MySQL 证书
+
+通常直接使用数据库设置中的 TLS 选项，驱动会校验证书和数据库域名。部分云数据库签发的实例证书没有 DNS 或 IP 标记。只有在核对过具体实例和端口、从可信渠道取得 CA 并确认叶证书指纹后，才为该地址配置以上三项。不要将业务域名的 HTTPS 证书或 CA 自身的摘要用作数据库叶证书指纹。
+
+该模式要求 TLS 1.2 或以上，必须通过证书链、有效期、服务端用途和实例指纹校验。证书含 DNS 或 IP 标记时还会检查主机名。网页不能修改信任文件或指纹。数据库证书轮换前需重新核实新指纹并同步服务配置。启用了此模式的实例升级时，须保留支持这些配置的服务程序，否则旧程序会拒绝连接。

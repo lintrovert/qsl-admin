@@ -238,7 +238,7 @@ func (s *desk) routes() http.Handler {
 		g.Next()
 	})
 	r.GET("/api/health", func(g *gin.Context) {
-		info := M{"ok": true, "app": "73desk", "version": version, "edition": edition}
+		info := M{"ok": true, "app": "73desk", "version": version, "display_version": "V." + version, "edition": edition}
 		if nonce := os.Getenv(startupEnv); nonce != "" && g.GetHeader(startupHeader) == nonce && os.Getenv("DESK_SUPERVISED") == "1" {
 			s.gate.RLock()
 			defer s.gate.RUnlock()

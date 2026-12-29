@@ -59,7 +59,7 @@ func proof(c *request) ([]byte, string) {
 func (s *desk) authRoutes(r *gin.Engine) {
 	s.handle(r, "GET", "me", "", func(c *request) any {
 		setup := count(s.db, "SELECT count(*) FROM users") == 0
-		out := M{"user": c.User, "setup": setup, "local": direct(c.Request), "demo": s.demo, "version": version, "edition": edition, "url": s.baseURL()}
+		out := M{"user": c.User, "setup": setup, "local": direct(c.Request), "demo": s.demo, "version": version, "display_version": "V." + version, "edition": edition, "url": s.baseURL()}
 		if c.Session != nil {
 			out["csrf"] = c.Session.CSRF
 		}

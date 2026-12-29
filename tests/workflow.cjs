@@ -96,6 +96,7 @@ test(async ({ page, base, snap }) => {
   await label("用于 AI 智能识卡").check();
   await btn("保存配置").click();
   await p.getByText("密钥已保存", { exact: true }).first().waitFor();
+  await p.getByText("当前已启用 AI 智能识卡", { exact: true }).waitFor();
   assert.equal(await p.locator('input[type="password"]').inputValue(), "");
   assert(!(await p.content()).includes("synthetic-73desk-test"));
   await go("database", ".form-panel");
@@ -109,6 +110,11 @@ test(async ({ page, base, snap }) => {
   await go("mail", ".settings-content");
   await go("updates", ".settings-content");
   await p.getByText(/otahelp\.npcteam\.com/).waitFor();
+  await p.getByText("已载入", { exact: true }).waitFor();
+  await p.getByText("已启动", { exact: true }).waitFor();
+  await p.getByText("内置公钥指纹 · SHA-256", { exact: true }).waitFor();
+  await p.getByRole("heading", { name: "73Desk", exact: true }).waitFor();
+  assert.equal(await btn("检查更新").isDisabled(), false);
   const m = await page(390, 844);
   await btn("注册个人账号", m).click();
   await type("登录名", "member01", m);

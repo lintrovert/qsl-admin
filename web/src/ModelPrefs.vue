@@ -9,6 +9,10 @@ const data = ref<Row>(),
   filter = ref(''),
   { run, busy, error } = useWork()
 const provider = computed<Row>(() => data.value?.providers.find((v: Row) => v.id === id.value) || {})
+const activeUses = computed(() => [
+  ...(data.value?.routes?.agent === id.value ? ['73 Copilot'] : []),
+  ...(data.value?.routes?.scan === id.value ? ['AI 智能识卡'] : [])
+])
 const models = computed(() =>
   Object.entries(provider.value.models || {}).map(([key, val]) => ({ id: key, ...(val as Row) }) as Row)
 )
@@ -89,6 +93,13 @@ const usageName: Row = { rolling: '5 小时', weekly: '本周', monthly: '本月
           </span>
         </div>
         <small class="mono wrap-text">{{ provider.endpoint }}</small>
+        <p v-if="provider.has_key && !s.demo" class="hint" :class="{ warn: !activeUses.length }">
+          {{
+            activeUses.length
+              ? '当前已启用 ' + activeUses.join('、')
+              : '密钥已保存，当前未启用任何用途。请勾选用途并保存配置。'
+          }}
+        </p>
         <p v-if="provider.plan === 'subscription'" class="hint">{{ provider.guidance }}</p>
         <label v-if="provider.plan === 'payg'" class="hint warn check">
           <input type="checkbox" v-model="form.payg_confirmed" />
