@@ -4,6 +4,7 @@ declare(strict_types=1);
 const HOTA_CHANNELS=['release'=>'Release 正式版','beta'=>'Beta 测试版'];
 const HOTA_POLICIES=['manual'=>'仅手动检查','notify'=>'定期检查，推送站内更新日志','auto'=>'定期检查，自动下载并升级'];
 const HOTA_MAX_BYTES=16777216;
+const HOTA_MAX_MANIFEST=65536;
 
 function hotaRead(PDO $db): array
 {
@@ -73,6 +74,7 @@ function hotaObject(string $body,array $allowed): array
 // 先对原始字节验签，再读取版本、日志、大小及摘要。服务端不能指定任意下载地址。
 function hotaVerify(string $envelope,string $channel): array
 {
+    if ($envelope==='' || strlen($envelope)>HOTA_MAX_MANIFEST) throw new DomainException('更新清单大小无效。');
     $keyFile=hotaPublicKey();
     if (!is_readable($keyFile)) throw new DomainException('尚未安装受信任的发布公钥，已停止更新。');
     if (!extension_loaded('openssl')) throw new DomainException('校验更新需要 PHP OpenSSL。');
@@ -82,13 +84,14 @@ function hotaVerify(string $envelope,string $channel): array
     $wrapper=hotaObject($envelope,['payload','signature']);
     $payload=is_string($wrapper['payload']??null)?base64_decode($wrapper['payload'],true):false;
     $signature=is_string($wrapper['signature']??null)?base64_decode($wrapper['signature'],true):false;
-    if (!$payload || !$signature || openssl_verify($payload,$signature,$key,OPENSSL_ALGO_SHA256)!==1) {
+    if (!$payload || !$signature || base64_encode($payload)!==$wrapper['payload'] || base64_encode($signature)!==$wrapper['signature']
+        || openssl_verify($payload,$signature,$key,OPENSSL_ALGO_SHA256)!==1) {
         throw new DomainException('更新签名验证失败，未执行安装。');
     }
     $m=hotaObject($payload,['format','app','domain','edition','channel','version','published','expires','notes','bytes','sha256','schema']);
     if (($m['format']??null)!==1 || ($m['app']??'')!==HOTA_PRODUCT || ($m['domain']??'')!==HOTA_DOMAIN || ($m['edition']??'')!==DESK_EDITION
-        || ($m['channel']??'')!==$channel || !hotaValidVersion(field($m,'version',48),$channel)
-        || !preg_match('/^[a-f0-9]{64}$/D',field($m,'sha256',64))
+        || ($m['channel']??'')!==$channel || !is_string($m['version']??null) || !hotaValidVersion($m['version'],$channel)
+        || !is_string($m['sha256']??null) || !preg_match('/^[a-f0-9]{64}$/D',$m['sha256'])
         || !is_int($m['schema']??null) || $m['schema']<1
         || !is_int($m['bytes']??null) || $m['bytes']<=0 || $m['bytes']>HOTA_MAX_BYTES) {
         throw new DomainException('更新清单与本站版本或通道不匹配。');
@@ -105,7 +108,7 @@ function hotaFetch(string $channel,?string $hash=null): string
     if (!function_exists('curl_init')) throw new DomainException('在线更新需要 PHP cURL。');
     if ($hash!==null && !preg_match('/^[a-f0-9]{64}$/D',$hash)) throw new DomainException('更新包标识无效。');
     $url=hotaFeed($channel).($hash===null?'latest.json':$hash.'.73desk');
-    $limit=$hash===null?65536:HOTA_MAX_BYTES;
+    $limit=$hash===null?HOTA_MAX_MANIFEST:HOTA_MAX_BYTES;
     $body='';$curl=curl_init($url);
     curl_setopt_array($curl,[
         CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,
@@ -154,8 +157,8 @@ function hotaPush(PDO $db): never
     elseif ($_SERVER['REQUEST_METHOD']!=='POST') $code=405;
     elseif (trim(strtolower(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))!=='application/json') $code=415;
     else {
-        $body=file_get_contents('php://input',false,null,0,65537);
-        if (!$body || strlen($body)>65536) $code=400;
+        $body=file_get_contents('php://input',false,null,0,HOTA_MAX_MANIFEST+1);
+        if ($body===false || $body==='' || strlen($body)>HOTA_MAX_MANIFEST) $code=400;
         else try {
             hotaLock(static function () use($db,$body) {
                 $state=hotaRead($db);

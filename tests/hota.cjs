@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {spawn,execFileSync}=require('node:child_process');
 const {once}=require('node:events');
-const {randomBytes,createHash,sign}=require('node:crypto');
+const {randomBytes,createHash,sign,verify}=require('node:crypto');
 const {gunzipSync,gzipSync}=require('node:zlib');
 const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),net=require('node:net');
 const {setTimeout:delay}=require('node:timers/promises');
@@ -66,18 +66,33 @@ async function main() {
   }
   const admin=client(),operator=client();
   const action=(task,data={},status=303)=>admin('updates',{action:'hota',task,...data},status);
-  const push=async (body,status,route='api/hota/push')=>{
-    const r=await fetch(base+route,{method:'POST',headers:{'Content-Type':'application/json'},body,redirect:'manual'});
+  const push=async (body,status,type='application/json')=>{
+    const r=await fetch(base+'api/hota/push',{method:'POST',headers:{'Content-Type':type},body,redirect:'manual'});
     assert.equal(r.status,status);
     assert.equal(r.headers.has('set-cookie'),false);
+    assert.equal(await r.text(),'');
+  };
+  const checkRemovedRoute=async body=>{
+    const r=await fetch(base+'index.php?view=hota-push',{method:'POST',headers:{'Content-Type':'application/json'},body,redirect:'manual'});
+    assert.equal(r.status,404);
+    await r.body.cancel();
   };
   const hashFrom=html=>html.match(/name="hash" value="([0-9a-f]{64})"/)?.[1];
   const publish=async (channel,version,edit)=>{
     run('bin/release.php','pack',channel,version,notes,priv,feed);
     const latest=path.join(folder(channel),'latest.json');
     const signed=JSON.parse(await fs.readFile(latest));
-    const meta=JSON.parse(Buffer.from(signed.payload,'base64'));
+    const payload=Buffer.from(signed.payload,'base64');
+    const meta=JSON.parse(payload);
     const bytes=await fs.readFile(path.join(folder(channel),meta.sha256+'.73desk'));
+    // 用独立实现验证发布工具的原始签名字节、固定字段和程序包。
+    assert.deepEqual(Object.keys(signed).sort(),['payload','signature']);
+    assert.equal(verify('sha256',payload,await fs.readFile(path.join(publisher,'hota-publisher.pub')),Buffer.from(signed.signature,'base64')),true);
+    assert.deepEqual(Object.keys(meta).sort(),['app','bytes','channel','domain','edition','expires','format','notes','published','schema','sha256','version']);
+    assert.deepEqual([meta.format,meta.app,meta.domain,meta.edition,meta.channel,meta.version],[1,'73desk','deckota.npcteam.com',edition,channel,version]);
+    assert.equal(meta.bytes,bytes.length);
+    assert.equal(meta.sha256,createHash('sha256').update(bytes).digest('hex'));
+    assert.equal(meta.notes,await fs.readFile(notes,'utf8'));
     const files=JSON.parse(gunzipSync(bytes));
     assert.ok(!Object.keys(files).some(f=>/^(?:var|tests|bin|\.git)\/|\.(pem|key|sqlite)$/.test(f)));
     if (!edit) return {latest,meta,bytes};
@@ -113,9 +128,13 @@ async function main() {
     await push(original,404);
     await action('settings',{channel:'release',policy:'manual',accept_push:1});
     assert.match(await admin('updates'),/api\/hota\/push/);
-    assert.equal(first.meta.app,'73desk');
-    assert.equal(first.meta.domain,'deckota.npcteam.com');
-    for (const other of [{app:'postmark-ledger'},{domain:'letterota.npcteam.com'},{channel:'beta'},{edition:'unknown'},{url:'https://untrusted.example.invalid'}]) {
+    await checkRemovedRoute(original);
+    assert.equal((await fetch(base+'api/hota/push',{redirect:'manual'})).status,405);
+    await push(original,415,'text/plain');
+    await push('',400);
+    await push(Buffer.alloc(65537),400);
+    for (const other of [{app:'postmark-ledger'},{domain:'letterota.npcteam.com'},{channel:'beta'},{edition:'unknown'},{url:'https://untrusted.example.invalid'},
+      {format:2},{schema:undefined},{version:'1.0.0 '},{sha256:' '+first.meta.sha256},{platform:'linux-amd64'}]) {
       const message=Buffer.from(JSON.stringify({...first.meta,...other}));
       const signed={payload:message.toString('base64'),signature:sign('sha256',message,await fs.readFile(priv)).toString('base64')};
       await push(JSON.stringify(signed),403);
@@ -123,14 +142,19 @@ async function main() {
     assert.equal(state().envelope,'');
     await push('{"payload":"duplicate",'+original.toString().slice(1),403);
     await push(JSON.stringify(bad),403);
+    const wrapped=JSON.parse(original);
+    await push(JSON.stringify({...wrapped,payload:wrapped.payload+'\n'}),403);
+    assert.equal(state().envelope,'');
     await push(original,204);
-    await push(original,204,'index.php?view=hota-push');
+    await push(original,204,'application/json; charset=utf-8');
+    assert.equal(state().envelope,original.toString());
     assert.equal(state().queue,'');
     assert.match(JSON.parse(await admin('updates&status=1')).notice,/新增站点入口/);
     await fs.writeFile(first.latest,JSON.stringify(bad));
     await action('check',{},422);
     await fs.writeFile(first.latest,original);
     await action('check');
+    assert.equal(state().envelope,original.toString());
     const page=await admin('updates');
     assert.match(page,/&lt;script&gt;not-html/);
     assert.match(JSON.parse(await admin('updates&status=1')).notice,/新增站点入口/);
@@ -179,7 +203,10 @@ async function main() {
     due();tick();assert.equal(active().version,beta.meta.version);assert.match(state().message,/回滚/);
     assert.equal(sql('echo $db->query("PRAGMA user_version")->fetchColumn();'),'4');
     const finalBeta=await publish('beta','1.1.0-beta.7');
-    await push(await fs.readFile(finalBeta.latest),204);
+    const finalEnvelope=await fs.readFile(finalBeta.latest);
+    await checkRemovedRoute(finalEnvelope);
+    assert.equal(state().queue,'');
+    await push(finalEnvelope,204);
     assert.equal(state().queue,finalBeta.meta.sha256);
     tick();
     const broken=active();

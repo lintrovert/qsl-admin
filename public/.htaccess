@@ -3,7 +3,7 @@ Options -Indexes
 DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^api/hota/push/?$ index.php [L]
+    RewriteRule ^api/hota/push$ index.php [L]
 </IfModule>
 <IfModule mod_mime.c>
     AddType application/manifest+json .webmanifest

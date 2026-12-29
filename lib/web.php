@@ -183,8 +183,8 @@ $titles+=['agent'=>COPILOT_NAME,'scan'=>'AI 智能识卡','scan-image'=>'卡片�
 $titles+=['install'=>'添加到主屏幕','site-settings'=>'站点设置','launch'=>'打开应用','updates'=>'系统更新'];
 $u=[];$m=[];$view='login';$d=[];$error='';ob_start();
 try {
-    $route=rtrim(explode('?',$_SERVER['REQUEST_URI']??'',2)[0],'/');
-    if (str_ends_with($route,'/'.HOTA_PUSH_PATH) || ($_GET['view']??'')==='hota-push') hotaPush(database());
+    $route=explode('?',$_SERVER['REQUEST_URI']??'',2)[0];
+    if (str_ends_with($route,'/'.HOTA_PUSH_PATH)) hotaPush(database());
     sessionInit();$db=database();$u=signedIn($db);$m=memberSession($db);
     $view=field($_GET,'view',24)?:($u?'home':($m?'mine':'login'));
     $method=$_SERVER['REQUEST_METHOD']??'GET';

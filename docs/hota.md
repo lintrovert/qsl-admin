@@ -33,27 +33,27 @@ php bin/release.php pack beta 0.3.0-beta.1 /offline/beta.txt /offline/73desk-key
 
 跨数据库结构升级后不开放无条件手动降级。如需灾难恢复，应停服，配套恢复程序、数据库、数据目录与加密密钥。保持备份目录有足够空间，定期离线归档。根目录的固定启动入口、网关和签名工具需随基础安装包维护。
 
-## 统一 HOTA Push v1
+## 统一 HOTA v1 发布与推送
 
-两个程序可以共用通知分发系统。推送方应按程序、更新源主机名、发行版、通道和版本分流，每个产品单独签名。目标站点的访问地址与更新源域名是两个不同的配置。
+73Desk 和邮迹使用同一发布协议。每个发布目标只生成一份签名清单 `latest.json`，供站点检查更新，也作为推送请求的完整正文。推送方应按程序、更新源主机名、发行版、通道和版本分流，每个产品单独签名。目标站点的访问地址与更新源域名是两个不同的配置。
 
 | 程序 | app | domain | edition |
 | --- | --- | --- | --- |
 | 73Desk | `73desk` | `deckota.npcteam.com` | 由更新中心分配 |
 | 邮迹 | `postmark-ledger` | `letterota.npcteam.com` | 由更新中心分配 |
 
-向站点根路径下的 `POST /api/hota/push` 发送 `Content-Type: application/json`。兼容入口为 `POST /index.php?view=hota-push`。部署在子目录时需加上对应前缀。Nginx 反代到 PHP 内置服务器时保留此路径，使用 PHP-FPM 时可将该路径交给 `public/index.php` 处理。不要把推送发到登录页或管理表单。
+唯一推送入口为 `POST /api/hota/push`，请求头为 `Content-Type: application/json`。使用原始 `latest.json`，不要拆分、再次编码或改用网页参数。部署在子目录时需加上对应前缀。Nginx 反代到 PHP 内置服务器时保留此路径，使用 PHP-FPM 时可将该路径交给 `public/index.php` 处理。不要把推送发到登录页或管理表单。
 
-外层对象仅包含 `payload` 和 `signature`。前者为原始 UTF-8 JSON 字节的标准 Base64，后者为对这些原始字节做 RSA-SHA256（PKCS#1 v1.5）签名后的标准 Base64。验签前不可对 JSON 排序或重新序列化。单次请求上限为 64 KiB。
+外层对象仅包含 `payload` 和 `signature`。前者为原始 UTF-8 JSON 字节的标准 Base64，后者为对这些原始字节做 RSA-SHA256（PKCS#1 v1.5）签名后的标准 Base64。验签前不可对 JSON 排序或重新序列化。清单与推送正文均不超过 64 KiB。Base64 使用标准字母表和所需填充，不换行。
 
 | 签名内字段 | 约定 |
 | --- | --- |
 | `format` | 整数 1 |
 | `app`、`domain`、`edition` | 与接收方固定身份匹配，domain 不带协议、端口或路径 |
-| `channel`、`version` | release 或 beta，73Desk 使用 x.y.z 或 x.y.z-beta.n |
+| `channel`、`version` | `release` 使用 `x.y.z`，`beta` 使用 `x.y.z-beta.n` |
 | `published`、`expires` | 发布与过期时间，Unix 秒 |
-| `notes` | 纯文本更新说明 |
+| `notes` | 1 至 6000 个字符的纯文本更新说明 |
 | `bytes`、`sha256` | 本产品安装包的字节数和小写十六进制摘要 |
-| 产品专用字段 | 73Desk 使用 `schema`。邮迹可使用 `platform`、`build`、`minimum_build`，另行校验自己的程序包 |
+| 产品专用字段 | 73Desk 使用 `schema`。邮迹使用自己的平台与构建信息。两边分别校验自己的程序包 |
 
-接收成功或重复返回 204，未开启接收或未配置公钥返回 404，错误签名或身份不符返回 403。非 POST 请求返回 405，类型不符返回 415。重复投递不会撤销跳过选择。系统只向各自固定的发布源下载程序，发布端不能通过通知切换产品、通道或安装方式。
+接收成功、重复或已安装的版本返回 204，不能据此判断安装结果，未开启接收或未配置公钥返回 404，错误签名或身份不符返回 403。非 POST 请求返回 405，类型不符返回 415，正文为空或超限返回 400。重复投递不会撤销跳过选择。系统只向各自固定的发布源下载程序，发布端不能通过通知切换产品、通道或安装方式。
