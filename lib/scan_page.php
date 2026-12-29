@@ -7,7 +7,7 @@ function scanPage(PDO $db,array $user,array $d): void
     $id=field($_GET,'batch',32);
     $batch=$id!==''?scanBatch($db,$actor,$id):[];
     $confirm=$batch && !empty($_GET['confirm']) && !empty($batch['draft']['review']);
-    echo '<script src="scan.js" defer></script>';
+    echo '<script src="'.deskAsset('scan.js').'" defer></script>';
     if (!$batch) {
         $settings=$user['role']==='admin'?linkTo('scan-settings','AI 模型设置'):'';
         titleBlock('AI 智能识卡','批量登记收到的 QSL 卡片。上传后先核对图片，再决定是否发送给模型。',$settings.linkTo('cards','返回台账'));

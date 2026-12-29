@@ -231,6 +231,56 @@ details > :not(summary) { margin-inline: .85rem; margin-block: .85rem; }
   select:not([multiple],[size]) { appearance: auto; }
 }
 
+.home-install-link { display: inline-flex; gap: .4rem; align-items: center; justify-content: center; min-height: 44px; white-space: nowrap; font-weight: 600; text-decoration: none; }
+.home-guide svg { vertical-align: text-bottom; color: var(--accent); }
+.home-guide ol { list-style: none; padding: 0; counter-reset: install; }
+.home-guide li { position: relative; padding: .9rem 0 .9rem 2.9rem; border-top: 1px solid var(--line); }
+.home-guide li::before { counter-increment: install; content: counter(install); position: absolute; left: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--accent); background: var(--tint); font-weight: 700; }
+.home-guide li p, .home-badge p { margin-top: .2rem; color: var(--muted); }
+.home-badge { display: flex; align-items: center; gap: 1rem; }
+.home-badge img { border-radius: 23%; }
+.home-url { display: block; overflow-wrap: anywhere; }
+.home-qr { text-align: center; font-size: .9rem; color: var(--muted); }
+.home-qr img { display: block; max-width: 100%; margin: 0 auto .25rem; image-rendering: pixelated; }
+.site-url-row { display: grid; grid-template-columns: 7.4rem minmax(0,1fr); gap: .45rem; align-items: end; }
+.site-info { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .6rem 1rem; }
+.site-info dt { color: var(--muted); }
+.site-info dd { margin: 0; font-family: var(--mono); }
+body[data-view="install"] .home-install-link, .app-tabs { display: none; }
+@media screen {
+  :root { --dock: 0px; --edge: max(env(safe-area-inset-left,0px), env(safe-area-inset-right,0px)); }
+  body { min-height: 100dvh; }
+  .mast { padding-top: env(safe-area-inset-top,0px); }
+  .mast-inner, .wrap, .foot { max-width: calc(100% - 2 * var(--edge) - 1.4rem); }
+  .foot { padding-bottom: calc(2rem + var(--dock) + env(safe-area-inset-bottom,0px)); }
+  html { scroll-padding-bottom: calc(1rem + var(--dock) + env(safe-area-inset-bottom,0px)); }
+  body:has(.print-toolbar) { padding: env(safe-area-inset-top,0px) var(--edge) env(safe-area-inset-bottom,0px); }
+}
+@media screen and (max-width: 52rem) {
+  .home-app { --dock: 3.9rem; }
+  .home-app .menu { display: none; }
+  .home-app .app-tabs {
+    position: fixed; inset: auto 0 0; z-index: 5; display: flex; gap: .15rem; min-height: var(--dock);
+    background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -.15rem 1rem #112a4010;
+    padding: 0 var(--edge) env(safe-area-inset-bottom,0px);
+  }
+  .app-tabs :is(a,button) {
+    flex: 1; min-width: 0; padding: .35rem 0; height: var(--dock); color: var(--muted);
+    text-decoration: none; background: none; border: 0; border-radius: 0;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .15rem; font-size: .78rem; line-height: 1.25; font-weight: 600;
+  }
+  .app-tabs :is([aria-current],.is-current) { color: var(--accent); background: var(--tint); box-shadow: inset 0 .16rem var(--accent); }
+  .app-tabs svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+}
+.app-more { color: var(--ink); padding: .6rem 1rem 1rem; border: 0; border-radius: var(--radius); width: min(23rem,90vw); max-height: 85dvh; }
+.app-more::backdrop { background: #112a4099; }
+.app-more a { display: block; padding: .8rem; text-decoration: none; border-bottom: 1px solid var(--line); }
+.app-more a[aria-current] { background: var(--tint); font-weight: bold; }
+.app-more button { margin-top: .8rem; width: 100%; }
+@media (max-width: 24rem) {
+  .site-url-row { grid-template-columns: 6.4rem minmax(0,1fr); }
+}
+
 .scan-files { font-size: .92rem; overflow-wrap: anywhere; }
 .split:has(.scan-steps) > div > .panel + .panel { margin-top: 1rem; }
 .scan-steps { margin-block: 1rem; }
@@ -262,6 +312,9 @@ details > :not(summary) { margin-inline: .85rem; margin-block: .85rem; }
   .scan-bar .actions { gap: .4rem; }
   .scan-bar button { font-size: .86rem; padding-inline: .55rem; }
   .scan-rows fieldset { padding: .65rem; }
+}
+@media screen {
+  .scan-bar { bottom: calc(var(--dock) + env(safe-area-inset-bottom,0px) + .4rem); }
 }
 
 .ai-choice { padding: .9rem; border: 1px solid var(--line); border-radius: .6rem; }

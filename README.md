@@ -12,13 +12,27 @@
 
 需要 PHP 8.2 或更高版本，启用 PDO SQLite、session 和 mbstring。邮件设置与 TLS 发信需要 OpenSSL。使用 QRZ.COM 地址查询还需要 cURL、SimpleXML 和 OpenSSL。浏览器端的标签编码组件已随源码提供，无需安装前端依赖。
 
-在项目根目录执行以下命令即可启动本机服务。
+在项目根目录执行以下命令，即可一起启动本机服务、证书网关管理和 HOTA 后台任务。命令行 PHP 需要支持 `proc_open`。
 
 ```sh
-php -S 127.0.0.1:8093 -t public
+php bin/gateway.php --serve
 ```
 
 浏览器打开 [本机入口](http://127.0.0.1:8093/)，创建首位管理员。首次设置仅接受服务器本机发起的请求。Windows 也可以双击 `start-73desk.cmd`；启动器依次使用环境变量 `QSL_ADMIN_PHP`、本机 `var/php-path.txt` 中的一行 PHP 可执行文件路径、系统 PATH 中的 `php`。已有的 `start-admin.cmd` 快捷方式仍可使用。
+
+## iPhone 和 iPad 主屏幕
+
+1. 管理员从「账号管理 → 站点设置」保存协议与域名或 IP。允许使用端口和子目录。也可以点「使用当前地址」带入浏览器的 Host、协议、端口和部署目录。留空时，安装链接、二维码与启动入口才跟随当前访问地址。其他域名访问不会改写设置。
+2. 在手机上用 Safari 打开安装地址，或扫描后台「手机安装地址」二维码。页面底部也有「添加到主屏幕」入口。电脑的 `127.0.0.1` 和 `localhost` 不能用于手机连接，请使用手机可以访问的站点网址。
+3. 按 [Apple 的操作说明](https://support.apple.com/zh-cn/guide/iphone/iphea86e5236/ios)，在 Safari 共享菜单里选「添加到主屏幕」，如果有「作为网页 App 打开」开关请开启，再轻点「添加」。首次从主屏幕打开可能需要重新登录。
+
+从图标启动时，系统用独立窗口进入登录页、管理台或「我的 QSL」。页面不提供离线台账或后台表单重发。切换域名、协议或部署目录后，建议从新地址重新添加图标。
+
+## HTTPS 和更新
+
+在「账号管理 → 站点设置」选择 `https://` 并填写网址，即可使用 Nginx 等服务提供的外部 SSL。只有明确启用「内置 SSL」才会启动证书服务。成功后站点地址锁定为 HTTPS，关闭后恢复原地址。详见[站点地址、反代与证书](docs/hosting.md)。
+
+管理员可从「账号管理 → 系统更新」查看 HOTA 日志、选择 Release 或 Beta、检查并手动升级，或明确启用自动更新。更新域名预留为 `deckota.npcteam.com`。使用前须部署签名更新源、安装受信任的公钥并保持后台任务运行。详见[签名发布与失败回滚](docs/hota.md)。
 
 ## 从一条通联到一张卡片
 
@@ -118,6 +132,10 @@ PHP 内置服务器适合本机体验。部署为多人使用的站点时，将 
 | --- | --- |
 | `var/manager.sqlite` | 账号、托管台站、通联、申请、执照及标签记录 |
 | `var/sessions/` | 登录会话 |
+| `var/site_tls.key`、`var/certificates/` | 内置 SSL 配置解密文件、自动证书及续期账户。限制访问并纳入私有备份 |
+| `var/hota/`、`var/hota-publisher.pub` | 已安装的程序版本、更新包、数据库快照和更新验签公钥。随数据库一起恢复 |
+| `QSL_ADMIN_PORT`、`QSL_ADMIN_CADDY` | 本地 HTTP 后端端口与 Caddy 可执行文件绝对路径 |
+| `QSL_ADMIN_TRUSTED_PROXIES` | 除回环外允许转发 HTTPS 协议的代理 IP，多个 IP 用英文逗号分隔 |
 | `var/directory.key` | 在管理页保存 QRZ.COM 查询账号时生成，用于解密该配置 |
 | `var/smtp.key` | 在管理页保存 SMTP 配置时生成，随私有数据库一起备份 |
 | `var/bailian.key`、`var/deepseek.key`、`var/mimo.key` | 保存各服务的 API Key 时分别生成，随私有数据库一起备份 |
@@ -138,8 +156,13 @@ php tests/scan-model.php
 php tests/scan-review.php
 php tests/scan-transaction.php
 node tests/scan.cjs
+php tests/site-tls.php
+node tests/site.cjs
+node tests/hota.cjs
 ```
 
-第一项使用内存 SQLite 验证编号、预打印核销和换号。第二项需要 Node.js 22 或更高版本，在随机回环端口启动 PHP，用临时库验证注册、审核、寄送、签收，以及旧库升级、一次性密码恢复和多会话撤销。PHP 不在 PATH 时，为第二项设置 `QSL_ADMIN_PHP`。
+第一项使用内存 SQLite 验证编号、预打印核销和换号。第二项需要 Node.js 22 或更高版本，在随机回环端口启动 PHP，用临时库验证注册、审核、寄送、签收，以及旧库升级、一次性密码恢复和多会话撤销。PHP 不在 PATH 时，为 Node 测试设置 `QSL_ADMIN_PHP`。
+
+站点测试使用随机回环端口和临时证书。安装 Caddy 后，`node tests/site.cjs` 会实际验证 HTTPS，配置 `QSL_ADMIN_CADDY` 和 `DESK_PEBBLE` 后可用 `node tests/site-acme.cjs` 验证本地签发与续期。安装 Playwright 与 WebKit 后可运行 `node tests/home-screen.cjs`，也可加 `--chromium`。HOTA 测试使用临时签名密钥和模拟源，不访问预留域名。
 
 AI 测试使用虚构凭据、合成图片、内存或临时 SQLite 和本机模拟接口，验证模型选择、权限、三家服务的请求与密钥隔离、历史对话隔离、校对、批次隔离、重复提交、失败回滚和打印。多服务商测试进程禁用实际的 cURL 请求并注入本地响应。可用 `php tests/scan-sample.php 输出目录` 单独生成双面样卡。邮件回归使用临时回环 SMTP 服务，验证收件人、换绑和一次性凭据。开发待办及验收条件见 [TODO](TODO.md)。随附组件保留 [二维码组件许可](public/vendor/qrcode-generator/LICENSE) 和 [PHPMailer 许可](lib/vendor/phpmailer/LICENSE)。

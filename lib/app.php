@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 date_default_timezone_set('Asia/Shanghai');
+if (!defined('DESK_EDITION')) require_once __DIR__.'/runtime.php';
 require_once __DIR__.'/brand.php';
 const CARD_STATES=['received'=>'已收卡','draft'=>'待寄','sent'=>'已寄出','delivered'=>'已签收'];
 const REVIEW_STATES=['pending'=>'待审核','approved'=>'已通过','rejected'=>'已退回','cancelled'=>'已撤回'];
@@ -8,6 +9,10 @@ const REVIEW_STATES=['pending'=>'待审核','approved'=>'已通过','rejected'=>
 require_once __DIR__.'/common.php';
 require_once __DIR__.'/private_settings.php';
 require_once __DIR__.'/html.php';
+require_once __DIR__.'/home_screen.php';
+require_once __DIR__.'/site_tls.php';
+require_once __DIR__.'/hota.php';
+require_once __DIR__.'/updates.php';
 require_once __DIR__.'/reference.php';
 require_once __DIR__.'/qrz.php';
 require_once __DIR__.'/printing.php';
@@ -27,7 +32,7 @@ require_once __DIR__.'/scan_page.php';
 
 function dataDirectory(): string
 {
-    $dir=getenv('QSL_ADMIN_DATA_DIR')?:dirname(__DIR__).'/var';
+    $dir=deskData();
     if (!is_dir($dir) && !mkdir($dir,0700,true) && !is_dir($dir)) throw new RuntimeException('数据目录不可用。');
     return $dir;
 }
@@ -39,11 +44,11 @@ function database(): PDO
     $db=new PDO('sqlite:'.dataDirectory().'/manager.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
     $db->exec('PRAGMA busy_timeout=8000');$db->exec('PRAGMA foreign_keys=ON');
     $db->sqliteCreateFunction('qsl_owner','referenceHomeCall',1,PDO::SQLITE_DETERMINISTIC);
-    if ((int)$db->query('PRAGMA user_version')->fetchColumn()<4) {
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn()<DESK_SCHEMA) {
         $db->exec('PRAGMA journal_mode=WAL');
         atomic($db,function () use($db) {
             $version=(int)$db->query('PRAGMA user_version')->fetchColumn();
-            if ($version>=4) return;
+            if ($version>=DESK_SCHEMA) return;
             $files=$version===0?['schema.sql','print-schema.sql']:[];
             if ($version<2) $files[]='migrations/002-member-recovery.sql';
             if ($version<3) $files[]='migrations/003-recovery-email.sql';
@@ -53,7 +58,7 @@ function database(): PDO
                 if (!$sql) throw new RuntimeException('缺少数据库结构。');
                 $db->exec($sql);
             }
-            $db->exec('PRAGMA user_version=4');
+            $db->exec('PRAGMA user_version='.DESK_SCHEMA);
         });
     }
     return $db;
@@ -108,20 +113,26 @@ function showHeader(string $view,string $title,array $staff,array $member): void
     $menu=$staff?['home'=>'总览','agent'=>COPILOT_NAME,'stations'=>'托管台站','cards'=>'收发卡台账','requests'=>'申请审核','labels'=>'标签','reference'=>'呼号与卡局目录','qrz'=>'地址查询']:
         ($member?['mine'=>'我的 QSL','apply'=>'申请卡片','reference'=>'呼号与卡局目录']:['login'=>'管理员登录','member-login'=>'个人登录','register'=>'注册','reference'=>'呼号与卡局目录']);
     if (($staff['role']??'')==='admin') $menu['accounts']='账号管理';
-    echo '<!doctype html><html lang="zh-CN"><head>'.brandHead($title).'</head><body><header class="mast"><div class="mast-inner">'
+    echo '<!doctype html><html lang="zh-CN"><head>'.brandHead($title);
+    if (in_array($view,['install','site-settings'],true)) echo '<script defer src="'.deskAsset('vendor/qrcode-generator/qrcode.js').'"></script>';
+    echo '<script defer src="'.deskAsset('home-screen.js').'"></script></head><body data-view="'.h($view).'"><header class="mast"><div class="mast-inner">'
         .'<a class="brand" href="'.h(url($staff?'home':($member?'mine':'login'))).'" aria-label="'.h(APP_BRAND).'">'
-        .'<img class="brand-mark" src="73desk.svg" width="44" height="44" alt="">'
+        .'<img class="brand-mark" src="'.deskAsset('73desk.svg').'" width="44" height="44" alt="">'
         .'<span><strong>'.h(APP_NAME).'</strong><small>'.h(APP_NAME_ZH).'</small></span></a><nav class="menu" aria-label="主导航">';
-    $active=['card'=>'cards','new-card'=>'cards','scan'=>'cards','scan-settings'=>'accounts','review'=>'requests','verify'=>'requests','print'=>'labels'][$view]??$view;
+    $active=['card'=>'cards','new-card'=>'cards','scan'=>'cards','site-settings'=>'accounts','updates'=>'accounts','scan-settings'=>'accounts','review'=>'requests','verify'=>'requests','print'=>'labels'][$view]??$view;
     foreach ($menu as $key=>$text) echo '<a href="'.h(url($key)).'"'.($active===$key?' aria-current="page"':'').'>'.h($text).'</a>';
     echo '</nav>';
     if ($staff || $member) echo '<div class="account">'.h($staff['display_name']??$member['callsign']).formStart('logout',$staff?'home':'mine',[],[],'inline-form').btn('退出','secondary small').'</form></div>';
     echo '</div></header><main class="wrap stack">';
+    if (($staff['role']??'')==='admin' && $view!=='updates') {
+        echo '<aside class="notice" hidden data-release-notice><a href="'.h(url('updates')).'"></a></aside><script src="'.deskAsset('updates.js').'" defer></script>';
+    }
 }
 
 function showEnd(): void
 {
     echo '</main><footer class="foot"><span lang="en">'.h(APP_FULL_NAME).'</span>'
+        .'<a class="home-install-link" href="'.h(url('install')).'">'.homeShareIcon().'添加到主屏幕</a>'
         .'<span class="brand-motto"><strong>'.h(APP_TAGLINE).'</strong><span lang="en">'.h(APP_TAGLINE_EN).'</span></span>'
         .'</footer></body></html>';
 }

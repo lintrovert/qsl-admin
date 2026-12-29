@@ -58,6 +58,16 @@ function checkedDate(string $value): string
     return $value;
 }
 
+function requestIsHttps(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS'])!=='off') return true;
+    // 反代必须覆盖客户端提供的 X-Forwarded-Proto。仅信任回环和显式列出的代理 IP。
+    $remote=$_SERVER['REMOTE_ADDR']??'';
+    $trusted=array_map('trim',explode(',',(string)getenv('QSL_ADMIN_TRUSTED_PROXIES')));
+    return $remote!=='' && (in_array($remote,['127.0.0.1','::1'],true) || in_array($remote,$trusted,true))
+        && strtolower(trim($_SERVER['HTTP_X_FORWARDED_PROTO']??''))==='https';
+}
+
 function sessionInit(): void
 {
     $dir = dataDirectory().'/sessions';
@@ -65,7 +75,7 @@ function sessionInit(): void
     session_save_path($dir);
     session_name(getenv('QSL_ADMIN_SESSION_NAME')?:'qsl_admin_private');
     ini_set('session.use_strict_mode', '1');
-    session_set_cookie_params(['lifetime'=>0,'path'=>'/','httponly'=>true,'samesite'=>'Lax','secure'=>(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off')]);
+    session_set_cookie_params(['lifetime'=>0,'path'=>'/','httponly'=>true,'samesite'=>'Lax','secure'=>requestIsHttps()]);
     session_start();
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }

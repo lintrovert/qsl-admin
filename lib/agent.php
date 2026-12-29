@@ -95,7 +95,7 @@ function agentPage(PDO $db,array $user,array $d): void
             .'<small>发送时将问题和本会话最近 4 轮对话交给上方服务，可能产生费用。请勿输入密钥或私人收件信息。</small>'
             .'<div class="actions">'.btn('发送给 '.$config['label']);
         if ($history) echo '<button class="secondary" name="operation" value="clear" formnovalidate>清空对话</button>';
-        echo '</div></form></section><script src="agent.js" defer></script>';
+        echo '</div></form></section><script src="'.deskAsset('agent.js').'" defer></script>';
     }
     echo '</div><aside class="stack">';
     if (isset($config)) {

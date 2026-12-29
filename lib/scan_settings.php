@@ -93,7 +93,6 @@ function aiSettingsPage(PDO $db): void
     titleBlock('AI 模型设置','对话和识卡可以使用不同的服务商。切换后仅向所选服务发送请求。',linkTo('agent',COPILOT_NAME).linkTo('scan','AI 智能识卡'));
     if (aiDemo()) {
         notice('当前是本机样卡演示，不接收真实密钥。请到本机正式版填写和测试。如未启动，请运行 start-73desk.cmd。');
-        echo '<p><a class="button" href="http://127.0.0.1:8093/index.php?view=scan-settings" target="_blank" rel="noopener noreferrer">打开本机正式版模型设置</a></p>';
         return;
     }
     $provider=field($_GET,'provider',20)?:'deepseek';
@@ -101,7 +100,7 @@ function aiSettingsPage(PDO $db): void
     $models=aiModels($db,$provider);
     $routes=aiRoutes($db);
     $params=['provider'=>$provider];
-    echo '<script src="scan-settings.js" defer></script><nav class="section-nav" aria-label="模型服务商">';
+    echo '<script src="'.deskAsset('scan-settings.js').'" defer></script><nav class="section-nav" aria-label="模型服务商">';
     foreach (AI_PROVIDERS as $id=>$item) {
         echo '<a href="'.h(url('scan-settings',['provider'=>$id])).'"'.($id===$provider?' aria-current="page"':'').'>'.h($item['label']).'</a>';
     }

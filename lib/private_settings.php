@@ -4,7 +4,7 @@ declare(strict_types=1);
 // 密钥、认证上下文和数据库记录按服务分开。沿用现有 SMTP 密文布局。
 function settingsKey(string $name,bool $create): string
 {
-    $label=match ($name) {'smtp'=>'邮件','bailian'=>'百炼','deepseek'=>'DeepSeek','mimo'=>'小米 MiMo'};
+    $label=match ($name) {'smtp'=>'邮件','bailian'=>'百炼','deepseek'=>'DeepSeek','mimo'=>'小米 MiMo','site_tls'=>'内置 SSL'};
     if (!extension_loaded('openssl')) throw new DomainException('请启用 PHP OpenSSL 扩展以管理服务凭据。');
     $path=dataDirectory().'/'.$name.'.key';
     if ($create && !is_file($path)) {

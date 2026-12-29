@@ -276,7 +276,7 @@ function printCardPage(PDO $db,array $get): void
     elseif ($job['batch']) $back=linkTo('labels','返回批次',['id'=>$job['batch']['id']],'button secondary small');
     elseif (count($rows)===1) $back=linkTo('card','返回记录',['id'=>$rows[0]['id']],'button secondary small');
     else $back=linkTo('cards','返回台账',[],'button secondary small');
-    echo '<!doctype html><html lang="zh-CN"><head>'.brandHead($title).'<link rel="stylesheet" href="print-labels.css"><script defer src="vendor/qrcode-generator/qrcode.js"></script><script defer src="print-labels.js"></script></head><body>';
+    echo '<!doctype html><html lang="zh-CN"><head>'.brandHead($title).'<link rel="stylesheet" href="'.deskAsset('print-labels.css').'"><script defer src="'.deskAsset('vendor/qrcode-generator/qrcode.js').'"></script><script defer src="'.deskAsset('print-labels.js').'"></script></head><body>';
     echo '<header class="print-toolbar studio-toolbar"><div class="studio-heading"><div><span class="studio-kicker">'.h(APP_BRAND).'</span><h1>'.h($title).'</h1></div>'.$back.'</div>';
     echo '<div class="studio-controls"><label>标签纸<select data-paper><option value="standard">'.($address?'100 × 70':'90 × 50').' mm</option>';
     if (!$address) echo '<option value="compact">60 × 40 mm · 300 dpi</option>';
