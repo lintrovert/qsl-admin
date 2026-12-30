@@ -1,5 +1,5 @@
 const { test, assert, wait } = require("./browser.cjs");
-test(async ({ page, base, snap }) => {
+test(async ({ page, base, snap, errors }) => {
   const p = await page(1410, 950),
     btn = (name, tab = p) => tab.getByRole("button", { name, exact: true }),
     label = (name, tab = p) => tab.getByLabel(name, { exact: true });
@@ -115,6 +115,62 @@ test(async ({ page, base, snap }) => {
   await p.getByText("内置公钥指纹 · SHA-256", { exact: true }).waitFor();
   await p.getByRole("heading", { name: "73Desk", exact: true }).waitFor();
   assert.equal(await btn("检查更新").isDisabled(), false);
+  // 页面只向本站提交 Key。远端结果在页面层模拟，不访问更新中心。
+  await p.getByText("未对接", { exact: true }).waitFor();
+  const keyInput = p.getByLabel("对接 Key"),
+    fakeKey = "npcpair_synthetic-browser-key";
+  assert.equal(await keyInput.getAttribute("type"), "password");
+  assert.equal(
+    await p.getByLabel("更新中心地址").inputValue(),
+    "https://otahelp.npcteam.com",
+  );
+  const current = (await (await p.request.get(base + "api/updates")).json())
+    .data;
+  let accept = false,
+    sent;
+  await p.route("**/api/updates", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    sent = route.request().postDataJSON();
+    await route.fulfill(
+      accept
+        ? {
+            json: {
+              data: {
+                ...current,
+                paired: true,
+                paired_channel: "beta",
+                paired_at: 1798540394,
+                paired_site: "https://radio.example.invalid/",
+                channel: "beta",
+                accept_push: true,
+                push_ready: true,
+              },
+            },
+          }
+        : { status: 422, json: { error: "对接 Key 无效，请刷新对接。" } },
+    );
+  });
+  await keyInput.fill(fakeKey);
+  await btn("对接").click();
+  await p.locator("p.error").getByText("对接 Key 无效").waitFor();
+  assert.deepEqual(errors.splice(0), ["422 /api/updates"]);
+  assert.deepEqual(sent, {
+    task: "pair",
+    hub: "https://otahelp.npcteam.com",
+    key: fakeKey,
+  });
+  assert.equal(await keyInput.inputValue(), "");
+  await p.getByText("未对接", { exact: true }).waitFor();
+  accept = true;
+  await keyInput.fill(fakeKey);
+  await btn("对接").click();
+  await p.getByText("已对接", { exact: true }).waitFor();
+  assert.equal(await keyInput.count(), 0);
+  await snap(p, "pairing");
+  await btn("重新对接").click();
+  assert.equal(await keyInput.inputValue(), "");
+  assert(!(await p.content()).includes(fakeKey));
+  await p.unroute("**/api/updates");
   const m = await page(390, 844);
   await btn("注册个人账号", m).click();
   await type("登录名", "member01", m);

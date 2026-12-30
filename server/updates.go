@@ -93,6 +93,7 @@ func (s *desk) updatesView() M {
 	p["app"] = "73desk"
 	p["schema"] = schemaVersion
 	p["url"] = s.baseURL()
+	s.pairingView(p)
 	p["result"] = s.slotInfo()
 	x := fields(p["latest"])
 	p["available"] = str(x, "version") != "" && cmp(str(x, "version"), version) > 0 && num(x, "expires") > now()
@@ -140,13 +141,17 @@ func (s *desk) fetch(ch, file string, limit int64) []byte {
 	defer cancel()
 	req, e := http.NewRequestWithContext(ctx, http.MethodGet, feed(ch)+file, nil)
 	must(e)
+	token := s.siteToken(ch)
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 	req.Header.Set("User-Agent", "73Desk-HOTA/1")
 	req.Header.Set("Accept-Encoding", "identity")
 	req.Header.Set("Cache-Control", "no-cache")
 	resp, e := s.client.Do(req)
 	require(e == nil, "连接固定更新源失败。")
 	defer resp.Body.Close()
-	require(resp.StatusCode != http.StatusNotFound, "当前通道还没有发布清单或程序包。")
+	require(resp.StatusCode != http.StatusNotFound, pick(token != "", "尚无更新，或对接已失效。", "当前通道还没有发布清单或程序包。"))
 	require(resp.StatusCode == 200 && resp.ContentLength <= limit, "更新源暂不可用，或返回的文件超出大小限制。")
 	return readLimit(resp.Body, limit)
 }
@@ -319,22 +324,22 @@ func (s *desk) updateRoutes(r *gin.Engine) {
 		p := s.updatePrefs()
 		conflict(str(p, "queue") == "" || task == "cancel", "请先取消或等待执行中的更新。")
 		if task != "settings" && task != "cancel" {
-			require(s.updatesReady(), "请核对本发行版的信任公钥与下载授权配置并重启服务。")
+			require(s.updatesReady(), "请核对内置公钥与托管启动状态。")
 		}
 		switch task {
 		case "settings":
 			ch, policy := str(d, "channel"), str(d, "policy")
 			require(allowed(ch, "release", "beta") && allowed(policy, "auto", "notify", "manual"), "通道或更新方式无效。")
 			require(policy != "auto" || yes(d, "consent"), "请授权自动安装签名版本。")
-			if ch != str(p, "channel") {
-				for _, k := range []string{"latest", "raw", "downloaded", "skip", "later", "checked"} {
-					delete(p, k)
-				}
-			}
-			p["channel"] = ch
+			switchChannel(p, ch)
 			p["policy"] = policy
 			p["accept_push"] = yes(d, "accept_push")
 			p["message"] = "设置已保存。"
+		case "pair":
+			c.trusted()
+			c.limit("hota-pair", 10, 600)
+			s.pair(p, d)
+			return s.updatesView()
 		case "check":
 			c.limit("hota", 12, 600)
 			s.accept(p, s.fetch(str(p, "channel"), "latest.json", 65536), false)

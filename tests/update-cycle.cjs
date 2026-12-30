@@ -243,12 +243,14 @@ async function main() {
     await call("setup", { ...credentials, display_name: "更新测试" });
     await call("me");
     await call("stations", { callsign: "TEST2A" });
-    await call("updates", {
-      task: "settings",
-      channel: "beta",
-      accept_push: true,
-      policy: "manual",
+    const linked = await call("updates", {
+      task: "pair",
+      hub: "https://otahelp.npcteam.com",
+      key: "npcpair_isolated-pairing-key",
     });
+    assert(linked.paired && linked.push_ready && linked.channel === "beta");
+    assert.equal(linked.policy, "manual");
+    assert(!JSON.stringify(linked).includes("npcsite_"));
     await push(good);
     const offer = await call("updates");
     assert.equal(offer.latest.version, next);
@@ -278,6 +280,7 @@ async function main() {
     await call("login", credentials);
     await call("me");
     assert.equal((await call("stations"))[0].callsign, "TEST2A");
+    assert((await call("updates")).paired);
     await call("updates", { task: "revert", confirm: true });
     await ready(v);
     await call("login", credentials);
@@ -296,10 +299,11 @@ async function main() {
     await call("me");
     assert.match((await call("updates")).result.message, /回滚/);
     assert.equal((await call("stations"))[0].callsign, "TEST2A");
+    assert(!/npc(site|pair)_/.test(logs));
     console.log(
       "PASS " +
         edition +
-        " · 双平台签名包、阻止清单变化、手动更新、主动回退、自动更新失败回滚、保留数据和配置",
+        " · 一次性对接、双平台签名包、阻止清单变化、手动更新、主动回退、自动更新失败回滚、保留数据和配置",
     );
   } finally {
     if (processHandle && processHandle.exitCode === null) {

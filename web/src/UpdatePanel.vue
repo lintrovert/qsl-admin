@@ -5,6 +5,9 @@ import { CloudDownload, RefreshCw, RotateCcw, Copy, CheckCircle2, CircleAlert } 
 const details = ref<Row>(),
   savedPush = ref(false),
   consent = ref(false),
+  hub = ref(''),
+  pairKey = ref(''),
+  pairing = ref(false),
   { run, busy, error } = useWork()
 async function copyFingerprint() {
   const fp = details.value?.publisher_fingerprint
@@ -20,8 +23,20 @@ onMounted(() =>
   run(async () => {
     details.value = await api('updates')
     savedPush.value = !!details.value?.accept_push
+    hub.value = details.value?.hub || ''
   })
 )
+function pair() {
+  const key = pairKey.value
+  pairKey.value = ''
+  run(async () => {
+    details.value = await api('updates', { task: 'pair', hub: hub.value, key })
+    savedPush.value = !!details.value?.accept_push
+    hub.value = details.value?.hub || ''
+    pairing.value = false
+    state.update = (await api('me')).update || ''
+  }, '对接成功。')
+}
 function action(task: string) {
   const d = details.value!
   if (['upgrade', 'revert'].includes(task) && !confirm('请确认已备份。切换版本时站点将短暂重启，确定继续？'))
@@ -129,41 +144,95 @@ function action(task: string) {
         回退到上一程序版本
       </button>
     </section>
-    <section class="panel pad stack">
-      <h2>更新偏好</h2>
-      <label>
-        更新通道
-        <select v-model="details.channel">
-          <option value="release">Release · 正式版</option>
-          <option value="beta">Beta · 测试版</option>
-        </select>
-      </label>
-      <label>
-        方式
-        <select v-model="details.policy">
-          <option value="manual">仅手动检查</option>
-          <option value="notify">每 6 小时检查并提醒</option>
-          <option value="auto">自动下载并升级</option>
-        </select>
-      </label>
-      <label class="check">
-        <input v-model="details.accept_push" type="checkbox" />
-        接收签名更新日志推送
-      </label>
-      <p v-if="details.accept_push" class="hint wrap-text">{{ baseAddress() }}api/hota/push</p>
-      <label v-if="details.policy === 'auto'" class="check">
-        <input v-model="consent" type="checkbox" />
-        授权自动安装所选通道的已签名版本
-      </label>
-      <button
-        class="btn primary"
-        :disabled="busy || state.demo || (details.policy === 'auto' && !consent)"
-        @click="action('settings')"
-      >
-        保存更新偏好
-      </button>
-      <small>保存后生效。接收通知不会自动授权安装。更新将影响全站。</small>
-    </section>
+    <div class="update-side">
+      <section class="panel pad stack">
+        <div class="spread">
+          <h2>更新中心对接</h2>
+          <span class="pill" :class="details.paired ? 'approved' : 'cancelled'">
+            {{ details.paired ? '已对接' : '未对接' }}
+          </span>
+        </div>
+        <template v-if="details.paired">
+          <p class="sub wrap-text">
+            {{ details.paired_channel === 'release' ? 'Release · 正式版' : 'Beta · 测试版' }} ·
+            {{ prettyTime(details.paired_at) }}
+            <template v-if="details.paired_site">
+              <br />
+              登记地址　{{ details.paired_site }}
+            </template>
+          </p>
+          <p v-if="details.channel !== details.paired_channel" class="hint warn">
+            对接只适用于上述通道。更换通道后，请在更新中心删除本站并重新建立对接。
+          </p>
+          <div v-if="!pairing">
+            <button class="btn" :disabled="busy || state.demo" @click="pairing = true">重新对接</button>
+          </div>
+        </template>
+        <p v-else class="sub">对接后可接收新版本通知。未对接时仍可手动检查和下载更新。</p>
+        <form v-if="!details.paired || pairing" class="stack" @submit.prevent="pair">
+          <label>
+            更新中心地址
+            <input v-model="hub" type="url" required autocomplete="off" spellcheck="false" />
+          </label>
+          <label>
+            对接 Key
+            <input
+              v-model="pairKey"
+              type="password"
+              required
+              autocomplete="off"
+              maxlength="128"
+              placeholder="npcpair_…"
+            />
+          </label>
+          <div class="row wrap">
+            <button class="btn primary" type="submit" :disabled="busy || state.demo || !pairKey">对接</button>
+            <button v-if="pairing" class="text-btn" type="button" @click="((pairing = false), (pairKey = ''))">
+              取消
+            </button>
+          </div>
+          <small>
+            Key 由更新中心管理员生成，30
+            分钟内有效，只能使用一次。对接会设置更新通道并开启接收推送，不改变更新方式。
+          </small>
+        </form>
+      </section>
+      <section class="panel pad stack">
+        <h2>更新偏好</h2>
+        <label>
+          更新通道
+          <select v-model="details.channel">
+            <option value="release">Release · 正式版</option>
+            <option value="beta">Beta · 测试版</option>
+          </select>
+        </label>
+        <label>
+          方式
+          <select v-model="details.policy">
+            <option value="manual">仅手动检查</option>
+            <option value="notify">每 6 小时检查并提醒</option>
+            <option value="auto">自动下载并升级</option>
+          </select>
+        </label>
+        <label class="check">
+          <input v-model="details.accept_push" type="checkbox" />
+          接收签名更新日志推送
+        </label>
+        <p v-if="details.accept_push" class="hint wrap-text">{{ baseAddress() }}api/hota/push</p>
+        <label v-if="details.policy === 'auto'" class="check">
+          <input v-model="consent" type="checkbox" />
+          授权自动安装所选通道的已签名版本
+        </label>
+        <button
+          class="btn primary"
+          :disabled="busy || state.demo || (details.policy === 'auto' && !consent)"
+          @click="action('settings')"
+        >
+          保存更新偏好
+        </button>
+        <small>保存后生效。接收通知不会自动授权安装。更新将影响全站。</small>
+      </section>
+    </div>
   </div>
   <p class="error" v-if="error">{{ error }}</p>
 </template>
@@ -185,6 +254,12 @@ function action(task: string) {
   border-radius: 7px;
   word-break: break-all;
   user-select: all;
+}
+.update-side {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 20px;
 }
 .update-status {
   display: inline-flex;

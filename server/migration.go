@@ -20,7 +20,7 @@ func keyFile(name string) string {
 	if name == "qrz_com" {
 		return "directory.key"
 	}
-	require(name == "connection" || allowed(name, encryptedNames()...), "未知服务配置。")
+	require(allowed(name, "connection", siteLinkName) || allowed(name, encryptedNames()...), "未知服务配置。")
 	return name + ".key"
 }
 func encryptedNames() []string {

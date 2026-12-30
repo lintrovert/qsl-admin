@@ -91,7 +91,7 @@ func TestUpdateAccessStatus(t *testing.T) {
 		t.Fatal("接收状态错误")
 	}
 	body := jsonText(v)
-	for _, forbidden := range []string{publisherSPKI, "PRIVATE KEY", "hota-publisher.pub"} {
+	for _, forbidden := range []string{publisherSPKI, "npcsite_", "PRIVATE KEY", "hota-publisher.pub"} {
 		if strings.Contains(body, forbidden) {
 			t.Fatal("不应回显凭据或公钥内容")
 		}

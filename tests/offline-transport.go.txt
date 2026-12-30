@@ -10,10 +10,17 @@ import (
 )
 
 type localFeed struct{}
+const pairedToken="npcsite_isolated-download-token"
 
 func (localFeed) RoundTrip(r *http.Request) (*http.Response,error) {
+	if r.Method=="POST" && r.URL.String()=="https://otahelp.npcteam.com/api/hota/pair" {
+		in,_:=io.ReadAll(r.Body)
+		if string(in)!=jsonText(M{"key":"npcpair_isolated-pairing-key","app":"73desk","edition":edition,"platform":""}) {return nil,fmt.Errorf("测试拒绝意外对接")}
+		b:=[]byte(jsonText(M{"format":1,"app":"73desk","edition":edition,"channel":"beta","platform":"","domain":feedDomain,"site":"https://radio.example.invalid/","token":pairedToken,"fingerprint":publisherSHA256}))
+		return &http.Response{Request:r,Header:make(http.Header),StatusCode:200,Body:io.NopCloser(bytes.NewReader(b)),ContentLength:int64(len(b))},nil
+	}
 	if r.Method!="GET" || r.URL.String()!="https://otahelp.npcteam.com/73desk/v1/"+edition+"/beta/latest.json" ||
-		r.Header.Get("Authorization")!="" {
+		r.Header.Get("Authorization")!="Bearer "+pairedToken {
 		return nil,fmt.Errorf("测试拒绝意外请求")
 	}
 	b,err:=os.ReadFile(filepath.Join(os.Getenv("DESK_TEST_FEED"),"latest.json"))
