@@ -102,7 +102,7 @@ func loadActiveDB(dir string) *sql.DB {
 	cfg := connection(dir)
 	if str(cfg, "driver") != "sqlite" {
 		db := remoteDB(cfg)
-		require(setting(db, "desk_edition") == edition && setting(db, "desk_schema") == strconv.Itoa(schemaVersion), "数据库结构或发行版不匹配。")
+		require(setting(db, "desk_edition") == edition && setting(db, "desk_schema") == strconv.Itoa(schemaVersion), "数据库与当前程序不匹配。")
 		return db
 	}
 	p := localFile(dir, cfg)

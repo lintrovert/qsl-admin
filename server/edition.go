@@ -1,4 +1,4 @@
 package main
 
-const edition = "standard"
+const edition = "community"
 const primaryProvider = "deepseek"

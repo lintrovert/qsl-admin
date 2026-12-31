@@ -105,7 +105,7 @@ async function test(fn, demo = false) {
       );
       assert(overflow <= 1, "页面溢出 " + name + " " + overflow);
     }
-    await fn({ page, base, snap, browser, errors });
+    await fn({ page, base, snap, browser });
     assert.deepEqual(errors, []);
     console.log(
       "PASS",

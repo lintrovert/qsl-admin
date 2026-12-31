@@ -50,13 +50,13 @@ Go 版无需 PHP 或 Caddy。请先保存明确站点地址，然后在本机或
 | 名称 | 说明 |
 | --- | --- |
 | `DESK_DATA_DIR` | 新版独立数据目录，命令行 `-data` 优先。旧版数据请使用 `-migrate-from` 显式迁移 |
-| `DESK_SESSION_NAME` | 区分同一浏览器下的不同站点，默认按发行版区分 |
+| `DESK_SESSION_NAME` | 区分同一浏览器下的不同站点，有默认值 |
 | `DESK_MYSQL_TLS_ENDPOINT` | 可选的单一受信 MySQL 实例，写为 `主机名:端口`。必须同时配置下列两项，后台数据库的 TLS 开关保持开启 |
 | `DESK_MYSQL_CA_FILE` | 专用于该云数据库的 PEM 信任证书文件绝对路径，不能放在网站目录 |
 | `DESK_MYSQL_CERT_SHA256` | 该实例服务器叶证书的 SHA-256 指纹。使用小写或大写十六进制，可含冒号 |
 | `QSL_ADMIN_PORT` | 本机默认端口，命令行 `-addr` 优先 |
 | `QSL_ADMIN_TRUSTED_PROXIES` | 附加可信代理 IP 列表 |
-| 发行版验签公钥 | 编译时固定，运行时不读取外部公钥文件。见[指纹与轮换说明](hota.md) |
+| 验签公钥 | 编译时固定，运行时不读取外部公钥文件。见[指纹与轮换说明](hota.md) |
 | `QSL_ADMIN_QRZ_USER`、`QSL_ADMIN_QRZ_PASSWORD` | 成对设置时覆盖 QRZ 后台账号。认证资料只用于主动查询 |
 | `QSL_ADMIN_SCAN_ENABLED`、`QSL_ADMIN_SCAN_API_KEY` | 尚无后台设置时，值为 `1` 且密钥齐全才启用原百炼环境配置 |
 | `QSL_ADMIN_SCAN_ENDPOINT`、`QSL_ADMIN_SCAN_MODEL` | 自定义识卡接口和模型。填写完整 Chat Completions URL，独立提供环境密钥。自定义接口不会获得后台保存的密钥 |

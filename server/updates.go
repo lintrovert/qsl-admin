@@ -50,6 +50,14 @@ func (s *desk) updatePrefs() M {
 	if !allowed(str(p, "policy"), "manual", "notify", "auto") {
 		p["policy"] = "manual"
 	}
+	// 默认接受更新。关闭后停止后台检查、接收通知和安装。
+	if _, saved := p["accept_updates"]; !saved {
+		p["accept_updates"] = true
+	}
+	// 界面不再提供的功能不沿用旧提示。
+	if strings.Contains(str(p, "message"), "对接") {
+		delete(p, "message")
+	}
 	// 升级自旧版时只保留当前协议可解析的候选和进度，避免旧清单阻断登录。
 	ch := str(p, "channel")
 	if latest := fields(p["latest"]); len(latest) != 0 && !checkVersion(str(latest, "version"), ch) {
@@ -59,7 +67,7 @@ func (s *desk) updatePrefs() M {
 		if str(p, "queue") != "revert" {
 			delete(p, "queue")
 		}
-		p["message"] = "上次清单属于旧版本格式，请重新检查更新。"
+		p["message"] = "请重新检查更新。"
 	}
 	highest := fields(p["highest"])
 	for channel, value := range highest {
@@ -72,7 +80,7 @@ func (s *desk) updatePrefs() M {
 func (s *desk) notice() string {
 	p := s.updatePrefs()
 	m := fields(p["latest"])
-	if str(m, "version") != "" && cmp(str(m, "version"), version) > 0 && num(m, "expires") > now() && str(m, "sha256") != str(p, "skip") && num(p, "later") <= now() {
+	if yes(p, "accept_updates") && str(m, "version") != "" && cmp(str(m, "version"), version) > 0 && num(m, "expires") > now() && str(m, "sha256") != str(p, "skip") && num(p, "later") <= now() {
 		return str(m, "version")
 	}
 	return ""
@@ -89,20 +97,34 @@ func (s *desk) updatesView() M {
 	p["supervised"] = access.supervised
 	p["publisher_fingerprint"] = access.fingerprint
 	p["publisher_source"] = "builtin"
-	p["push_ready"] = access.ready && yes(p, "accept_push")
+	p["push_ready"] = access.ready && yes(p, "accept_updates") && yes(p, "accept_push")
 	p["app"] = "73desk"
 	p["schema"] = schemaVersion
 	p["url"] = s.baseURL()
-	s.pairingView(p)
 	p["result"] = s.slotInfo()
 	x := fields(p["latest"])
 	p["available"] = str(x, "version") != "" && cmp(str(x, "version"), version) > 0 && num(x, "expires") > now()
 	p["can_revert"] = yes(fields(p["result"]), "can_revert")
 	return p
 }
+
+const badUpdate = "更新文件未通过安全校验，没有安装。请稍后重新检查。"
+
+// 校验细节对管理员没有帮助，统一为可以理解的提示。校验规则不变。
+func verified[T any](fn func() T) T {
+	defer func() {
+		if recover() != nil {
+			fail(422, badUpdate)
+		}
+	}()
+	return fn()
+}
+func (s *desk) verifyUpdate(raw []byte, ch string) M {
+	return verified(func() M { return s.verifyEnvelope(raw, ch, true) })
+}
 func (s *desk) accept(p M, raw []byte, isPush bool) bool {
 	ch := str(p, "channel")
-	m := s.verifyEnvelope(raw, ch, true)
+	m := s.verifyUpdate(raw, ch)
 	if isPush && cmp(str(m, "version"), version) <= 0 {
 		return false
 	}
@@ -114,7 +136,7 @@ func (s *desk) accept(p M, raw []byte, isPush bool) bool {
 		if isPush && delta == 0 && same {
 			return false
 		}
-		require(delta >= 0 && num(m, "published") >= num(old, "published") && ((delta == 0) == same), "版本或发布时间倒退，或同版本换包。")
+		require(delta >= 0 && num(m, "published") >= num(old, "published") && ((delta == 0) == same), badUpdate)
 	}
 	if str(old, "sha256") != str(m, "sha256") {
 		p["skip"] = ""
@@ -131,8 +153,8 @@ func (s *desk) accept(p M, raw []byte, isPush bool) bool {
 	return true
 }
 func (s *desk) fetch(ch, file string, limit int64) []byte {
-	require(s.updatesReady(), "更新服务尚未配置完成。")
-	require(file == "latest.json" || (strings.HasSuffix(file, ".73desk") && shaRx.MatchString(strings.TrimSuffix(file, ".73desk"))), "更新文件名不正确。")
+	require(s.updatesReady(), "在线更新没有启用，请用 73Desk 主程序启动后重试。")
+	require(file == "latest.json" || (strings.HasSuffix(file, ".73desk") && shaRx.MatchString(strings.TrimSuffix(file, ".73desk"))), badUpdate)
 	timeout := 2 * time.Minute
 	if file == "latest.json" {
 		timeout = 15 * time.Second
@@ -141,18 +163,14 @@ func (s *desk) fetch(ch, file string, limit int64) []byte {
 	defer cancel()
 	req, e := http.NewRequestWithContext(ctx, http.MethodGet, feed(ch)+file, nil)
 	must(e)
-	token := s.siteToken(ch)
-	if token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
 	req.Header.Set("User-Agent", "73Desk-HOTA/1")
 	req.Header.Set("Accept-Encoding", "identity")
 	req.Header.Set("Cache-Control", "no-cache")
 	resp, e := s.client.Do(req)
-	require(e == nil, "连接固定更新源失败。")
+	require(e == nil, "暂时无法连接更新服务，请检查网络后重试。")
 	defer resp.Body.Close()
-	require(resp.StatusCode != http.StatusNotFound, pick(token != "", "尚无更新，或对接已失效。", "当前通道还没有发布清单或程序包。"))
-	require(resp.StatusCode == 200 && resp.ContentLength <= limit, "更新源暂不可用，或返回的文件超出大小限制。")
+	require(resp.StatusCode != http.StatusNotFound, "当前通道暂时没有可用的更新。")
+	require(resp.StatusCode == 200 && resp.ContentLength <= limit, "更新服务暂时不可用，请稍后重试。")
 	return readLimit(resp.Body, limit)
 }
 
@@ -160,12 +178,12 @@ func (s *desk) fetch(ch, file string, limit int64) []byte {
 func (s *desk) confirmPublication(p M, target string) M {
 	ch := str(p, "channel")
 	approved := []byte(text(p["raw"]))
-	meta := s.verifyEnvelope(approved, ch, true)
-	require(target == str(meta, "sha256") && cmp(str(meta, "version"), version) > 0, "候选版本已变更。")
+	meta := s.verifyUpdate(approved, ch)
+	require(target == str(meta, "sha256") && cmp(str(meta, "version"), version) > 0, "版本已变化，请重新检查更新。")
 	current := s.fetch(ch, "latest.json", 65536)
-	s.verifyEnvelope(current, ch, true)
+	s.verifyUpdate(current, ch)
 	a, b := signedObject(approved, "payload signature"), signedObject(current, "payload signature")
-	require(a["payload"] == b["payload"] && a["signature"] == b["signature"], "发布清单已变化，请重新检查并确认。")
+	require(a["payload"] == b["payload"] && a["signature"] == b["signature"], "更新内容已变化，请重新检查后再安装。")
 	return meta
 }
 func (s *desk) download(p M, m M) {
@@ -174,15 +192,15 @@ func (s *desk) download(p M, m M) {
 	must(os.MkdirAll(dir, 0700))
 	name := filepath.Join(dir, hash+".73desk")
 	if fileExists(name) {
-		_ = unpack(readRegular(name, maxUpdate), m)
+		_ = verified(func() []byte { return unpack(readRegular(name, maxUpdate), m) })
 	} else {
 		b := s.fetch(str(p, "channel"), hash+".73desk", maxUpdate)
-		_ = unpack(b, m)
+		_ = verified(func() []byte { return unpack(b, m) })
 		writeFileNew(name, b)
 	}
 	replaceLocal(filepath.Join(dir, hash+".json"), []byte(text(p["raw"])))
 	p["downloaded"] = hash
-	p["message"] = "程序包已下载并验证。"
+	p["message"] = "更新已下载，可以安装。"
 }
 func (s *desk) runUpdate(scheduled bool) {
 	s.gate.RLock()
@@ -194,6 +212,9 @@ func (s *desk) runUpdate(scheduled bool) {
 	}
 	p := s.updatePrefs()
 	target := str(p, "queue")
+	if target != "revert" && !yes(p, "accept_updates") {
+		return
+	}
 	if scheduled && target == "" && (str(p, "policy") == "manual" || num(p, "checked") > now()-21600) {
 		return
 	}
@@ -221,7 +242,7 @@ func (s *desk) runUpdate(scheduled bool) {
 	if target != "revert" {
 		m := s.confirmPublication(p, target)
 		s.download(p, m)
-		s.verifyEnvelope([]byte(text(p["raw"])), str(p, "channel"), true)
+		s.verifyUpdate([]byte(text(p["raw"])), str(p, "channel"))
 		p["skip"] = target
 	}
 	must(os.MkdirAll(s.updateDir(), 0700))
@@ -229,7 +250,7 @@ func (s *desk) runUpdate(scheduled bool) {
 		exec(s.db, "VACUUM INTO ?", filepath.Join(s.updateDir(), "before-"+random(8)+".sqlite"))
 	}
 	p["queue"] = ""
-	p["message"] = "已校验并提交切换。"
+	p["message"] = "正在安装，站点将短暂重启。"
 	save(s.db, "desk_updates", jsonText(p))
 	replaceLocal(filepath.Join(s.updateDir(), "requested"), []byte(target))
 	time.Sleep(400 * time.Millisecond)
@@ -270,7 +291,7 @@ func (s *desk) receivePush(c *gin.Context) {
 	}
 	defer s.updates.mu.Unlock()
 	p := s.updatePrefs()
-	if !yes(p, "accept_push") || !s.updatesReady() {
+	if !yes(p, "accept_updates") || !yes(p, "accept_push") || !s.updatesReady() {
 		c.Status(404)
 		return
 	}
@@ -324,22 +345,27 @@ func (s *desk) updateRoutes(r *gin.Engine) {
 		p := s.updatePrefs()
 		conflict(str(p, "queue") == "" || task == "cancel", "请先取消或等待执行中的更新。")
 		if task != "settings" && task != "cancel" {
-			require(s.updatesReady(), "请核对内置公钥与托管启动状态。")
+			require(s.updatesReady(), "在线更新没有启用，请用 73Desk 主程序启动后重试。")
+		}
+		if allowed(task, "check", "download", "upgrade") {
+			require(yes(p, "accept_updates"), "请先开启「接受更新」并保存。")
 		}
 		switch task {
 		case "settings":
 			ch, policy := str(d, "channel"), str(d, "policy")
 			require(allowed(ch, "release", "beta") && allowed(policy, "auto", "notify", "manual"), "通道或更新方式无效。")
-			require(policy != "auto" || yes(d, "consent"), "请授权自动安装签名版本。")
-			switchChannel(p, ch)
+			require(policy != "auto" || !yes(d, "accept_updates") || yes(d, "consent"), "请先同意自动安装新版本。")
+			if ch != str(p, "channel") {
+				for _, k := range []string{"latest", "raw", "downloaded", "skip", "later", "checked"} {
+					delete(p, k)
+				}
+			}
+			p["channel"] = ch
 			p["policy"] = policy
-			p["accept_push"] = yes(d, "accept_push")
+			// 通知只提示新版本，是否自动安装由更新方式决定。
+			p["accept_updates"] = yes(d, "accept_updates")
+			p["accept_push"] = yes(d, "accept_updates")
 			p["message"] = "设置已保存。"
-		case "pair":
-			c.trusted()
-			c.limit("hota-pair", 10, 600)
-			s.pair(p, d)
-			return s.updatesView()
 		case "check":
 			c.limit("hota", 12, 600)
 			s.accept(p, s.fetch(str(p, "channel"), "latest.json", 65536), false)
@@ -350,7 +376,7 @@ func (s *desk) updateRoutes(r *gin.Engine) {
 			require(yes(d, "confirm") && yes(s.slotInfo(), "can_revert"), "请核对可回退版本。")
 			p["queue"] = "revert"
 		case "download", "upgrade", "skip", "later":
-			m := s.verifyEnvelope([]byte(text(p["raw"])), str(p, "channel"), true)
+			m := s.verifyUpdate([]byte(text(p["raw"])), str(p, "channel"))
 			require(str(d, "sha256") == str(m, "sha256") && cmp(str(m, "version"), version) > 0, "版本已变化，请重新检查。")
 			switch task {
 			case "download":

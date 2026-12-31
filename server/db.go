@@ -286,7 +286,7 @@ func initDB(db *sql.DB) {
 			exec(q, fmt.Sprintf("PRAGMA user_version=%d", i+1))
 		}
 		done := setting(q, "desk_edition")
-		require(done == "" || done == edition, "数据目录属于另一个发行版，请使用独立目录。")
+		require(done == "" || done == edition, "数据目录与当前程序不匹配，请使用独立目录。")
 		if done == "" {
 			save(q, "desk_edition", edition)
 		}

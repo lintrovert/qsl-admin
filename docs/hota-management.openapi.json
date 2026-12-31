@@ -21,7 +21,7 @@
         "summary": "列出可访问的程序和更新源",
         "x-status": "implemented",
         "x-permission": "read",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "responses": {
           "200": {
             "description": "成功",
@@ -53,7 +53,7 @@
         "summary": "筛选订阅站点",
         "x-status": "implemented",
         "x-permission": "read",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/Cursor"},
           {"$ref":"#/components/parameters/Limit"},
@@ -81,7 +81,7 @@
         "summary": "登记已核准的站点，初始停用",
         "x-status": "implemented",
         "x-permission": "targets",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/Key"}],
         "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CreateTarget"}}}},
         "responses": {
@@ -110,7 +110,7 @@
         "summary": "读取站点及其修订号",
         "x-status": "implemented",
         "x-permission": "read",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/targetId"}],
         "responses": {
           "200": {
@@ -133,7 +133,7 @@
         "summary": "修改名称、通道或启停状态",
         "x-status": "implemented",
         "x-permission": "targets",
-        "description": "更新地址、程序、平台或发行版时应停用原登记并创建新站点。改通道须先确认站点已经选中该通道。",
+        "description": "更新地址、程序、平台或发行标识时应停用原登记并创建新站点。改通道须先确认站点已经选中该通道。",
         "parameters": [
           {"$ref":"#/components/parameters/targetId"},
           {"$ref":"#/components/parameters/Key"},
@@ -166,7 +166,7 @@
         "summary": "注销站点并保留审计记录",
         "x-status": "implemented",
         "x-permission": "targets",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/targetId"},
           {"$ref":"#/components/parameters/Key"},
@@ -195,7 +195,7 @@
         "summary": "按程序、域名、版本、平台、通道或状态查找发布记录",
         "x-status": "implemented",
         "x-permission": "read",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/Cursor"},
           {"$ref":"#/components/parameters/Limit"},
@@ -224,7 +224,7 @@
         "summary": "创建版本草稿",
         "x-status": "implemented",
         "x-permission": "edit",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/Key"}],
         "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CreateRelease"}}}},
         "responses": {
@@ -253,7 +253,7 @@
         "summary": "读取版本、日志、包信息和修订号",
         "x-status": "implemented",
         "x-permission": "read",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/releaseId"}],
         "responses": {
           "200": {
@@ -276,7 +276,7 @@
         "summary": "填写或修改草稿更新日志",
         "x-status": "implemented",
         "x-permission": "edit",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/releaseId"},
           {"$ref":"#/components/parameters/Key"},
@@ -309,7 +309,7 @@
         "summary": "作废未发布的草稿",
         "x-status": "implemented",
         "x-permission": "edit",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/releaseId"},
           {"$ref":"#/components/parameters/Key"},
@@ -413,7 +413,7 @@
         "summary": "核对入选目标和排除原因",
         "x-status": "implemented",
         "x-permission": "publish",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/previewId"},
           {"$ref":"#/components/parameters/Cursor"},
@@ -470,7 +470,7 @@
         "summary": "查询发布与重试任务",
         "x-status": "implemented",
         "x-permission": "read",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/Cursor"},
           {"$ref":"#/components/parameters/Limit"},
@@ -496,7 +496,7 @@
         "summary": "读取任务进度和计数",
         "x-status": "implemented",
         "x-permission": "read",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [{"$ref":"#/components/parameters/jobId"}],
         "responses": {
           "200": {"description":"成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Job"}}}},
@@ -517,7 +517,7 @@
         "summary": "逐站点查看投递结果",
         "x-status": "implemented",
         "x-permission": "read",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/jobId"},
           {"$ref":"#/components/parameters/Cursor"},
@@ -594,7 +594,7 @@
         "summary": "查看脱敏的操作审计",
         "x-status": "implemented",
         "x-permission": "audit",
-        "description": "仅在授权的程序和发行版范围内操作。",
+        "description": "仅在授权的程序和发行标识范围内操作。",
         "parameters": [
           {"$ref":"#/components/parameters/Cursor"},
           {"$ref":"#/components/parameters/Limit"},
@@ -801,7 +801,7 @@
       "HttpsUrl": {"type":"string","format":"uri","pattern":"^https://","maxLength":2048},
       "App": {"type":"string","enum":["73desk","postmark-ledger"]},
       "Domain": {"type":"string","const":"otahelp.npcteam.com"},
-      "Edition": {"type":"string","pattern":"^[a-z]+$","description":"更新中心分配的发行版标识，示例值为 example。"},
+      "Edition": {"type":"string","pattern":"^[a-z]+$","description":"更新中心分配的发行标识，示例值为 example。"},
       "Channel": {"type":"string","enum":["release","beta"]},
       "Platform": {"type":"string","enum":["linux-amd64","windows-amd64"]},
       "ReleaseVersion": {"type":"string","pattern":"^(?:0|[1-9][0-9]{0,6})\\.(?:0|[1-9][0-9]{0,6})\\.(?:0|[1-9][0-9]{0,6})\\.release$"},

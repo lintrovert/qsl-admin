@@ -1,4 +1,4 @@
-// 构建变体由 Go 源码确定，输出目录按发行版隔离，不打包运行数据。
+// 构建变体由 Go 源码确定，输出目录按发行标识隔离，不打包运行数据。
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -13,7 +13,7 @@ const edition = fs
 const version = fs
   .readFileSync(path.join(server, "main.go"), "utf8")
   .match(/const version = "([0-9a-z.-]+)"/)?.[1];
-if (!edition || !version) throw Error("无法识别发行版或版本号");
+if (!edition || !version) throw Error("无法识别发行标识或版本号");
 const out = path.join(root, "release", edition);
 const run = (exe, args, cwd, extra = {}) =>
   execFileSync(exe, args, {

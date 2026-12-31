@@ -66,9 +66,9 @@ func cmp(a, b string) int {
 	return 0
 }
 
-// 发行版身份、SPKI 和指纹随源码编译。启动和验签均只使用此公钥。
+// 发行标识身份、SPKI 和指纹随源码编译。启动和验签均只使用此公钥。
 func sourcePublisher() *rsa.PublicKey {
-	require(publisherEdition == edition, "发行版与公钥归属不一致。")
+	require(publisherEdition == edition, "发行标识与公钥归属不一致。")
 	der, e := base64.StdEncoding.Strict().DecodeString(publisherSPKI)
 	require(e == nil && digest(der) == publisherSHA256, "内置发布公钥指纹不符。")
 	pk, e := x509.ParsePKIXPublicKey(der)
@@ -124,7 +124,7 @@ func (s *desk) verifyEnvelope(raw []byte, ch string, fresh bool) M {
 	hash := sha256.Sum256(payload)
 	require(rsa.VerifyPKCS1v15(key, crypto.SHA256, hash[:], sig) == nil, "清单签名校验失败。")
 	m := signedObject(payload, "format app domain edition schema version channel published expires notes bytes sha256")
-	require(num(m, "format") == 1 && m["app"] == "73desk" && m["domain"] == feedDomain && m["edition"] == edition && m["channel"] == ch && checkVersion(text(m["version"]), ch), "清单与本程序、发行版或通道不匹配。")
+	require(num(m, "format") == 1 && m["app"] == "73desk" && m["domain"] == feedDomain && m["edition"] == edition && m["channel"] == ch && checkVersion(text(m["version"]), ch), "清单与本程序、发行标识或通道不匹配。")
 	require(num(m, "schema") == schemaVersion && num(m, "bytes") <= maxUpdate && shaRx.MatchString(text(m["sha256"])), "安装包或数据库版本不兼容。")
 	require(num(m, "published") <= now()+300 && num(m, "expires") > num(m, "published") && (!fresh || num(m, "expires") > now()), "清单未生效或已过期。")
 	validateNotes(text(m["notes"]))
@@ -156,7 +156,7 @@ func unpack(pkg []byte, meta M) []byte {
 		must(e)
 		file := readLimit(f, 96<<20)
 		f.Close()
-		require(bytes.Contains(file, stampFor(platform, str(meta, "version"))), "程序版本、发行版或平台不匹配。")
+		require(bytes.Contains(file, stampFor(platform, str(meta, "version"))), "程序版本、发行标识或平台不匹配。")
 		if platform == hostPlatform {
 			local = file
 		}

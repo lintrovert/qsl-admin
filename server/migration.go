@@ -20,7 +20,7 @@ func keyFile(name string) string {
 	if name == "qrz_com" {
 		return "directory.key"
 	}
-	require(allowed(name, "connection", siteLinkName) || allowed(name, encryptedNames()...), "未知服务配置。")
+	require(name == "connection" || allowed(name, encryptedNames()...), "未知服务配置。")
 	return name + ".key"
 }
 func encryptedNames() []string {
@@ -93,11 +93,11 @@ func verifyDirectory(dir string, report bool) {
 	r := checkActiveDB(dir)
 	defer r.Close()
 	verifySchema(r)
-	require(setting(r, "desk_edition") == edition, "数据库版本或发行版不匹配。")
+	require(setting(r, "desk_edition") == edition, "数据库与当前程序不匹配。")
 	names := checkCredentials(r, dir)
 	if report {
 		sort.Strings(names)
-		fmt.Printf("结构 v%d · %s · %d 张表、配置与凭据校验通过\n", schemaVersion, edition, len(tables))
+		fmt.Printf("结构 v%d · %d 张表、配置与凭据校验通过\n", schemaVersion, len(tables))
 		for _, t := range tables {
 			fmt.Printf("%s=%d ", t, count(r, "SELECT count(*) FROM "+t))
 		}
@@ -153,7 +153,7 @@ func migrate(src, dest string) {
 				copySecretFile(filepath.Join(src, keyFile(name)), filepath.Join(temp, keyFile(name)))
 			}
 			if !allowed(name, encryptedNames()...) && requestName.MatchString(name) && fileExists(filepath.Join(src, name+".key")) {
-				fail(422, "数据包含其他发行版的凭据，请使用对应发行版迁移工具。")
+				fail(422, "数据包含当前程序无法识别的凭据，已停止迁移。")
 			}
 		}
 

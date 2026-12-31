@@ -18,7 +18,7 @@ import (
 	_ "time/tzdata"
 )
 
-const version = "0.1.6.beta"
+const version = "0.1.7.beta"
 const schemaVersion = 5
 const brand = "73Desk · 电波有信"
 
@@ -48,7 +48,7 @@ func main() {
 	check := flag.Bool("check", false, "只读检查新版数据库、设置与密钥后退出")
 	demo := flag.Bool("demo", false, "仅回环地址的合成演示，退出后清理")
 	stopOnly := flag.Bool("stop", false, "停止指定数据目录的本地服务")
-	info := flag.Bool("version", false, "输出发行版和版本")
+	info := flag.Bool("version", false, "输出程序标识和版本")
 	flag.Parse()
 	if *info {
 		fmt.Println(buildStamp)
@@ -106,7 +106,7 @@ func main() {
 		defer c()
 		_ = srv.Shutdown(stop)
 	}()
-	log.Printf("%s %s (%s)  http://%s/", brand, version, edition, s.address)
+	log.Printf("%s %s  http://%s/", brand, version, s.address)
 	if !s.demo {
 		s.startServices(handler)
 	}

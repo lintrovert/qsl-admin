@@ -38,11 +38,11 @@ node tests/update-cycle.cjs
 
 浏览器测试需 Playwright 对应的 Chromium / WebKit。可通过 `DESK_CHROME` 指定已安装的 Chrome 可执行文件，`PLAYWRIGHT_BROWSERS_PATH` 指定已有浏览器缓存。设置 `DESK_TEST_SHOTS` 可保存合成数据截图。`workflow.cjs` 使用新库验证第一次配置、收发、寄送签收、识卡、标签、设置、账号登录和移动用户申请。`visual.cjs` 在隔离演示中检查桌面和手机宽度的导航、工作台和设置页。
 
-`update-cycle.cjs` 使用 Go 构建覆盖文件生成两个后续测试版本，不修改源码。它只为临时启动器注入本地模拟传输，测试进程在内存生成临时签名密钥，只将测试公钥编译到隔离测试程序中，再验证一次性对接、双平台包及模拟清单。通过本机 HTTP 投递，验证清单被替换时阻止安装、手动升级、主动回退和新进程故障后自动恢复。它不会访问真实更新中心或发布产品。
+`update-cycle.cjs` 使用 Go 构建覆盖文件生成两个后续测试版本，不修改源码。它只为临时启动器注入本地模拟传输，测试进程在内存生成临时签名密钥，只将测试公钥编译到隔离测试程序中，再验证双平台包及模拟清单。通过本机 HTTP 投递，验证清单被替换时阻止安装、手动升级、主动回退和新进程故障后自动恢复。它不会访问真实更新中心或发布产品。
 
 ## 验签与升级
 
-`TestUpdateAccessStatus` 核对公钥指纹、外部公钥覆盖无效，以及未对接也能检查更新。`TestPairing` 用本机模拟的更新中心验证对接请求、成功、Key 失效、程序不符、指纹或范围不符、保存失败回滚、重新对接，以及凭据不出现在接口、日志和数据库明文中。`TestDottedReleaseVersions` 验证通道与修订号，`TestLegacyOfferDoesNotBlockLogin` 验证旧格式通知不阻断登录。
+`TestUpdateAccessStatus` 核对公钥指纹、外部公钥覆盖无效，以及更新无需下载令牌。`TestUpdateSettings` 验证接受更新的开关、升级后的默认设置，以及校验失败时的提示。`TestDottedReleaseVersions` 验证通道与修订号，`TestLegacyOfferDoesNotBlockLogin` 验证旧格式通知不阻断登录。
 
 ## 当前验证边界
 
